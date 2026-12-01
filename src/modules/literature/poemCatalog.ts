@@ -4,6 +4,7 @@ import { t } from '../../services/guide/settings';
 import type { InterpretationPoem, Poem } from '../../types';
 
 import editions from './editions.json' with { type: 'json' };
+import contents from './volumeContents.json' with { type: 'json' };
 import { editionSources } from './editionSources';
 
 export type IndexItem = { id: string; title: string };
@@ -39,6 +40,17 @@ export function buildCatalog(index: IndexItem[], saved: Poem[]): CatalogEntry[] 
     const url = edition.source === 'wz' ? source.url + '#' + edition.page : source.url;
     corpus.set(edition.id, { key: 'corpus/' + edition.id, corpusId: edition.id,
       title: edition.title, source: { label, url } });
+  }
+  for (const volume of contents) {
+    for (const item of volume.items) {
+      if (!item.id) continue;
+      const entry = corpus.get(item.id) ?? { key: 'corpus/' + item.id, corpusId: item.id, title: item.title };
+      // The page locates the work in the 2005 collection. Some transcriptions come from another edition.
+      entry.source ??= { label: volume.title + ' · Wiersze zebrane (2005)' + t(', s. ', ', p. ') + item.page,
+        url: item.page >= 56 && item.page <= 83
+          ? 'https://www.biuroliterackie.pl/ksiazki/wiersze-zebrane-4/' : editionSources.wz.url + '#' + item.page };
+      corpus.set(item.id, entry);
+    }
   }
   const extra: CatalogEntry[] = [];
   for (const poem of saved) {

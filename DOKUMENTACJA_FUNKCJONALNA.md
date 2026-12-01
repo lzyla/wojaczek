@@ -379,6 +379,7 @@ Funkcja modułu:
 Elementy:
 
 - alfabetyczny spis z wyszukiwaniem tytułów i numeracją tekstów o tym samym tytule,
+- wybór tomu, spis w kolejności wydania i liczba pozycji dostępnych do czytania,
 - widok szczegółowy pojedynczego utworu i odsyłacze do źródeł uzupełnień,
 - opcjonalny odtwarzacz audio,
 - opcjonalna warstwa adnotacji i glosariusza,

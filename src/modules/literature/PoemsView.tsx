@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, ArrowLeft, Layers } from 'lucide-react';
 import { useData } from '../../services/data/dataService';
 import { loadCorpusAnalysis } from '../datamining/analysisService';
-import { bibliography } from './editionSources';
+import { bibliography, volumes } from './volumes';
 import { buildCatalog, readCorpusPoem, searchText, type CatalogEntry, type IndexItem } from './poemCatalog';
 import { InterpretPoemView } from '../interpretations/InterpretPoemView';
 import { InterpretDetailView } from '../interpretations/InterpretDetailView';
@@ -459,6 +459,7 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
   const [indexFailed, setIndexFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
+  const [volumeTitle, setVolumeTitle] = useState('');
   const returnToEntry = useRef<string | null>(null);
   const [selectedKey, setSelectedKey] = useState(initialPoemId);
   const [selectedInterpretation, setSelectedInterpretation] = useState<InterpretationPoem | null>(null);
@@ -475,10 +476,12 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
     || entries.find(e => e.saved?.id === selectedKey || (e.saved && 'saved/' + e.saved.id === selectedKey)));
   const count = entries.filter(entry => entry.corpusId).length;
   const term = searchText(query.trim());
-  const references = bibliography.map(volume => ({ ...volume,
+  const volume = volumes.find(item => item.title === volumeTitle);
+  const volumeItems = volume?.items.filter(item => searchText(item.title).includes(term));
+  const references = (volume ? [] : bibliography).map(volume => ({ ...volume,
     titles: volume.titles.filter(title => searchText(title).includes(term)),
   })).filter(volume => volume.titles.length > 0);
-  const visible = entries.filter(e => searchText(e.title).includes(term));
+  const visible = volume ? [] : entries.filter(e => searchText(e.title).includes(term));
 
   // Interpretation detail
   if (detailNodeId && selectedInterpretation) {
@@ -539,11 +542,20 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
         {poemDocuments.map(item => <ArchiveFigure key={item.file} item={item} />)}
       </section> : <>
       <div>
+        <label htmlFor="poem-volume" className="block text-sm mb-2">{t("Tom lub zbiór", "Volume or collection")}</label>
+        <select id="poem-volume" value={volumeTitle} onChange={event => setVolumeTitle(event.target.value)}
+          className="mb-4 w-full border border-ink/25 rounded px-3 py-2 bg-transparent">
+          <option value="">{t("Wszystkie utwory", "All poems")}</option>
+          {volumes.map(v => <option key={v.title}>{v.title}</option>)}
+        </select>
         <label htmlFor="poem-search" className="block text-sm mb-2">{t("Szukaj tytułu", "Search by title")}</label>
         <input id="poem-search" type="search" value={query} onChange={event => setQuery(event.target.value)}
           className="w-full border border-ink/25 rounded px-3 py-2 bg-transparent" />
         <p role="status" className="mt-2 text-sm opacity-70">
-          {indexFailed ? t("Pełny spis jest chwilowo niedostępny.", "The full catalogue is temporarily unavailable.")
+          {volume?.contentsUnverified ? t("Spis utworów czeka na porównanie z egzemplarzem.", "The contents still await comparison with a copy.")
+            : volume ? t(`Do czytania ${volume.items.filter(i => i.id).length} z ${volume.items.length} pozycji`,
+            `Available to read: ${volume.items.filter(i => i.id).length} of ${volume.items.length} entries`)
+            : indexFailed ? t("Pełny spis jest chwilowo niedostępny.", "The full catalogue is temporarily unavailable.")
             : !index.length ? t("Wczytywanie spisu…", "Loading catalogue…")
             : t(`Teksty do czytania: ${count}`, `Texts to read: ${count}`)}
         </p>
@@ -551,7 +563,31 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
           {t("Wczytaj spis ponownie", "Reload catalogue")}
         </button>}
       </div>
-      {visible.length === 0 && references.length === 0 && (index.length > 0 || indexFailed) && <p>{t("Brak pasujących tytułów.", "No matching titles.")}</p>}
+      {volume && volumeItems && <section aria-label={t("Spis treści tomu", "Volume contents")}>
+        <h3 lang="pl" className="text-2xl font-cormorant font-bold">{volume.title}</h3>
+        <a href={volume.url} target="_blank" rel="noreferrer" className="underline text-sm">{t("Źródło bibliograficzne", "Bibliographic source")}</a>
+        {volume.pagination && <p className="mt-2 text-sm">{t("Numery stron według wydania", "Page numbers follow")} „{volume.pagination}”.</p>}
+        <ol className="mt-4">
+          {volumeItems.map(item => <li key={item.id ?? item.title} className="flex items-baseline justify-between gap-4 border-b border-ink/10">
+            {item.id ? <button className="w-full text-left py-3 hover:text-seal font-cormorant text-xl font-bold"
+              ref={button => {
+                if (button && returnToEntry.current === 'corpus/' + item.id) {
+                  returnToEntry.current = null;
+                  button.focus();
+                }
+              }} onClick={() => setSelectedKey(item.id!)} lang="pl">{item.title}</button>
+              : <div className="py-3"><span lang="pl">{item.title}</span>
+                <span className="block text-xs opacity-70">{t("Brak pełnego tekstu", "Full text unavailable")}</span></div>}
+            {item.page && <span className="shrink-0 text-xs opacity-70">{t("s. ", "p. ")}{item.page}</span>}
+          </li>)}
+        </ol>
+      </section>}
+      {!volume && !term && <details>
+        <summary className="cursor-pointer py-2">{t("Pozostałe wydania i rękopisy", "Other editions and manuscripts")}</summary>
+        <p className="mt-2 text-sm">{t("Spis utworów wydania „Dla M.” (1977), zapisy w dziennikach i warianty z brulionów wymagają dalszego porównania z egzemplarzami.", "The contents of Dla M. (1977), poems in the diaries and manuscript variants still await comparison with copies.")}</p>
+        <a className="underline text-sm" href="https://pisarzeibadacze.ibl.edu.pl/haslo/3789/wojaczek-rafal" target="_blank" rel="noreferrer">{t("Bibliografia IBL PAN", "Bibliography of the Institute of Literary Research")}</a>
+      </details>}
+      {!volume?.contentsUnverified && !volumeItems?.length && visible.length === 0 && references.length === 0 && (index.length > 0 || indexFailed) && <p>{t("Brak pasujących tytułów.", "No matching titles.")}</p>}
       {[false, true].map(pending => {
         const group = visible.filter(entry => Boolean(entry.pending) === pending);
         if (!group.length) return null;

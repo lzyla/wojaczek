@@ -1,4 +1,16 @@
 export const editionSources: Record<string, { label: string; url: string }> = {
+  afront: {
+    label: 'Afront. Kwartalnik literacko-artystyczny, nr 3 (9), 2019',
+    url: 'https://afront.org.pl/wp-content/uploads/2020/08/AFRONT_39-2019.pdf#page=85',
+  },
+  kierc: {
+    label: 'Bogusław Kierc, Rafał Wojaczek. Prawdziwe życie bohatera, s. 35',
+    url: 'https://www.legimi.pl/ebook-rafal-wojaczek-prawdziwe-zycie-bohatera-boguslaw-kierc,b978437.html',
+  },
+  bl2014: {
+    label: 'Wiersze i proza 1964–1971, Biuro Literackie, 2014',
+    url: 'https://www.biuroliterackie.pl/biblioteka/ksiazki/wiersze-i-proza-1964-1971/',
+  },
   biblia: {
     label: 'Romuald Cudak, Biblia Rafała Wojaczka, s. 143',
     url: 'https://sbc.org.pl/Content/76727/biblia_rafala_wojaczka.pdf#page=9',
@@ -52,26 +64,3 @@ export const editionSources: Record<string, { label: string; url: string }> = {
     url: "https://wiersze.duno.pl/wiersz,784,Wojaczek%2BRafa%C5%82-Ballada%2Bo%2Bprawdziwej%2Bkrwi.html",
   },
 };
-
-export const bibliography = [
-  {
-    edition: 'Inna bajka (1970)',
-    url: 'https://www.biuroliterackie.pl/ksiazki/wiersze-zebrane-2-2/',
-    titles: ['[Ta rzeka może nieśmiało przypomina Odrę]',
-      'Wstęp do nauki o barwach czyli Malarz malujący nocą', 'Inna bajka [Ta okolica łagodna…]',
-      'Polonia restituta', 'To nie fraszka',
-      'Poeta', 'Nasza Syberia', 'Nowy świat',
-      'Finis Poloniae', 'Nieznane plemię', 'Dydaktyczne',
-      'Pewna komoda, czyli', 'Gwiazda'],
-  },
-  {
-    edition: 'Wiersze zebrane (1964–1971), wyd. 5 (2011)',
-    url: 'https://culture.pl/pl/dzielo/rafal-wojaczek-wiersze-zebrane',
-    titles: ['Kocham; jestem'],
-  },
-  {
-    edition: 'Byłem, jestem (2021) · Reszta krwi, wydanie rozszerzone',
-    url: 'https://bonito.pl/produkt/reszta-krwi',
-    titles: ['Trudny wiersz', '1966', 'Metamorfoza (Ptaszek w mowie Polaków)'],
-  },
-];
