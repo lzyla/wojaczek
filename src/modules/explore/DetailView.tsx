@@ -1,7 +1,6 @@
 import { motion } from 'motion/react';
 import { Camera, Clock, Layers, X } from 'lucide-react';
 import { MiniMap } from './components/MiniMap';
-import { AudioPlayer } from './components/AudioPlayer';
 import { MediaBlockRenderer } from './components/MediaBlocks';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
@@ -26,6 +25,7 @@ export const DetailView = ({
   onOpenAr,
 }: DetailViewProps) => {
   const { points } = useData();
+  const narration = point.media?.find(block => block.type === 'audio');
   return (
   <motion.div
     key="detail"
@@ -89,12 +89,12 @@ export const DetailView = ({
     )}
 
     {/* Narrator / Audio Player */}
-    <AudioPlayer duration={point.duration} />
+    {narration && <MediaBlockRenderer block={narration} />}
 
     {/* Dynamic media blocks */}
     {point.media && point.media.length > 0 && (
       <div className="space-y-10 pt-4">
-        {point.media.map((block, i) => (
+        {point.media.filter(block => block !== narration).map((block, i) => (
           <motion.div
             key={i}
             initial={{ opacity: 0, y: 15 }}

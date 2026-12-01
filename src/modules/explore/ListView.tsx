@@ -1,3 +1,4 @@
+import { OfflinePack } from '../../components/OfflinePack';
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import type { Point, ViewId } from '../../types';
@@ -50,6 +51,7 @@ export const ListView = ({ onSelectPoint, onShowMockups, onNavigate }: ListViewP
         </div>
       </div>
 
+      <OfflinePack />
       <div className="space-y-8">
         {/* Hero image */}
         <div ref={imgRef} className="rounded-xl overflow-hidden shadow-sm">

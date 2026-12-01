@@ -15,20 +15,6 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        // Force update: unregister old, clear caches, register new
-        navigator.serviceWorker.getRegistrations().then(function(regs) {
-          regs.forEach(function(r) { r.unregister(); });
-          caches.keys().then(function(keys) {
-            keys.forEach(function(k) { caches.delete(k); });
-          });
-          setTimeout(function() {
-            navigator.serviceWorker.register('/sw.js');
-          }, 500);
-        });
-      }
-    </script>
   </body>
 </html>
 
