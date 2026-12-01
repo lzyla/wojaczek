@@ -2,6 +2,10 @@
 
 Nowy widok pobiera [indeks pomiarów](/public/research/v1/index.json) i na żądanie anotacje poszczególnych transkrypcji. Zakres tomu i kolejność biorą się ze spisów w module literatury. W całym korpusie każdy przekaz ma swój identyfikator. Teksty bez potwierdzonego zapisu, materiały CMS i posłowie Kierca pozostają poza obliczeniami. Seria archiwalna obejmuje 310 rekordów, w tym posłowie. Wspólny katalog grupuje metody z obu serii według tematu. Zakres archiwalny jest oznaczony przy wynikach.
 
+## Wizualizacje na telefonie
+
+Eksplorator projektujemy w pierwszej kolejności na telefon. U góry sekcja **Polecane wizualizacje** otwiera od razu konkretny wykres. Mapa rymów prowadzi do końcówek wersów „Pewników”, macierz do 45 tekstów „Sezonu”, a wykres słów kluczowych do porównania całego korpusu z trzema tomami odniesienia. Miniatury pochodzą z tych samych pomiarów. Po zmianie danych odśwież je poleceniem `node scripts/comparative/featured.mts`. Przycisk powrotu przy wykresie przywraca półkę z przykładami i poprzedni wybór tomu, wiersza oraz metody.
+
 ## Odtworzenie danych
 
 W środowisku Python 3.12 zainstaluj zależności, następnie uruchom generator z katalogu projektu. Wygenerowane dane są dołączone do wydania. Serwer produkcyjny nie potrzebuje modelu ani klucza API.

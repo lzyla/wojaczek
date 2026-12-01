@@ -131,3 +131,37 @@ test('desktop catalogue is keyboard accessible and restores the originating conc
   await expect(page.getByRole('textbox',{name:'Word',exact:true})).toHaveValue('krew');
   await expect(catalogue.getByRole('button',{name:'Dispersion',exact:true})).toHaveAttribute('aria-current','true');
 });
+
+test('phone visual picks open actual charts and source lines and restore the previous volume',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/?widok=badania');
+  const picks=page.getByRole('region',{name:'Polecane wizualizacje'});
+  const collapse=picks.getByRole('button',{name:'Polecane wizualizacje',exact:true});
+  await expect(collapse).toHaveAttribute('aria-expanded','true');
+  await page.getByLabel('Zakres korpusu').selectOption('Inna bajka (1970)');
+  await picks.getByRole('button',{name:/Mapa rymów/}).click();
+  const rhymes=page.getByRole('region',{name:'Mapa rymów · Pewniki',exact:true});
+  await expect(rhymes).toBeFocused();
+  await expect(rhymes.getByRole('img')).toBeInViewport();
+  const back=rhymes.getByRole('button',{name:'Wróć do wizualizacji'});
+  await expect.poll(()=>back.evaluate(button=>{
+    const rect=button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+  })).toBe(true);
+  await rhymes.getByRole('button',{name:/Przejdź do wersu 3 · szorstkością/}).click();
+  await expect(page.getByRole('heading',{name:'Wers źródłowy 3'})).toBeFocused();
+  await rhymes.getByRole('button',{name:'Wróć do wizualizacji'}).click();
+  await expect(collapse).toBeFocused();
+  await expect(page.getByLabel('Zakres korpusu')).toHaveValue('Inna bajka (1970)');
+  await picks.getByRole('button',{name:/Podobieństwo wierszy/}).click();
+  const matrix=page.getByRole('region',{name:'Podobieństwo wierszy · Sezon (1969)'});
+  await expect(matrix.getByRole('img',{name:'Macierz odległości 45 × 45'})).toBeInViewport();
+  await matrix.getByRole('button',{name:'Wróć do wizualizacji'}).click();
+  await picks.getByRole('button',{name:/Słowa kluczowe/}).click();
+  const keywords=page.getByRole('region',{name:'Słowa kluczowe',exact:true});
+  await expect(keywords).toBeFocused();
+  await expect(keywords.getByRole('img',{name:'Wykres kluczowości'})).toBeInViewport();
+  await expect(page.getByLabel('Zakres korpusu')).toHaveValue('');
+  await keywords.getByRole('button',{name:'Wróć do wizualizacji'}).click();
+  await expect(page.getByLabel('Zakres korpusu')).toHaveValue('Inna bajka (1970)');
+});

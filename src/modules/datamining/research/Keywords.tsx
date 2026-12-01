@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FeaturedChart } from './FeaturedChart';
 import { t } from '../../../services/guide/settings';
 import { count, dispersion, keyness, type CountDoc, type Representation } from './keyness';
 import { Dataset, fmt } from './ComparativeData';
@@ -26,6 +27,19 @@ function Ranking({poems,inspect,reference,referenceVersion,corpusVersion}:Props 
   const xmax=Math.max(1,...plotted.map(r=>Math.abs(r.effect)));
   const significance=(q:number)=>-Math.log10(Math.max(q,1e-300));
   const ymax=Math.max(1,...plotted.map(r=>significance(r.q)));
+  const points=plotted.map(r=>({row:r,x:150+140*r.effect/xmax,y:105-95*significance(r.q)/ymax}));
+  function pickPoint(event:React.MouseEvent<SVGSVGElement>) {
+    const screen=event.currentTarget.getScreenCTM();
+    if(!screen)return;
+    let distance=22;
+    let nearest:string|undefined;
+    for(const point of points){
+      const p=new DOMPoint(point.x,point.y).matrixTransform(screen);
+      const delta=Math.hypot(event.clientX-p.x,event.clientY-p.y);
+      if(delta<distance){distance=delta;nearest=point.row.word;}
+    }
+    if(nearest)setWord(nearest);
+  }
   function download() {
     const data={analysis_id:'keyness',analysis_version:'1.0.0',corpus_version:corpusVersion,unit:docs?'poem':'token',
       parameters:{representation:unit, reference_author:author||'all',target_ids:poems.map(p=>p.id),reference_version:referenceVersion},
@@ -41,9 +55,12 @@ function Ranking({poems,inspect,reference,referenceVersion,corpusVersion}:Props 
     <label>{t('Reprezentacja','Representation')}<select value={unit} onChange={e=>setUnit(e.target.value as Representation)}><option value="lemmas">{t('Lematy','Lemmas')}</option><option value="forms">{t('Formy','Forms')}</option></select></label>
     <label>{t('Jednostka porównania','Comparison unit')}<select value={docs?'docs':'words'} onChange={e=>setDocs(e.target.value==='docs')}><option value="words">{t('Wystąpienia słów','Word occurrences')}</option><option value="docs">{t('Utwory zawierające słowo','Poems containing the word')}</option></select></label></div>
     <p>{t('Utwory','Poems')} · {poems.length} / {ref.length}　{t('Słowa','Words')} · {poems.reduce((s,p)=>s+p.tokens,0)} / {ref.reduce((s,p)=>s+p.tokens,0)}</p>
-    <figure><svg className="research-chart" viewBox="0 0 300 115" aria-label={t('Wykres kluczowości','Keyness plot')} role="img">
-      <path d="M150 4V108M6 108H294" fill="none" stroke="#aaa"/>{plotted.map(r=><circle key={r.word} cx={150+140*r.effect/xmax} cy={105-95*significance(r.q)/ymax} r={term===r.word?4:2.5} fill={r.effect>0?'#802d2a':'#285e75'} onClick={()=>setWord(r.word)}><title>{r.word}</title></circle>)}</svg>
+    <FeaturedChart id="keywords" title={t('Słowa kluczowe','Key words')}>
+    <figure><svg className="research-chart" viewBox="0 0 300 115" onClick={pickPoint} aria-label={t('Wykres kluczowości','Keyness plot')} role="img">
+      <path d="M150 4V108M6 108H294" fill="none" stroke="#aaa"/>{points.map(({row:r,x,y})=><circle key={r.word} cx={x} cy={y} r={term===r.word?4:2.5} fill={r.effect>0?'#802d2a':'#285e75'}><title>{r.word}</title></circle>)}</svg>
       <figcaption>{t('Do 150 słów o najmniejszym p. Oś X: log₂ ilorazu częstości. Oś Y: −log₁₀(q). Wybierz punkt lub słowo z tabeli.','Up to 150 lowest-p words. X: log₂ frequency ratio. Y: −log₁₀(q). Select a point or a table entry.')}</figcaption></figure>
+    {selected && <p className="plot-readout" aria-live="polite"><strong>{term}</strong> · {t('wystąpienia u Wojaczka / w odniesieniu','occurrences in Wojaczek / reference')} · {selected.targetCount} / {selected.referenceCount}</p>}
+    </FeaturedChart>
     <div className="study-fields"><label>{t('Szukaj w rankingu','Search ranking')}<input value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label><label>{t('Kierunek efektu','Effect direction')}<select value={direction} onChange={e=>{setDirection(e.target.value);setPage(0);}}>
       <option value="all">{t('Oba','Both')}</option><option value="up">{t('Częstsze u Wojaczka','More frequent in Wojaczek')}</option><option value="down">{t('Rzadsze u Wojaczka','Less frequent in Wojaczek')}</option></select></label></div>
     <label>{t('Rozproszenie w wybranym zakresie','Dispersion in target texts')}<select value={spread} onChange={e=>{setSpread(e.target.value);setPage(0);}}>
