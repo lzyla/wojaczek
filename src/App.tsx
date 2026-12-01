@@ -102,7 +102,7 @@ export default function App() {
   }, [fromCms, reset, setPoint, navigateTo]);
 
   return (
-    <div className="relative w-full max-w-md mx-auto bg-white overflow-hidden flex flex-col no-radius sm:border-x sm:border-ink/5 sm:shadow-2xl" style={{ height: '100dvh' }}>
+    <div className={`relative w-full ${view === 'datamining' ? 'explorer-shell' : 'max-w-md'} mx-auto bg-white overflow-hidden flex flex-col no-radius sm:border-x sm:border-ink/5 sm:shadow-2xl`} style={{ height: '100dvh' }}>
       <GridOverlay />
       <MenuOverlay dialogRef={menuDialog} onNavigate={destination => {
         setIsOnTrail(false);

@@ -47,6 +47,13 @@ test('measurements preserve boundaries, distinguish rhyme ambiguity and use repr
   expect(orderTest(m,3,[0,1])).toEqual(result);
 });
 
+async function chooseMethod(page: import('@playwright/test').Page, label:string, en=false) {
+  await page.getByRole('button',{name:en?/Choose analysis/:/Wybierz analizę/}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByRole('textbox').fill(label);
+  await dialog.getByRole('button',{name:label,exact:true}).click();
+}
+
 test('mobile explorer links poem evidence, book dispersion, matrix and ranked parallel passages', async ({page}) => {
   await page.goto('/');
   await page.getByRole('button',{name:'Otwórz menu'}).click();
@@ -54,18 +61,18 @@ test('mobile explorer links poem evidence, book dispersion, matrix and ranked pa
   await expect(page.getByRole('heading',{name:'Eksploracja wierszy'})).toBeVisible();
   await page.getByLabel('Badany wiersz').selectOption('sezon');
   await expect(page.getByRole('heading',{name:'Wers źródłowy 1'})).toBeVisible();
-  await page.getByRole('button',{name:'Powtórzenia',exact:true}).click();
+  await chooseMethod(page,'Powtórzenia');
   await expect(page.getByLabel('Powtarzana sekwencja')).toBeVisible();
-  await page.getByRole('button',{name:'Granice wersów',exact:true}).click();
+  await chooseMethod(page,'Granice wersów');
   await page.getByLabel('Tylko kandydaci na przerzutnię').check();
-  await page.getByRole('button',{name:'Dyspersja',exact:true}).click();
+  await chooseMethod(page,'Dyspersja');
   await page.getByRole('textbox',{name:'Słowo',exact:true}).fill('krew');
   await expect(page.getByText('na 1000 słów łącznie')).toBeVisible();
-  await page.getByRole('button',{name:'Podobieństwo',exact:true}).click();
+  await chooseMethod(page,'Podobieństwo');
   await expect(page.getByRole('img',{name:'Macierz odległości 45 × 45'})).toBeVisible();
   await page.getByRole('button',{name:'Sprawdź kolejność tomu'}).click();
   await expect(page.getByText(/Średnia z 10 000 permutacji/)).toBeVisible();
-  await page.getByRole('button',{name:'Paralele',exact:true}).click();
+  await chooseMethod(page,'Paralele');
   await expect(page.getByLabel('Kandydat według wyniku')).toBeVisible();
   await page.getByRole('button',{name:'Zbadaj drugi utwór'}).click();
   await page.getByRole('button',{name:'Otwórz w czytniku'}).click();
@@ -79,10 +86,48 @@ test('the full matrix and volume aggregates are accessible in English on a narro
   await page.getByRole('button',{name:'Open menu'}).click();
   await page.getByRole('button',{name:'Explore the corpus',exact:true}).click();
   await page.getByLabel('Corpus scope').selectOption('');
-  await page.getByRole('button',{name:'Similarity',exact:true}).click();
+  await chooseMethod(page,'Similarity',true);
   await expect(page.getByRole('img',{name:`Distance matrix ${index.poems.length} × ${index.poems.length}`})).toBeVisible();
   await page.getByLabel(/^Compare/).selectOption('books');
   await page.getByLabel('Feature space').selectOption('pos');
   await expect(page.getByRole('img',{name:'Distance matrix 7 × 7'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('shared catalogue preserves a poem across series and makes missing archive data explicit',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/?widok=badania');
+  await chooseMethod(page,'Morfoskładnia');
+  await page.getByLabel('Badany wiersz').selectOption('sezon');
+  await chooseMethod(page,'Części mowy — rozkład');
+  await expect(page.getByLabel('Badany wiersz')).toHaveValue('sezon');
+  await expect(page.getByRole('heading',{name:'Części mowy — rozkład'})).toBeVisible();
+  await page.getByRole('button',{name:'Cały zbiór archiwalny'}).click();
+  await expect(page.getByLabel('Zakres korpusu')).toHaveCount(0);
+  await page.getByRole('button',{name:'Pojedynczy wiersz'}).click();
+  await page.getByLabel('Badany wiersz').selectOption('ntc-7-poemat');
+  await expect(page.getByText(/Ten przekaz nie ma wyniku/)).toBeVisible();
+  await chooseMethod(page,'Różnorodność leksykalna');
+  await expect(page.getByLabel('Badany wiersz')).toHaveValue('ntc-7-poemat');
+  await page.reload();
+  await expect(page.getByLabel('Badany wiersz')).toHaveValue('ntc-7-poemat');
+  await expect(page.getByRole('heading',{name:'Różnorodność leksykalna'})).toBeVisible();
+});
+
+test('desktop catalogue is keyboard accessible and restores the originating concordance',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/?widok=badania&lang=en');
+  const catalogue=page.getByRole('complementary',{name:'Analysis catalogue'});
+  const search=catalogue.getByRole('textbox');
+  await search.fill('not-in-the-library');
+  await expect(catalogue.getByRole('status')).toBeVisible();
+  await search.fill('Dispersion');
+  await catalogue.getByRole('button',{name:'Dispersion',exact:true}).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('textbox',{name:'Word',exact:true}).fill('krew');
+  await page.locator('.result-panel li button').first().click();
+  await expect(page.getByRole('heading',{name:/Occurrences by line/})).toBeVisible();
+  await page.getByRole('button',{name:/Back to analysis/}).click();
+  await expect(page.getByRole('textbox',{name:'Word',exact:true})).toHaveValue('krew');
+  await expect(catalogue.getByRole('button',{name:'Dispersion',exact:true})).toHaveAttribute('aria-current','true');
 });

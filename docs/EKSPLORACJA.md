@@ -1,6 +1,6 @@
 # Eksploracja wierszy
 
-Nowy widok pobiera [indeks pomiarów](/public/research/v1/index.json) i na żądanie anotacje poszczególnych transkrypcji. Zakres tomu i kolejność biorą się ze spisów w module literatury. W całym korpusie każdy przekaz ma swój identyfikator. Teksty bez potwierdzonego zapisu, materiały CMS i posłowie Kierca pozostają poza obliczeniami. Starsze analizy zachowują własny zakres 310 rekordów i osobne wejście.
+Nowy widok pobiera [indeks pomiarów](/public/research/v1/index.json) i na żądanie anotacje poszczególnych transkrypcji. Zakres tomu i kolejność biorą się ze spisów w module literatury. W całym korpusie każdy przekaz ma swój identyfikator. Teksty bez potwierdzonego zapisu, materiały CMS i posłowie Kierca pozostają poza obliczeniami. Seria archiwalna obejmuje 310 rekordów, w tym posłowie. Wspólny katalog grupuje metody z obu serii według tematu. Zakres archiwalny jest oznaczony przy wynikach.
 
 ## Odtworzenie danych
 
@@ -29,7 +29,7 @@ Testy regresji sprawdzają zgodność plików z czytnikiem, granice n-gramów, i
 
 ## Badania porównawcze, wydanie 1.0.0
 
-W menu Eksploracja wybierz **Badania porównawcze** i metodę. Filtr tomu ogranicza kluczowość, różnorodność, wybór badanego wiersza i punkty na mapie PCA. Trend wydawniczy, model PCA, grupy relacyjne i katalog par tekstologicznych mają własny, stały zakres.
+Otwórz **Eksplorację** i wybierz metodę w katalogu. Na telefonie katalog otwiera przycisk **Wybierz analizę**. Wyszukiwarka obejmuje wszystkie grupy. Z wyniku można przejść do wersu i wrócić do ustawionych filtrów. Filtr tomu ogranicza kluczowość, różnorodność, wybór badanego wiersza i punkty na mapie PCA. Trend wydawniczy, model PCA, grupy relacyjne i katalog par tekstologicznych mają własny, stały zakres.
 
 **Odtwarzanie.** W środowisku Python z zależnościami pierwszej wersji uruchom poniższe polecenia z katalogu projektu. Node 24 wykonuje generator rankingów z tego samego pliku TypeScript co przeglądarka. Wyniki w `public/research/v2` są serwowane jako JSON i pobierane na żądanie. Każdy zestaw wyników zawiera jednostkę, parametry, pochodzenie, wersję i zakres walidacji. Korpus Wojaczka jest identyfikowany skrótem źródeł czytnika. Osobny skrót odniesienia pochodzi z sum kontrolnych plików XML.
 

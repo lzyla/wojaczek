@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { t } from '../../../services/guide/settings';
 import { ordered, repetitions, rhymes, type SearchTerm, type Line, type Profile } from './measures';
 
-export function LineStudy({ poem, lines, term }: { poem: Profile; lines: Line[]; term?: SearchTerm }) {
-  const [mode, setMode] = useState('morph');
+export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: Line[]; term?: SearchTerm; mode:string }) {
   const locations = useMemo(() => term ? lines.flatMap((l,i) =>
     l.tokens.some(tok => tok.word && tok[term.unit].toLowerCase() === term.term) ? [i] : []) : [], [term,lines]);
   const [lineId, setLineId] = useState(locations[0] ?? 0);
@@ -34,10 +33,6 @@ export function LineStudy({ poem, lines, term }: { poem: Profile; lines: Line[];
       <div><strong>{types}</strong>{t('różne formy', 'distinct forms')}</div>
       <div><strong>{Object.values(poem.forms).filter(n => n === 1).length}</strong>{t('formy jednokrotne', 'hapaxes')}</div>
     </div>
-    <div className="study-tabs">{[
-      ['morph', t('Morfoskładnia', 'Morphosyntax')],
-      ['repeat', t('Powtórzenia', 'Repetitions')], ['rhyme', t('Rymy', 'Rhymes')], ['boundary', t('Granice wersów', 'Line boundaries')],
-    ].map(([key, label]) => <button key={key} aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</button>)}</div>
     {mode === 'morph' && <>
       <label>{t('Część mowy', 'Part of speech')}<select value={pos} onChange={e => setPos(e.target.value)}>
         <option value="">{t('Wszystkie słowa', 'All words')}</option>
