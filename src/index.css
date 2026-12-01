@@ -208,3 +208,15 @@
     animation: blink 0.7s step-end infinite;
   }
 }
+
+.archive-dialog[open] {
+  margin: auto;
+  width: min(100vw, 64rem);
+  height: min(100dvh, 60rem);
+  max-width: 100vw;
+  max-height: 100dvh;
+  background: white;
+  color: var(--color-ink);
+}
+.archive-dialog::backdrop { background: rgb(0 0 0 / 70%); }
+.archive-dialog img { filter: none; }

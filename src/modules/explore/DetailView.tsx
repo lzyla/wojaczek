@@ -1,3 +1,4 @@
+import { TrailArchive } from '../archive/ArchiveFigure';
 import { motion } from 'motion/react';
 import { Camera, Clock, Layers, X } from 'lucide-react';
 import { MiniMap } from './components/MiniMap';
@@ -69,6 +70,7 @@ export const DetailView = ({
 
     {/* Short description */}
     <p className="text-sm leading-relaxed opacity-70">{point.description}</p>
+      <TrailArchive place={point.title} />
 
     {point.arExperience && (
       <div className="rounded-2xl border border-seal/15 bg-seal/[0.04] p-5">

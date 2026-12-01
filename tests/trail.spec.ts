@@ -33,6 +33,11 @@ test('saved trail opens without a network and serves the narration', async ({ co
   await page.getByRole('button', { name: 'Rozpocznij' }).click();
   await page.getByRole('button', { name: 'Otwórz miejsce' }).click();
   await expect(page.getByRole('heading', { name: 'Dom Rodzinny', exact: true })).toBeVisible();
+  const photo = page.getByRole('button', { name: /Obejrzyj: Wejście do domu rodzinnego/ }).getByRole('img');
+  expect(await photo.evaluate(async image => {
+    await (image as HTMLImageElement).decode();
+    return (image as HTMLImageElement).naturalWidth;
+  })).toBeGreaterThan(0);
   const audio = page.locator('audio').first();
   await expect(audio).toHaveAttribute('src', '/audio/miejsce-dom.mp3');
   const media = await audio.evaluate(async element => {
@@ -40,4 +45,26 @@ test('saved trail opens without a network and serves the narration', async ({ co
     return [response.status, (await response.arrayBuffer()).byteLength];
   });
   expect(media).toEqual([206, 128]);
+});
+
+test('archive scans can be inspected and the reader returns to the selected collection', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Otwórz menu' }).click();
+  await page.getByRole('button', { name: 'Życiorys', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Obejrzyj: Edward Wojaczek/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Otwórz menu' }).click();
+  await page.getByRole('button', { name: 'Wiersze', exact: true }).click();
+  await page.getByRole('button', { name: 'Rękopisy i maszynopisy' }).click();
+  const opener = page.getByRole('button', { name: 'Obejrzyj: Celnik · rękopis' });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'Celnik · rękopis' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.getByRole('img').evaluate(async image => {
+    await (image as HTMLImageElement).decode();
+    return (image as HTMLImageElement).naturalWidth;
+  })).toBeGreaterThan(500);
+  await dialog.getByRole('button', { name: 'Powiększ' }).click();
+  await expect(dialog.getByRole('button', { name: 'Dopasuj do ekranu' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
 });

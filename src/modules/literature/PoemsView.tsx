@@ -1,3 +1,5 @@
+import { ArchiveFigure } from '../archive/ArchiveFigure';
+import { poemDocuments } from '../archive/collection';
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, ArrowLeft, Layers } from 'lucide-react';
@@ -413,6 +415,7 @@ const PoemDetail = ({
 // ── Main poems list ──
 export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) => {
   const { poems } = useData();
+  const [showDocuments, setShowDocuments] = useState(false);
   const [selectedPoem, setSelectedPoem] = useState<Poem | null>(() => {
     if (initialPoemId) {
       return poems.find(p => p.id === initialPoemId) || null;
@@ -475,6 +478,13 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
         />
       </div>
 
+      <div className="flex gap-5 border-b border-mist-light">
+        <button className="min-h-11 aria-pressed:underline" aria-pressed={!showDocuments} onClick={() => setShowDocuments(false)}>Utwory</button>
+        <button className="min-h-11 aria-pressed:underline" aria-pressed={showDocuments} onClick={() => setShowDocuments(true)}>Rękopisy i maszynopisy</button>
+      </div>
+      {showDocuments ? <section aria-label="Rękopisy i maszynopisy">
+        {poemDocuments.map(item => <ArchiveFigure key={item.file} item={item} />)}
+      </section> : <>
       <div className="space-y-0">
         {poems.map((poem, i) => {
           const hasInterp = INTERPRETATION_POEMS.some(
@@ -536,6 +546,7 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
           </div>
         </>
       )}
+    </>}
     </motion.div>
   );
 };

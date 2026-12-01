@@ -1,3 +1,4 @@
+import { TrailArchive } from '../../archive/ArchiveFigure';
 import { motion } from 'motion/react';
 import { X, Clock, Layers, Navigation } from 'lucide-react';
 import { MediaBlockRenderer } from './MediaBlocks';
@@ -76,6 +77,7 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
 
           {/* Description */}
           <p className="text-sm leading-relaxed opacity-70">{point.description}</p>
+      <TrailArchive place={point.title} />
 
           {/* All media blocks - fully visible */}
           {point.media && point.media.length > 0 && (
