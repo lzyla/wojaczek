@@ -107,7 +107,7 @@
 .method-option {padding-left:.65rem}
 @media(min-width:800px){.method-library{top:4.7rem}}
 @media(max-width:799px){
-  .method-library {position:sticky;top:4rem;z-index:3;background:#f8f6f1}
+  .method-library {position:sticky;top:0;z-index:3;background:#f8f6f1}
   .library-trigger {margin-bottom:0}
   .explorer-work {margin-top:.75rem}
 }

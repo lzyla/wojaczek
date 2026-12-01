@@ -143,6 +143,11 @@ test('phone visual picks open actual charts and source lines and restore the pre
   const rhymes=page.getByRole('region',{name:'Mapa rymów · Pewniki',exact:true});
   await expect(rhymes).toBeFocused();
   await expect(rhymes.getByRole('img')).toBeInViewport();
+  const back=rhymes.getByRole('button',{name:'Wróć do wizualizacji'});
+  await expect.poll(()=>back.evaluate(button=>{
+    const rect=button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+  })).toBe(true);
   await rhymes.getByRole('button',{name:/Przejdź do wersu 3 · szorstkością/}).click();
   await expect(page.getByRole('heading',{name:'Wers źródłowy 3'})).toBeFocused();
   await rhymes.getByRole('button',{name:'Wróć do wizualizacji'}).click();
