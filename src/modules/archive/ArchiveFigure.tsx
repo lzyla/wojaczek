@@ -14,7 +14,7 @@ export function ArchiveFigure({ item }: { item: ArchiveItem }) {
       setOpen(true);
       dialog.current?.showModal();
     }}>
-      <img src={src} alt={item.alt} loading="lazy" className="w-full h-56 object-contain" />
+      <img src={src} alt={item.alt} loading="lazy" className="filter-none w-full h-56 object-contain" />
       <Expand size={18} aria-hidden="true" className="absolute right-2 bottom-2 bg-white box-content p-2" />
     </button>
     <figcaption className="mt-2 text-sm">{item.caption}<small className="block text-ink/65">{item.source}</small></figcaption>
@@ -25,7 +25,7 @@ export function ArchiveFigure({ item }: { item: ArchiveItem }) {
           <button autoFocus className="min-h-11" onClick={() => dialog.current?.close()}>Zamknij</button>
         </header>
         <div className="flex-1 min-h-0 overflow-auto bg-mist-light/25" tabIndex={0} aria-label="Obraz archiwalny">
-          <img src={src} alt={item.alt} className={zoom ? 'block w-auto max-w-none min-w-[150%]' : 'w-full h-full object-contain'} />
+          <img src={src} alt={item.alt} className={zoom ? 'filter-none block w-auto max-w-none min-w-[150%]' : 'filter-none w-full h-full object-contain'} />
         </div>
         <div className="p-4"><p id={titleId}>{item.caption}</p><small>{item.source}</small></div>
       </div>}
