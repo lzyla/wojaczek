@@ -38,3 +38,5 @@ opis.txt
 
 test-results/
 playwright-report/
+
+scripts/comparative/__pycache__/
