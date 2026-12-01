@@ -16,3 +16,5 @@
 - 3. Moduły ładowane na żądanie. Startowy JS około 116 kB gzip. Pliki zdjęć w katalogu aplikacji zajmują 7 MiB.
 - 4. Na ekranie „Ślady” można zapisać pakiet na spacer. Sprawdzono ponowne otwarcie, kartę miejsca i żądanie fragmentu MP3 po odłączeniu sieci. Internet jest nadal potrzebny do podkładu map i filmów.
 - 5. Zaktualizowano zależności, opisano przyciski wejścia i menu, zastąpiono symulację odtwarzania prawdziwym nagraniem. Testy obejmują blokadę opłat i spacer po pobraniu trasy. Pełny audyt dostępności i test terenowy pozostają otwarte.
+
+Pakiet spacerowy pomija archiwum 310 analiz i 310 plików tekstowych korpusu. Są dostępne online. Teksty kart, nagrania i zdjęcia trasy nadal działają po odłączeniu sieci.

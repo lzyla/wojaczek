@@ -33,6 +33,6 @@ export function OfflinePack() {
       {state === 'saving' ? 'Pobieranie…' : state === 'ready' ? 'Trasa zapisana offline' : state === 'error' ? 'Ponów pobieranie' : 'Pobierz trasę offline'}
       {size && state === 'idle' ? ' · ' + size + ' MB' : ''}
     </button>
-    <p role="status">{state === 'error' ? 'Nie udało się zapisać trasy. Sprawdź połączenie i wolne miejsce.' : 'Teksty, zdjęcia i nagrania na spacer. Podkład mapy i filmy wymagają internetu.'}</p>
+    <p role="status">{state === 'error' ? 'Nie udało się zapisać trasy. Sprawdź połączenie i wolne miejsce.' : 'Teksty, zdjęcia i nagrania na spacer. Mapy, filmy i eksploracja korpusu wymagają internetu.'}</p>
   </section>;
 }
