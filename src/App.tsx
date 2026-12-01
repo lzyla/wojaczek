@@ -37,6 +37,7 @@ export default function App() {
   const { aiReflection, aiImage, isGenerating, generate, reset } = useAiReflection(checkAndPromptKey, markKeyMissing);
   const menuDialog = useRef<HTMLDialogElement>(null);
   const [isOnTrail, setIsOnTrail] = useState(Boolean(previousWalkLocation?.onTrail && selectedPoint));
+  const [researchId, setResearchId] = useState<string>();
   const [initialPoemId, setInitialPoemId] = useState<string | undefined>();
 
   const [archivePath, setArchivePath] = useState<CardId[]>(previousWalkLocation?.archivePath ?? ['edward-1961']);
@@ -106,6 +107,7 @@ export default function App() {
       <MenuOverlay dialogRef={menuDialog} onNavigate={destination => {
         setIsOnTrail(false);
         setInitialPoemId(undefined);
+        setResearchId(undefined);
         navigateTo(destination);
         scrollRef.current?.focus({ preventScroll: true });
       }} />
@@ -166,7 +168,7 @@ export default function App() {
           }} />}
           {view === 'biography' && <BiographyView />}
           {view === 'timeline' && <TimelineView />}
-          {view === 'poems' && <PoemsView initialPoemId={initialPoemId} />}
+          {view === 'poems' && <PoemsView initialPoemId={initialPoemId} onResearch={id => { setResearchId(id); navigateTo('datamining'); }} />}
           {view === 'letters' && <LettersView />}
           {view === 'gallery' && <GalleryView />}
           {view === 'reflections' && <ReflectionsView />}
@@ -174,7 +176,7 @@ export default function App() {
           {view === 'info' && <InfoView />}
           {view === 'generate' && (paidServicesEnabled ? <GeneratePage /> : <p role="status">{t(paidServiceNotice, 'This feature is turned off during testing.')}</p>)}
           {view === 'interpretations' && <InterpretationsPage />}
-          {view === 'datamining' && <DataMiningPage onNavigateToPoem={(poemId) => { setInitialPoemId(poemId); navigateTo('poems'); }} />}
+          {view === 'datamining' && <DataMiningPage initialResearchId={researchId} onNavigateToPoem={(poemId) => { setInitialPoemId(poemId); navigateTo('poems'); }} />}
         </AnimatePresence>
         </Suspense>
       </main>

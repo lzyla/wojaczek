@@ -10,21 +10,26 @@ import { CategorySection } from './components/CategorySection';
 import { PoemPickerView } from './PoemPickerView';
 import { AnalysisDetailView } from './AnalysisDetailView';
 
-type SubView = 'home' | 'category' | 'picker' | 'detail';
+import { ResearchPage } from './research/ResearchPage';
 
-export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemId: string) => void } = {}) => {
+type SubView = 'research' | 'home' | 'category' | 'picker' | 'detail';
+
+export const DataMiningPage = ({ onNavigateToPoem, initialResearchId }: { initialResearchId?: string; onNavigateToPoem?: (poemId: string) => void } = {}) => {
   const [mode, setMode] = useState<AnalysisMode>('corpus');
   const [activeCategory, setActiveCategory] = useState<AnalysisCategory | null>(null);
   const [selectedAnalysis, setSelectedAnalysis] = useState<AnalysisType | null>(null);
   const [selectedPoemId, setSelectedPoemId] = useState<string | null>(null);
   const [poemIndex, setPoemIndex] = useState<{ id: string; title: string }[]>([]);
-  const [subView, setSubView] = useState<SubView>('home');
+  const [subView, setSubView] = useState<SubView>('research');
 
   useEffect(() => {
+    if (subView === 'research') return;
     loadCorpusAnalysis()
       .then((data) => setPoemIndex(data.poemIndex))
       .catch(() => {});
-  }, []);
+  }, [subView]);
+
+  if (subView === 'research') return <ResearchPage initial={initialResearchId} read={onNavigateToPoem} legacy={() => setSubView('home')} />;
 
   const handleSelectCategory = (cat: AnalysisCategory) => {
     setActiveCategory(cat);
@@ -96,10 +101,11 @@ export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemI
             <div className="mt-8 mb-10">
               <h1 className="text-3xl font-cormorant font-bold tracking-tight leading-none">{t("Eksploracja", "Explore the corpus")}</h1>
               <p className="text-sm opacity-65 mt-2 max-w-[50ch]">
-                {t('310 wierszy Rafała Wojaczka przeanalizowanych algorytmicznie i przez sztuczną inteligencję.', 'Computational and AI-assisted analyses of 310 poems by Rafał Wojaczek.')}
+                {t('Archiwalne analizy 310 zapisów, w tym posłowia. Wskaźniki interpretacyjne AI są hipotezami do sprawdzenia w tekście.', 'Earlier analyses of 310 records including an afterword. AI interpretations are hypotheses for close reading.')}
               </p>
             </div>
 
+            <button className="underline mb-4" onClick={()=>setSubView('research')}>{t('Eksploracja wierszy', 'Poetry explorer')}</button>
             {/* Mode toggle */}
             <div className="mb-8">
               <ModeToggle mode={mode} onChange={setMode} />
@@ -164,6 +170,7 @@ export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemI
               </p>
             </div>
 
+            <button className="underline mb-4" onClick={()=>setSubView('research')}>{t('Eksploracja wierszy', 'Poetry explorer')}</button>
             {/* Mode toggle */}
             <div className="mb-6">
               <ModeToggle mode={mode} onChange={setMode} />

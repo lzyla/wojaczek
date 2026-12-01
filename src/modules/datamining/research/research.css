@@ -1,0 +1,32 @@
+.poetry-research { padding:2rem 0 3rem; color:var(--color-ink, #282529); }
+.poetry-research h1,.poetry-research h2,.poetry-research h3,.poetry-research blockquote { font-family:var(--font-cormorant),Georgia,serif; }
+.poetry-research h1 { font-size:clamp(2rem,6vw,3rem); font-weight:700; line-height:1.04; }
+.poetry-research h2 { font-size:1.75rem; line-height:1.14; font-weight:650; }
+.poetry-research h3 { font-size:1.42rem; font-weight:650; }
+.study-heading,.study-fields,.study-pair { display:flex; flex-wrap:wrap; gap:.75rem; align-items:baseline; }
+.study-heading { justify-content:space-between; margin:1.3rem 0 .65rem; }
+.study-fields>label,.study-pair>section { flex:1 1 11rem; min-width:0; }
+.poetry-research p { font-size:.9rem; line-height:1.6; margin:.6rem 0 1rem; }
+.poetry-research label { display:block; font-size:.82rem; font-weight:600; margin:.65rem 0; }
+.poetry-research select,.poetry-research input:not([type=checkbox]) { display:block; width:100%; min-width:0; max-width:100%; margin-top:.28rem; padding:.55rem .5rem; border:1px solid #98918b; background:#fffaf6; border-radius:.2rem; font:inherit; }
+.study-tabs { display:flex; flex-wrap:wrap; gap:.25rem; border-bottom:1px solid #d5ccc4; margin:1rem 0; }
+.study-tabs button { padding:.65rem .6rem; font-size:.85rem; border-bottom:2px solid transparent; }
+.study-tabs button[aria-pressed=true] { border-color:#992927; color:#852725; font-weight:700; }
+.study-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(6rem,1fr)); gap:.8rem; padding:1rem 0; border-top:1px solid #d5ccc4; border-bottom:1px solid #d5ccc4; }
+.study-metrics div,.poetry-research small { font-size:.76rem; }
+.study-metrics strong { display:block; font-size:1.4rem; font-variant-numeric:tabular-nums; }
+.poetry-research .verse-link,.poetry-research summary { text-decoration:underline; text-underline-offset:.2em; cursor:pointer; font-size:.86rem; padding:.25rem 0; }
+.verse-strip { display:flex; flex-wrap:wrap; gap:.2rem; margin:.8rem 0; }
+.verse-strip button { min-width:2rem; min-height:2rem; padding:.12rem .25rem; background:#ede6dc; border-bottom:1px solid #a34a44; font-size:.76rem; }
+.verse-strip button.current,.verse-strip button[aria-pressed=true] { background:#7c2d2b; color:white; }
+.poetry-research li { border-bottom:1px solid #ded5ce; padding:.45rem 0; font-size:.86rem; }
+.poetry-research li small { display:block; }
+.poetry-research .study-check { display:flex; align-items:center; gap:.6rem; }
+.study-evidence,.study-method { margin-top:1.4rem; padding-top:.8rem; border-top:1px solid #a99c91; }
+.poetry-research blockquote { padding:.5rem .85rem; border-left:3px solid #992927; font-size:1.4rem; margin:.7rem 0; }
+.study-scroll { overflow-x:auto; }
+.poetry-research table { width:100%; border-collapse:collapse; text-align:left; font-size:.78rem; }
+.poetry-research th,.poetry-research td { padding:.45rem; border-bottom:1px solid #ddd4cc; }
+.similarity-study canvas { display:block; width:min(100%,26rem); aspect-ratio:1; image-rendering:pixelated; cursor:crosshair; border:1px solid #a39288; }
+.study-pair>section { border-left:2px solid #c5b5a8; padding:.4rem .8rem; }
+.rhyme-map { max-height:22rem; overflow-y:auto; }

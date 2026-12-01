@@ -452,7 +452,7 @@ function PoemReader({ entry, onBack, onInterpretation }: {
   </section>;
 }
 
-export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) => {
+export const PoemsView = ({ initialPoemId, onResearch }: { initialPoemId?: string; onResearch?: (id: string) => void } = {}) => {
   const { poems } = useData();
   const [showDocuments, setShowDocuments] = useState(false);
   const [index, setIndex] = useState<IndexItem[]>([]);
@@ -507,11 +507,12 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
   }
 
   if (selected) {
-    return <PoemReader key={selected.key} entry={selected} onBack={() => {
+    return <>{selected.corpusId && onResearch && <button className="underline mt-4" onClick={() => onResearch(selected.corpusId!)}>{t("Zbadaj wersy", "Inspect lines")}</button>}
+      <PoemReader key={selected.key} entry={selected} onBack={() => {
       returnToEntry.current = selected.key;
       setSelectedKey(undefined);
     }}
-      onInterpretation={setSelectedInterpretation} />;
+      onInterpretation={setSelectedInterpretation} /></>;
   }
 
   // Poems list

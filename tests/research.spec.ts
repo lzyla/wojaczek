@@ -1,0 +1,88 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { repetitions, rhymes, vectorSpace, orderTest, type ResearchIndex, type Line } from '../src/modules/datamining/research/measures';
+
+const folder = 'public/research/v1';
+const index: ResearchIndex = JSON.parse(readFileSync(folder + '/index.json','utf8'));
+const linesFor = (id: string): Line[] => JSON.parse(readFileSync(folder + '/poems/' + id + '.json','utf8'));
+
+test('research measurements are current and every token and dependency has source evidence', () => {
+  const sources = readdirSync('public/wiersze').filter(x=>x.endsWith('.txt') && x!=='prawdziwy-bohater-bawi-sie-sam.txt').sort();
+  const hash = createHash('sha256');
+  expect(index.poems.map(p=>p.id+'.txt')).toEqual(sources);
+  for (const p of index.poems) {
+    const data = readFileSync('public/wiersze/' + p.id + '.txt');
+    hash.update(p.id + '.txt\0').update(data);
+    const raw = data.toString().split('\n').slice(4);
+    const lines = linesFor(p.id);
+    const tokens = lines.flatMap(l=>l.tokens);
+    const ids = new Set(tokens.map(x=>x.index));
+    expect(lines.length).toBe(p.lines);
+    expect(tokens.filter(x=>x.word).length).toBe(p.tokens);
+    expect(lines.every(l=>raw[l.raw-1]===l.text)).toBe(true);
+    expect(tokens.every(x=>ids.has(x.head))).toBe(true);
+    expect(lines.every((l,i)=>l.crossings.every(([a,b])=>
+      [a,b].some(x=>l.tokens.some(y=>x===y.index)) && [a,b].some(x=>lines[i+1]?.tokens.some(y=>x===y.index))))).toBe(true);
+  }
+  expect(index.sha256).toBe(hash.digest('hex'));
+});
+
+test('measurements preserve boundaries, distinguish rhyme ambiguity and use reproducible distances', () => {
+  const base = linesFor('sezon')[0];
+  const sample = (words: string[], tags: string[]) => ({...base,wordEnd:words.at(-1)!,tags,phones:['ɔ','d','ɔ̃'],
+    tokens:words.map(form=>({...base.tokens[0],word:true,form,lemma:form}))});
+  const lines = [sample(['nad','wodą'],['A']),sample(['pod','brodą'],['A','B']),sample(['nad','wodą'],['A'])];
+  expect(repetitions(lines,'form',2)).toEqual([['nad wodą',[0,2]]]);
+  expect(repetitions(lines,'form',3)).toEqual([]);
+  expect(rhymes(lines).matches.map(m=>m.grammar)).toEqual([50,50]);
+  expect(rhymes([lines[0],{...lines[1],tags:['A']}]).matches[0].grammar).toBe(100);
+  expect(rhymes([lines[0],{...lines[1],tags:[]}]).matches[0].grammar).toBeNull();
+  const model = vectorSpace(index.poems,'forms',25,[]);
+  expect(model.distance(0,0)).toBe(0);
+  expect(model.distance(0,1)).toBeCloseTo(model.distance(1,0));
+  const m = Float32Array.from([0,1,3,1,0,1,3,1,0]);
+  const result = orderTest(m,3,[0,1]);
+  expect(result?.observed).toBe(1);
+  expect(orderTest(m,3,[0,1])).toEqual(result);
+});
+
+test('mobile explorer links poem evidence, book dispersion, matrix and ranked parallel passages', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button',{name:'Otwórz menu'}).click();
+  await page.getByRole('button',{name:/Eksploracja/}).click();
+  await expect(page.getByRole('heading',{name:'Eksploracja wierszy'})).toBeVisible();
+  await page.getByLabel('Badany wiersz').selectOption('sezon');
+  await expect(page.getByRole('heading',{name:'Wers źródłowy 1'})).toBeVisible();
+  await page.getByRole('button',{name:'Powtórzenia',exact:true}).click();
+  await expect(page.getByLabel('Powtarzana sekwencja')).toBeVisible();
+  await page.getByRole('button',{name:'Granice wersów',exact:true}).click();
+  await page.getByLabel('Tylko kandydaci na przerzutnię').check();
+  await page.getByRole('button',{name:'Dyspersja',exact:true}).click();
+  await page.getByRole('textbox',{name:'Słowo',exact:true}).fill('krew');
+  await expect(page.getByText('na 1000 słów łącznie')).toBeVisible();
+  await page.getByRole('button',{name:'Podobieństwo',exact:true}).click();
+  await expect(page.getByRole('img',{name:'Macierz odległości 45 × 45'})).toBeVisible();
+  await page.getByRole('button',{name:'Sprawdź kolejność tomu'}).click();
+  await expect(page.getByText(/Średnia z 10 000 permutacji/)).toBeVisible();
+  await page.getByRole('button',{name:'Paralele',exact:true}).click();
+  await expect(page.getByLabel('Kandydat według wyniku')).toBeVisible();
+  await page.getByRole('button',{name:'Zbadaj drugi utwór'}).click();
+  await page.getByRole('button',{name:'Otwórz w czytniku'}).click();
+  await page.getByRole('button',{name:'Zbadaj wersy'}).click();
+  await expect(page.getByRole('heading',{name:'Wers źródłowy 1'})).toBeVisible();
+});
+
+test('the full matrix and volume aggregates are accessible in English on a narrow screen', async ({page}) => {
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/?lang=en');
+  await page.getByRole('button',{name:'Open menu'}).click();
+  await page.getByRole('button',{name:'Explore the corpus',exact:true}).click();
+  await page.getByLabel('Corpus scope').selectOption('');
+  await page.getByRole('button',{name:'Similarity',exact:true}).click();
+  await expect(page.getByRole('img',{name:`Distance matrix ${index.poems.length} × ${index.poems.length}`})).toBeVisible();
+  await page.getByLabel(/^Compare/).selectOption('books');
+  await page.getByLabel('Feature space').selectOption('pos');
+  await expect(page.getByRole('img',{name:'Distance matrix 7 × 7'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

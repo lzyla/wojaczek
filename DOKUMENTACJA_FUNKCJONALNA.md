@@ -419,7 +419,11 @@ Funkcja modułu:
 
 Zakres referencyjny:
 
-- interfejs komunikuje analizę 310 wierszy.
+- domyślny widok obejmuje aktualne transkrypcje czytnika i pokazuje faktyczną liczbę tekstów,
+- wybór tomu prowadzi do profilu wiersza, mapy wersów i tabeli tokenów z morfologią oraz zależnościami,
+- dyspersja, powtórzenia, rymy, granice wersów, macierz odległości, test kolejności oraz ranking paralel korzystają z odtwarzalnych danych. [Opis metod](docs/EKSPLORACJA.md)
+
+Wcześniejsze analizy obejmują 310 rekordów i pozostają dostępne z osobnego przycisku.
 
 Tryby:
 
