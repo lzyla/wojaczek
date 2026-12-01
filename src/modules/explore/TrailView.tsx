@@ -8,7 +8,6 @@ import { useData } from '../../services/data/dataService';
 import { PlacePreview } from './components/PlacePreview';
 import type { Point } from '../../types';
 
-const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 const getTileLayer = () => {
   // Use CartoDB Positron — clean, light, grayscale-ish, no API key needed

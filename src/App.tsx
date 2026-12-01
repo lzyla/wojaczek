@@ -1,3 +1,4 @@
+import { paidServicesEnabled, paidServiceNotice } from "./services/testMode";
 import { useState, useCallback } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useNavigation } from './hooks/useNavigation';
@@ -125,16 +126,9 @@ export default function App() {
           {view === 'letters' && <LettersView />}
           {view === 'gallery' && <GalleryView />}
           {view === 'reflections' && <ReflectionsView />}
-          {view === 'mockups' && (
-            <MockupsView
-              hasGeminiKey={hasKey}
-              onBack={() => navigateTo('list')}
-              onOpenKeyDialog={openKeyDialog}
-              onKeyMissing={markKeyMissing}
-            />
-          )}
+          {view === 'mockups' && <p>{paidServiceNotice}</p>}
           {view === 'info' && <InfoView />}
-          {view === 'generate' && <GeneratePage />}
+          {view === 'generate' && (paidServicesEnabled ? <GeneratePage /> : <p role="status">{paidServiceNotice}</p>)}
           {view === 'interpretations' && <InterpretationsPage />}
           {view === 'datamining' && <DataMiningPage onNavigateToPoem={(poemId) => { setInitialPoemId(poemId); navigateTo('poems'); }} />}
         </AnimatePresence>

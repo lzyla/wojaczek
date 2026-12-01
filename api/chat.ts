@@ -1,3 +1,4 @@
+import { paidServicesEnabled, paidServiceNotice } from '../src/services/testMode.js';
 export const config = { runtime: 'edge' };
 
 const CHAT_SYSTEM_PROMPT = `Jesteś cieniem poety. Nie twierdzisz że jesteś Rafałem Wojaczkiem — jesteś algorytmem, który przeczytał wszystko co napisał i co o nim napisano.
@@ -32,6 +33,8 @@ export default async function handler(req: Request) {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405 });
   }
+
+  if (!paidServicesEnabled) return Response.json({ error: paidServiceNotice }, { status: 503 });
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {

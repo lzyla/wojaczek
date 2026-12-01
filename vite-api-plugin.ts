@@ -1,3 +1,4 @@
+import { paidServicesEnabled, paidServiceNotice } from './src/services/testMode';
 import type { Plugin } from 'vite';
 import { readdir, readFile } from 'fs/promises';
 import { join } from 'path';
@@ -173,6 +174,11 @@ export function apiPlugin(anthropicApiKey?: string): Plugin {
   return {
     name: 'vite-api-plugin',
     configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (paidServicesEnabled || !['/api/chat', '/api/generate-poem', '/api/generate-interpretation'].includes(req.url?.split('?')[0] ?? '')) return next();
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: paidServiceNotice }));
+      });
       // ── /api/chat (streaming) ──
       server.middlewares.use(async (req, res, next) => {
         if (req.url === '/api/chat' && req.method === 'POST') {

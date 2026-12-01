@@ -1,3 +1,4 @@
+import { paidServicesEnabled } from '../../services/testMode';
 /// <reference types="vite/client" />
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'motion/react';
@@ -7,8 +8,8 @@ import { Navigation, MapPin, X, Locate } from 'lucide-react';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
 
-const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
-const GOOGLE_MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY || '';
+const MAPBOX_TOKEN = paidServicesEnabled ? import.meta.env.VITE_MAPBOX_TOKEN : '';
+
 const PROXIMITY_THRESHOLD_METERS = 50;
 
 function getDistanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -25,11 +26,11 @@ interface NavigationViewProps {
   onPointReached: (point: Point) => void;
 }
 
-const FallbackMap = ({ targetPoint, onClose }: { targetPoint: Point; onClose: () => void }) => (
+const FallbackMap = ({ targetPoint, onClose, onOpen }: { targetPoint: Point; onClose: () => void; onOpen: () => void }) => (
   <div className="absolute inset-0 flex flex-col items-center justify-center bg-white p-8 text-center">
     <MapPin size={48} className="text-seal mb-6" />
     <h2 className="text-2xl font-cormorant font-bold mb-4">{targetPoint.title}</h2>
-    <p className="text-sm opacity-60 mb-8">Brak tokenu Mapbox. Dodaj VITE_MAPBOX_TOKEN do pliku .env</p>
+    <p className="text-sm opacity-60 mb-8">Otwórz trasę pieszą albo przejdź do opisu miejsca.</p>
     <a
       href={`https://www.google.com/maps/dir/?api=1&destination=${targetPoint.lat},${targetPoint.lng}&travelmode=walking`}
       target="_blank"
@@ -38,6 +39,7 @@ const FallbackMap = ({ targetPoint, onClose }: { targetPoint: Point; onClose: ()
     >
       Otwórz w Google Maps
     </a>
+    <button onClick={onOpen} className="w-full py-4 label-ui">Otwórz miejsce</button>
     <button onClick={onClose} className="w-full py-4 btn-square no-radius label-ui">Zamknij</button>
   </div>
 );
@@ -175,7 +177,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
   }, [targetPoint, onPointReached, handleLocationUpdate]);
 
   if (!MAPBOX_TOKEN) {
-    return <FallbackMap targetPoint={targetPoint} onClose={onClose} />;
+    return <FallbackMap onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} />;
   }
 
   return (

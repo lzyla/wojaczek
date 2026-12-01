@@ -4,4 +4,9 @@ export interface AiService {
   generateMockups(): Promise<string[]>;
 }
 
-export { geminiProvider as aiService } from './geminiProvider';
+// Remote generation stays disabled in the public test build.
+export const aiService: AiService = {
+  async generateReflection() { return null; },
+  async generateImage() { return null; },
+  async generateMockups() { return []; },
+};
