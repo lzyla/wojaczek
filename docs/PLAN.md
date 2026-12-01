@@ -18,3 +18,9 @@
 - 5. Zaktualizowano zależności, opisano przyciski wejścia i menu, zastąpiono symulację odtwarzania prawdziwym nagraniem. Testy obejmują blokadę opłat i spacer po pobraniu trasy. Pełny audyt dostępności i test terenowy pozostają otwarte.
 
 Pakiet spacerowy pomija archiwum 310 analiz i 310 plików tekstowych korpusu. Są dostępne online. Teksty kart, nagrania i zdjęcia trasy nadal działają po odłączeniu sieci.
+
+## Propozycja dla pozostałych materiałów — „Stół archiwisty”
+
+Użytkownik wybiera kartę ze zbioru „Ludzie”, „Miasto” lub „Pracownia”. Obok powiększonego zdjęcia albo dokumentu widzi podpis, źródło i jeden lub dwa powiązane obiekty. Na przykład od fotografii ojca można przejść do fotografii matki wykonanej przez Rafała, a potem do domu rodzinnego na trasie. Z rękopisu można otworzyć powiązany maszynopis, gdy opis archiwalny potwierdza, że to ten sam utwór. Pozwala to oglądać kolekcję według własnych skojarzeń również na telefonie.
+
+Pierwsza wersja mogłaby objąć 12–15 opisanych obiektów. Daty nieustalone pozostają nieoznaczone. Do zestawień „dawniej i dziś” wybieramy tylko ujęcia tego samego miejsca. Skany z roboczymi nazwami wymagają identyfikacji przed przypisaniem do osób i utworów.

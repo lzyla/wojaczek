@@ -1,3 +1,5 @@
+import { ArchiveFigure } from '../archive/ArchiveFigure';
+import { biographyImages } from '../archive/collection';
 import { BIOGRAPHY_SECTIONS } from './biographyData';
 
 export const ReadMode = () => (
@@ -17,6 +19,8 @@ export const ReadMode = () => (
         <span className="label-ui text-mist-dark text-[10px] block mb-6">
           {section.title.toUpperCase()}
         </span>
+
+        {biographyImages[section.id]?.map(item => <ArchiveFigure key={item.file} item={item} />)}
 
         {/* Section text */}
         <div className="space-y-5">
