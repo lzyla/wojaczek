@@ -22,7 +22,7 @@ export default function ArchiveTable({ path, setPath, onPlace }: Props) {
     heading.current?.scrollIntoView({ block: 'nearest' });
   }
 
-  return <section className="space-y-5">
+  return <section className="space-y-5 pt-10">
     <h1 className="font-cormorant text-4xl font-bold">Stół archiwisty</h1>
     <div role="group" aria-label="Zbiory" className="flex border-y border-ink/20">
       {groups.map(group => <button key={group} aria-pressed={group === current.group}
@@ -30,7 +30,7 @@ export default function ArchiveTable({ path, setPath, onPlace }: Props) {
         onClick={() => select(tableCards.find(card => card.group === group)!.id)}>{group}</button>)}
     </div>
     <article>
-      <h2 tabIndex={-1} ref={heading} className="font-cormorant text-3xl font-semibold">{current.title}</h2>
+      <h2 tabIndex={-1} ref={heading} className="scroll-mt-20 font-cormorant text-3xl font-semibold">{current.title}</h2>
       <ArchiveFigure key={current.id} item={current.image} />
       <nav aria-label="Powiązane obiekty" className="border-t border-ink/20">
         {current.links.map(([id, label]) => <button key={id} onClick={() => select(id)}
@@ -52,7 +52,7 @@ export default function ArchiveTable({ path, setPath, onPlace }: Props) {
         {tableCards.filter(card => card.group === current.group).map(card =>
           <button key={card.id} aria-pressed={card.id === current.id} onClick={() => select(card.id)}
             className="text-left border border-ink/15 aria-pressed:border-ink">
-            <img className="h-20 w-full object-contain bg-mist-light/25" src={'/images/archiwum/' + card.id + '.jpg'} loading="lazy" alt="" />
+            <img className="filter-none h-20 w-full object-contain bg-mist-light/25" src={'/images/archiwum/' + card.id + '.jpg'} loading="lazy" alt="" />
             <span className="block p-2 text-sm">{card.title}</span>
           </button>)}
       </div>
