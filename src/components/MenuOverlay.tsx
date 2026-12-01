@@ -11,6 +11,7 @@ interface MenuOverlayProps {
 const MENU_ITEMS: { id: ViewId; label: string }[] = [
   { id: 'biography', label: 'Życiorys' },
   { id: 'poems', label: 'Wiersze' },
+  { id: 'archive', label: 'Stół archiwisty' },
   { id: 'list', label: 'Ślady' },
   { id: 'map', label: 'Mapa' },
   { id: 'generate', label: 'Maszyna do wierszy' },
@@ -26,7 +27,7 @@ export const MenuOverlay = ({ isOpen, onClose, onNavigate }: MenuOverlayProps) =
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
         transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-        className="absolute inset-0 bg-white z-[100] flex flex-col justify-center px-12"
+        className="absolute inset-0 bg-white z-[100] flex flex-col overflow-y-auto px-12 py-16"
       >
         <button
           aria-label="Zamknij menu" onClick={onClose}
@@ -35,7 +36,7 @@ export const MenuOverlay = ({ isOpen, onClose, onNavigate }: MenuOverlayProps) =
           <X size={20} strokeWidth={1.5} />
         </button>
 
-        <nav className="space-y-7">
+        <nav className="my-auto space-y-5">
           {MENU_ITEMS.map((item, i) => (
             <motion.button
               key={item.id}

@@ -45,6 +45,11 @@ test('saved trail opens without a network and serves the narration', async ({ co
     return [response.status, (await response.arrayBuffer()).byteLength];
   });
   expect(media).toEqual([206, 128]);
+  await page.getByRole('button', { name: 'Otwórz menu' }).click();
+  await page.getByRole('button', { name: 'Stół archiwisty' }).click();
+  await page.getByRole('button', { name: 'Gdzie mieszkali Wojaczkowie?' }).click();
+  await page.getByRole('button', { name: /Obejrzyj: Kamienica rodziny/ }).getByRole('img')
+    .evaluate(img => (img as HTMLImageElement).decode());
 });
 
 test('archive scans can be inspected and the reader returns to the selected collection', async ({ page }) => {
@@ -67,4 +72,23 @@ test('archive scans can be inspected and the reader returns to the selected coll
   await expect(dialog.getByRole('button', { name: 'Dopasuj do ekranu' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(opener).toBeFocused();
+});
+
+test('archive follows family photographs to the trail and back, and opens typescripts', async ({ page }) => {
+  await page.goto('/?widok=archiwum');
+  await expect(page.getByRole('heading', { name: 'Stół archiwisty' })).toBeVisible();
+  await page.getByRole('button', { name: 'Kogo jeszcze fotografował Rafał?' }).click();
+  await expect(page.getByRole('heading', { name: 'Elżbieta pod drzewem' })).toBeVisible();
+  await page.getByRole('button', { name: 'Zobacz dom rodziny w Mikołowie' }).click();
+  await page.getByRole('button', { name: 'Na trasie: Dom Rodzinny' }).click();
+  await expect(page.getByRole('heading', { name: 'Dom Rodzinny', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Zamknij', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Rodzinna kamienica' })).toBeVisible();
+  await page.getByRole('button', { name: 'Poprzedni obiekt' }).click();
+  await expect(page.getByRole('heading', { name: 'Elżbieta pod drzewem' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pracownia', exact: true }).click();
+  await page.getByRole('button', { name: 'Kwestie grudniowe', exact: true }).click();
+  await page.getByRole('button', { name: 'Obejrzyj: Kwestie grudniowe · maszynopis' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('img').evaluate(img => (img as HTMLImageElement).decode());
 });

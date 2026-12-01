@@ -19,8 +19,8 @@
 
 Pakiet spacerowy pomija archiwum 310 analiz i 310 plików tekstowych korpusu. Są dostępne online. Teksty kart, nagrania i zdjęcia trasy nadal działają po odłączeniu sieci.
 
-## Propozycja dla pozostałych materiałów — „Stół archiwisty”
+## Stół archiwisty
 
-Użytkownik wybiera kartę ze zbioru „Ludzie”, „Miasto” lub „Pracownia”. Obok powiększonego zdjęcia albo dokumentu widzi podpis, źródło i jeden lub dwa powiązane obiekty. Na przykład od fotografii ojca można przejść do fotografii matki wykonanej przez Rafała, a potem do domu rodzinnego na trasie. Z rękopisu można otworzyć powiązany maszynopis, gdy opis archiwalny potwierdza, że to ten sam utwór. Pozwala to oglądać kolekcję według własnych skojarzeń również na telefonie.
+W menu i pod adresem `/?widok=archiwum` można otworzyć 15 obiektów podzielonych na zbiory „Ludzie”, „Miasto” i „Pracownia”. Każdy ma podpis, źródło, powiększenie i dwa przejścia do innych kart. Z fotografii rodzinnej kamienicy, jej bramy oraz Rynku można przejść do miejsca na trasie. Zdjęcia i dokumenty wchodzą do pakietu offline.
 
-Pierwsza wersja mogłaby objąć 12–15 opisanych obiektów. Daty nieustalone pozostają nieoznaczone. Do zestawień „dawniej i dziś” wybieramy tylko ujęcia tego samego miejsca. Skany z roboczymi nazwami wymagają identyfikacji przed przypisaniem do osób i utworów.
+Datowanie fotografii i opisy skanów pochodzą z przekazanych materiałów. Dawny i obecny adres domu rodzinnego potwierdzają [biogram w Wikipedii](https://pl.wikipedia.org/wiki/Rafa%C5%82_Wojaczek) i [szkic o Instytucie Mikołowskim w „Nowym Napisie”](https://nowynapis.eu/tygodnik/nr-10/artykul/instytut-mikolowski-dwadziescia-lat-pozniej). Skany z roboczymi nazwami czekają na identyfikację.
