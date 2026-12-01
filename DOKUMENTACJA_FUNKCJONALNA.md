@@ -378,11 +378,11 @@ Funkcja modułu:
 
 Elementy:
 
-- lista wierszy,
-- widok szczegółowy pojedynczego utworu,
+- alfabetyczny spis z wyszukiwaniem tytułów i numeracją tekstów o tym samym tytule,
+- widok szczegółowy pojedynczego utworu i odsyłacze do źródeł uzupełnień,
 - opcjonalny odtwarzacz audio,
 - opcjonalna warstwa adnotacji i glosariusza,
-- osobna sekcja utworów dostępnych tylko jako interpretacje.
+- bibliografia tytułów oczekujących na pełny tekst oraz osobna lista materiałów o niepotwierdzonym autorstwie.
 
 Reguły:
 

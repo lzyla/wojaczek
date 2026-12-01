@@ -105,6 +105,7 @@ export default function App() {
       <GridOverlay />
       <MenuOverlay dialogRef={menuDialog} onNavigate={destination => {
         setIsOnTrail(false);
+        setInitialPoemId(undefined);
         navigateTo(destination);
         scrollRef.current?.focus({ preventScroll: true });
       }} />

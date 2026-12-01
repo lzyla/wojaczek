@@ -1,11 +1,13 @@
 import { t } from '../../services/guide/settings';
 import { ArchiveFigure } from '../archive/ArchiveFigure';
 import { poemDocuments } from '../archive/collection';
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, ArrowLeft, Layers } from 'lucide-react';
 import { useData } from '../../services/data/dataService';
-import { INTERPRETATION_POEMS } from '../../lib/interpretationService';
+import { loadCorpusAnalysis } from '../datamining/analysisService';
+import { bibliography } from './editionSources';
+import { buildCatalog, readCorpusPoem, searchText, type CatalogEntry, type IndexItem } from './poemCatalog';
 import { InterpretPoemView } from '../interpretations/InterpretPoemView';
 import { InterpretDetailView } from '../interpretations/InterpretDetailView';
 import type { Poem, InterpretationPoem } from '../../types';
@@ -250,18 +252,30 @@ const LINE_ANNOTATIONS: Record<string, Record<number, { title: string; content: 
 
 // ── Single poem detail view ──
 const PoemDetail = ({
-  poem,
+  poem, entry, onInterpretation,
   onBack,
 }: {
   poem: Poem;
+  entry: CatalogEntry;
+  onInterpretation: (poem: InterpretationPoem) => void;
   onBack: () => void;
 }) => {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showInterp, setShowInterp] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioSrc = AUDIO_BY_TITLE[poem.title];
-  const interp = FULL_INTERPRETATIONS[poem.title];
+  const withExtras = entry.interpretation || entry.pending;
+  const audioSrc = withExtras && AUDIO_BY_TITLE[entry.title];
+  const interp = withExtras && FULL_INTERPRETATIONS[entry.title];
+  const lines = poem.content.split('\n');
+  const firstAnnotatedLine = (entry.interpretation || entry.saved)?.content.split('\n')[0];
+  const offset = firstAnnotatedLine ? lines.findIndex(line => line.trim() === firstAnnotatedLine.trim()) : -1;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true });
+    titleRef.current?.closest('main')?.scrollTo(0, 0);
+    return () => { audioRef.current?.pause(); };
+  }, []);
 
   const togglePlay = () => {
     if (!audioSrc) return;
@@ -279,7 +293,7 @@ const PoemDetail = ({
     if (playing) {
       audioRef.current.pause();
     } else {
-      audioRef.current.play();
+      void audioRef.current.play().catch(() => setPlaying(false));
     }
     setPlaying(!playing);
   };
@@ -305,6 +319,7 @@ const PoemDetail = ({
         <div className="flex items-center gap-3">
           {interp && (
             <button
+              aria-expanded={showInterp}
               onClick={() => setShowInterp(!showInterp)}
               className={`flex items-center gap-1.5 py-1.5 px-3 border transition-all group ${
                 showInterp ? 'border-ink/30 bg-ink/5' : 'border-ink/10 hover:border-ink/30'
@@ -316,6 +331,7 @@ const PoemDetail = ({
           )}
           {audioSrc && (
             <button
+              aria-label={playing ? t("Wstrzymaj nagranie", "Pause recording") : t("Odtwórz nagranie", "Play recording")}
               onClick={togglePlay}
               className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
                 playing
@@ -337,33 +353,24 @@ const PoemDetail = ({
       )}
 
       {/* Title */}
-      <h2 className="text-3xl font-cormorant font-bold tracking-tight">{poem.title}</h2>
-      <span className="text-[12px] font-mono opacity-65 mt-2 block">{poem.year}</span>
+      <h2 lang="pl" ref={titleRef} tabIndex={-1} className="outline-none text-3xl font-cormorant font-bold tracking-tight">{poem.title}</h2>
+      <p className="text-[12px] font-mono opacity-65 mt-2">{[entry.distinction, poem.year].filter(Boolean).join(' · ')}</p>
+      {entry.pending && <p className="mt-2 text-sm">{t("Autorstwo do weryfikacji", "Attribution under review")}</p>}
+      {entry.interpretation && <button className="min-h-11 underline" onClick={() => onInterpretation(entry.interpretation!)}>
+        {t("Sieć interpretacji", "Interpretation network")}
+      </button>}
 
       <div className="w-10 h-[1px] bg-ink/15 my-8" />
 
       {/* Poem content — with inline annotations when interpretation is on */}
-      <div className="text-base leading-[2] font-cormorant italic opacity-80">
-        {poem.content.split('\n').map((line, i) => {
-          const annotation = showInterp && interp
-            ? interp.sections.flatMap(s => {
-                // Find annotations that reference this line
-                const lineAnnotations: { title: string; content: React.ReactNode }[] = [];
-                // Map line index to annotation
-                const lineMap = LINE_ANNOTATIONS[poem.title];
-                if (lineMap && lineMap[i]) {
-                  lineAnnotations.push(lineMap[i]);
-                }
-                return lineAnnotations;
-              })
-            : [];
-
+      <div lang="pl" className="text-base leading-[2] font-cormorant italic opacity-80">
+        {lines.map((line, i) => {
+          const ann = showInterp && interp && offset >= 0 && LINE_ANNOTATIONS[entry.title]?.[i - offset];
           return (
             <span key={i}>
-              <span className="block">{line}</span>
-              {annotation.length > 0 && annotation.map((ann, j) => (
+              <span className="block whitespace-pre-wrap">{line || '\u00a0'}</span>
+              {ann && (
                 <motion.span
-                  key={j}
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="block my-4 ml-0 pl-4 border-l-2 border-[#c23030]/20 not-italic"
@@ -371,11 +378,15 @@ const PoemDetail = ({
                   <span className="block text-[11px] uppercase tracking-[0.1em] text-[#c23030]/50 font-dm font-medium mb-1">{ann.title}</span>
                   <span className="block text-[13px] leading-[1.7] text-ink/60 font-dm">{ann.content}</span>
                 </motion.span>
-              ))}
+              )}
             </span>
           );
         })}
       </div>
+
+      {entry.source && <footer className="mt-8 text-sm">
+        <a href={entry.source.url} className="underline" target="_blank" rel="noreferrer">{entry.source.label}</a>
+      </footer>}
 
       {/* Sections below poem when interpretation is on */}
       <AnimatePresence>
@@ -411,18 +422,63 @@ const PoemDetail = ({
   );
 };
 
-// ── Main poems list ──
+function PoemReader({ entry, onBack, onInterpretation }: {
+  entry: CatalogEntry;
+  onBack: () => void;
+  onInterpretation: (poem: InterpretationPoem) => void;
+}) {
+  const [poem, setPoem] = useState<Poem | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!entry.corpusId) return;
+    const controller = new AbortController();
+    readCorpusPoem(entry.corpusId, controller.signal).then(result => {
+      if (!controller.signal.aborted) setPoem(result);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [entry.corpusId, attempt]);
+
+  const text = poem || ((!entry.corpusId || failed) && (entry.saved || entry.interpretation));
+  if (text) return <PoemDetail poem={{ ...text, year: entry.saved?.year || entry.interpretation?.year || text.year }}
+    entry={entry} onBack={onBack} onInterpretation={onInterpretation} />;
+  return <section className="py-12 space-y-4">
+    <button onClick={onBack} className="underline">{t("Wiersze", "Poems")}</button>
+    <h2 className="text-3xl font-cormorant">{entry.title}</h2>
+    <p role="status">{failed ? t("Nie udało się wczytać tekstu.", "The text could not be loaded.") : t("Wczytywanie tekstu…", "Loading text…")}</p>
+    {failed && <button className="underline" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t("Spróbuj ponownie", "Try again")}</button>}
+  </section>;
+}
+
 export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) => {
   const { poems } = useData();
   const [showDocuments, setShowDocuments] = useState(false);
-  const [selectedPoem, setSelectedPoem] = useState<Poem | null>(() => {
-    if (initialPoemId) {
-      return poems.find(p => p.id === initialPoemId) || null;
-    }
-    return null;
-  });
+  const [index, setIndex] = useState<IndexItem[]>([]);
+  const [indexFailed, setIndexFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState('');
+  const returnToEntry = useRef<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState(initialPoemId);
   const [selectedInterpretation, setSelectedInterpretation] = useState<InterpretationPoem | null>(null);
   const [detailNodeId, setDetailNodeId] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    loadCorpusAnalysis().then(data => {
+      if (active) setIndex(data.poemIndex);
+    }).catch(() => { if (active) setIndexFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
+  const entries = useMemo(() => buildCatalog(index, poems), [index, poems]);
+  const selected = selectedKey && (entries.find(e => e.key === selectedKey || e.corpusId === selectedKey)
+    || entries.find(e => e.saved?.id === selectedKey || (e.saved && 'saved/' + e.saved.id === selectedKey)));
+  const count = entries.filter(entry => entry.corpusId).length;
+  const term = searchText(query.trim());
+  const references = bibliography.map(volume => ({ ...volume,
+    titles: volume.titles.filter(title => searchText(title).includes(term)),
+  })).filter(volume => volume.titles.length > 0);
+  const visible = entries.filter(e => searchText(e.title).includes(term));
 
   // Interpretation detail
   if (detailNodeId && selectedInterpretation) {
@@ -447,14 +503,12 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
     );
   }
 
-  // Single poem view
-  if (selectedPoem) {
-    return (
-      <PoemDetail
-        poem={selectedPoem}
-        onBack={() => setSelectedPoem(null)}
-      />
-    );
+  if (selected) {
+    return <PoemReader key={selected.key} entry={selected} onBack={() => {
+      returnToEntry.current = selected.key;
+      setSelectedKey(undefined);
+    }}
+      onInterpretation={setSelectedInterpretation} />;
   }
 
   // Poems list
@@ -484,65 +538,44 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
       {showDocuments ? <section aria-label={t("Rękopisy i maszynopisy", "Manuscripts and typescripts")}>
         {poemDocuments.map(item => <ArchiveFigure key={item.file} item={item} />)}
       </section> : <>
-      <div className="space-y-0">
-        {poems.map((poem, i) => {
-          const hasInterp = INTERPRETATION_POEMS.some(
-            ip => ip.title.toLowerCase() === poem.title.toLowerCase()
-          );
-          return (
-            <motion.button
-              key={poem.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.04 }}
-              onClick={() => setSelectedPoem(poem)}
-              className="w-full text-left py-5 border-b border-ink/8 last:border-0 group flex items-baseline justify-between gap-4"
-            >
-              <div className="flex items-baseline gap-3">
-                <h3 className="text-xl font-cormorant font-bold tracking-tight group-hover:text-seal transition-colors">
-                  {poem.title}
-                </h3>
-                {hasInterp && (
-                  <Layers size={11} strokeWidth={1.3} className="opacity-15 shrink-0 relative top-[1px]" />
-                )}
-              </div>
-              <span className="text-[11px] font-mono opacity-65 shrink-0">{poem.year}</span>
-            </motion.button>
-          );
-        })}
+      <div>
+        <label htmlFor="poem-search" className="block text-sm mb-2">{t("Szukaj tytułu", "Search by title")}</label>
+        <input id="poem-search" type="search" value={query} onChange={event => setQuery(event.target.value)}
+          className="w-full border border-ink/25 rounded px-3 py-2 bg-transparent" />
+        <p role="status" className="mt-2 text-sm opacity-70">
+          {indexFailed ? t("Pełny spis jest chwilowo niedostępny.", "The full catalogue is temporarily unavailable.")
+            : !index.length ? t("Wczytywanie spisu…", "Loading catalogue…")
+            : t(`Teksty do czytania: ${count}`, `Texts to read: ${count}`)}
+        </p>
+        {indexFailed && <button className="underline min-h-11" onClick={() => { setIndexFailed(false); setAttempt(n => n + 1); }}>
+          {t("Wczytaj spis ponownie", "Reload catalogue")}
+        </button>}
       </div>
-
-      {/* Interpretation-only poems */}
-      {INTERPRETATION_POEMS.filter(
-        ip => !poems.some(p => p.title.toLowerCase() === ip.title.toLowerCase())
-      ).length > 0 && (
-        <>
-          <div className="w-10 h-[1px] bg-ink/15" />
-          <div className="space-y-0">
-            <span className="text-[11px] uppercase tracking-[0.15em] opacity-20 font-mono block mb-4">{t("Z interpretacjami", "With interpretations")}</span>
-            {INTERPRETATION_POEMS.filter(
-              ip => !poems.some(p => p.title.toLowerCase() === ip.title.toLowerCase())
-            ).map((poem, i) => (
-              <motion.button
-                key={poem.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-                onClick={() => setSelectedInterpretation(poem)}
-                className="w-full text-left py-5 border-b border-ink/8 last:border-0 group flex items-baseline justify-between gap-4"
-              >
-                <div className="flex items-baseline gap-3">
-                  <h3 className="text-xl font-cormorant font-bold tracking-tight group-hover:text-seal transition-colors">
-                    {poem.title}
-                  </h3>
-                  <Layers size={11} strokeWidth={1.3} className="opacity-15 shrink-0 relative top-[1px]" />
-                </div>
-                <span className="text-[11px] font-mono opacity-65 shrink-0">{poem.year}</span>
-              </motion.button>
-            ))}
-          </div>
-        </>
-      )}
+      {visible.length === 0 && references.length === 0 && (index.length > 0 || indexFailed) && <p>{t("Brak pasujących tytułów.", "No matching titles.")}</p>}
+      {[false, true].map(pending => {
+        const group = visible.filter(entry => Boolean(entry.pending) === pending);
+        if (!group.length) return null;
+        return <section key={String(pending)} aria-label={pending ? t("Autorstwo do weryfikacji", "Attribution under review") : t("Spis utworów", "Catalogue of poems")}>
+          {pending && <h3 className="font-bold">{t("Autorstwo do weryfikacji", "Attribution under review")}</h3>}
+          {group.map(entry => <button key={entry.key} ref={button => {
+            if (button && returnToEntry.current === entry.key) {
+              returnToEntry.current = null;
+              button.focus();
+            }
+          }} onClick={() => setSelectedKey(entry.corpusId || entry.key)}
+            className="w-full text-left py-4 border-b border-ink/10 group flex items-baseline justify-between gap-4">
+            <span lang="pl" className="font-cormorant text-xl font-bold group-hover:text-seal">{entry.title}</span>
+            <span className="text-xs opacity-70">{entry.distinction}</span>
+          </button>)}
+        </section>;
+      })}
+      {references.length > 0 && <details key={term ? 'search' : 'all'} open={term ? true : undefined}>
+        <summary className="py-3 cursor-pointer">{t("Tytuły oczekujące na pełny tekst", "Titles awaiting a full text")} ({references.reduce((n, v) => n + v.titles.length, 0)})</summary>
+        {references.map(volume => <section key={volume.edition} className="my-4">
+          <h3 className="font-bold"><a className="underline" href={volume.url} target="_blank" rel="noreferrer">{volume.edition}</a></h3>
+          <ul className="list-disc ml-5 mt-2">{volume.titles.map(title => <li key={title} lang="pl">{title}</li>)}</ul>
+        </section>)}
+      </details>}
     </>}
     </motion.div>
   );
