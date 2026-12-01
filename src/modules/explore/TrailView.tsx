@@ -8,7 +8,6 @@ import { useData } from '../../services/data/dataService';
 import { PlacePreview } from './components/PlacePreview';
 import type { Point } from '../../types';
 
-const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 const getTileLayer = () => {
   // Use CartoDB Positron — clean, light, grayscale-ish, no API key needed
@@ -123,10 +122,10 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
       {/* Clickable place list */}
       <div className="space-y-0 mt-8">
         {points.map((p, i) => (
-          <div
+          <button
             key={p.id}
             onClick={() => setPreviewPoint(p)}
-            className="flex items-center gap-5 py-5 border-b border-mist-light/60 last:border-0 cursor-pointer group"
+            className="w-full text-left flex items-center gap-5 py-5 border-b border-mist-light/60 last:border-0 cursor-pointer group"
           >
             {/* Animated circle with number - fast pop */}
             <motion.div
@@ -150,7 +149,7 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
             <span className="text-xs text-mist-dark opacity-0 group-hover:opacity-70 transition-all duration-300">
               Podgląd →
             </span>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -164,6 +163,7 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
         <motion.button
           whileTap={{ scale: 0.98 }}
           whileHover={{ backgroundColor: 'rgba(10, 10, 10, 0.85)' }}
+          disabled={!points.length}
           onClick={() => onStart(points[0])}
           className="w-full py-4 bg-ink text-white label-ui no-radius transition-colors"
         >

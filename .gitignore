@@ -35,3 +35,6 @@ output/
 opis.txt
 .vercel
 .env*.local
+
+test-results/
+playwright-report/

@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { paidServicesEnabled, paidServiceNotice } from "./services/testMode";
+import { useState, useCallback, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useNavigation } from './hooks/useNavigation';
 import { useGeminiKey } from './hooks/useGeminiKey';
@@ -7,23 +8,22 @@ import { GridOverlay } from './components/GridOverlay';
 import { Header } from './components/Header';
 import { MenuOverlay } from './components/MenuOverlay';
 import { IntroView } from './modules/intro/IntroView';
-import { ListView } from './modules/explore/ListView';
-import { MapViewPage } from './modules/explore/MapViewPage';
-import { DetailView } from './modules/explore/DetailView';
-import { ArView } from './modules/explore/ArView';
-import { TrailView } from './modules/explore/TrailView';
-import { NavigationView } from './modules/explore/NavigationView';
-import { BiographyView } from './modules/biography/BiographyView';
-import { TimelineView } from './modules/biography/TimelineView';
-import { PoemsView } from './modules/literature/PoemsView';
-import { LettersView } from './modules/literature/LettersView';
-import { GalleryView } from './modules/gallery/GalleryView';
-import { ReflectionsView } from './modules/gallery/ReflectionsView';
-import { MockupsView } from './modules/gallery/MockupsView';
-import { InfoView } from './modules/info/InfoView';
-import { GeneratePage } from './modules/generate/GeneratePage';
-import { InterpretationsPage } from './modules/interpretations/InterpretationsPage';
-import { DataMiningPage } from './modules/datamining/DataMiningPage';
+const ListView = lazy(() => import('./modules/explore/ListView').then(module => ({ default: module.ListView })));
+const MapViewPage = lazy(() => import('./modules/explore/MapViewPage').then(module => ({ default: module.MapViewPage })));
+const DetailView = lazy(() => import('./modules/explore/DetailView').then(module => ({ default: module.DetailView })));
+const ArView = lazy(() => import('./modules/explore/ArView').then(module => ({ default: module.ArView })));
+const TrailView = lazy(() => import('./modules/explore/TrailView').then(module => ({ default: module.TrailView })));
+const NavigationView = lazy(() => import('./modules/explore/NavigationView').then(module => ({ default: module.NavigationView })));
+const BiographyView = lazy(() => import('./modules/biography/BiographyView').then(module => ({ default: module.BiographyView })));
+const TimelineView = lazy(() => import('./modules/biography/TimelineView').then(module => ({ default: module.TimelineView })));
+const PoemsView = lazy(() => import('./modules/literature/PoemsView').then(module => ({ default: module.PoemsView })));
+const LettersView = lazy(() => import('./modules/literature/LettersView').then(module => ({ default: module.LettersView })));
+const GalleryView = lazy(() => import('./modules/gallery/GalleryView').then(module => ({ default: module.GalleryView })));
+const ReflectionsView = lazy(() => import('./modules/gallery/ReflectionsView').then(module => ({ default: module.ReflectionsView })));
+const InfoView = lazy(() => import('./modules/info/InfoView').then(module => ({ default: module.InfoView })));
+const GeneratePage = lazy(() => import('./modules/generate/GeneratePage').then(module => ({ default: module.GeneratePage })));
+const InterpretationsPage = lazy(() => import('./modules/interpretations/InterpretationsPage').then(module => ({ default: module.InterpretationsPage })));
+const DataMiningPage = lazy(() => import('./modules/datamining/DataMiningPage').then(module => ({ default: module.DataMiningPage })));
 import { useData } from './services/data/dataService';
 
 export default function App() {
@@ -87,6 +87,7 @@ export default function App() {
       <Header onLogoClick={() => navigateTo('list')} onMenuClick={() => setIsMenuOpen(true)} />
 
       <main ref={scrollRef} className="flex-1 overflow-y-auto px-8 pt-12 pb-12 relative z-10 scrollbar-hide">
+        <Suspense fallback={<p role="status">Ładowanie widoku…</p>}>
         <AnimatePresence mode="wait">
           {view === 'intro' && <IntroView onStart={() => navigateTo('list')} />}
           {view === 'list' && <ListView onSelectPoint={handlePointSelect} onShowMockups={() => navigateTo('mockups')} onNavigate={navigateTo} />}
@@ -125,19 +126,13 @@ export default function App() {
           {view === 'letters' && <LettersView />}
           {view === 'gallery' && <GalleryView />}
           {view === 'reflections' && <ReflectionsView />}
-          {view === 'mockups' && (
-            <MockupsView
-              hasGeminiKey={hasKey}
-              onBack={() => navigateTo('list')}
-              onOpenKeyDialog={openKeyDialog}
-              onKeyMissing={markKeyMissing}
-            />
-          )}
+          {view === 'mockups' && <p>{paidServiceNotice}</p>}
           {view === 'info' && <InfoView />}
-          {view === 'generate' && <GeneratePage />}
+          {view === 'generate' && (paidServicesEnabled ? <GeneratePage /> : <p role="status">{paidServiceNotice}</p>)}
           {view === 'interpretations' && <InterpretationsPage />}
           {view === 'datamining' && <DataMiningPage onNavigateToPoem={(poemId) => { setInitialPoemId(poemId); navigateTo('poems'); }} />}
         </AnimatePresence>
+        </Suspense>
       </main>
 
     </div>

@@ -29,7 +29,7 @@ export const MenuOverlay = ({ isOpen, onClose, onNavigate }: MenuOverlayProps) =
         className="absolute inset-0 bg-white z-[100] flex flex-col justify-center px-12"
       >
         <button
-          onClick={onClose}
+          aria-label="Zamknij menu" onClick={onClose}
           className="absolute top-4 right-6 w-12 h-12 flex items-center justify-center"
         >
           <X size={20} strokeWidth={1.5} />

@@ -46,47 +46,12 @@ const GalleryBlock = ({ images }: { images: { url: string; caption?: string }[] 
   </div>
 );
 
-const AudioBlock = ({ url, title }: { url: string; title?: string }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const togglePlay = () => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(url);
-      audioRef.current.addEventListener('timeupdate', () => {
-        const a = audioRef.current!;
-        setProgress(a.duration ? a.currentTime / a.duration : 0);
-      });
-      audioRef.current.addEventListener('ended', () => {
-        setIsPlaying(false);
-        setProgress(0);
-      });
-    }
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
-    }
-    setIsPlaying(!isPlaying);
-  };
-
-  return (
-    <div className="border border-ink/10 p-5 no-radius">
-      {title && <span className="label-ui opacity-50 block mb-4">{title}</span>}
-      <div className="flex items-center gap-6">
-        <button onClick={togglePlay} className="w-10 h-10 btn-square no-radius shrink-0">
-          {isPlaying ? <Pause size={16} strokeWidth={1} /> : <Play size={16} strokeWidth={1} />}
-        </button>
-        <div className="flex-1">
-          <div className="h-[1px] bg-ink/10 w-full relative">
-            <div className="absolute h-[1px] bg-ink left-0 top-0" style={{ width: `${progress * 100}%` }} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+const AudioBlock = ({ url, title }: { url: string; title?: string }) => (
+  <figure className="border border-ink/10 p-5">
+    <figcaption className="label-ui mb-4">{title || 'Nagranie'}</figcaption>
+    <audio key={url} controls preload="none" src={url} aria-label={title || 'Nagranie'} className="w-full" />
+  </figure>
+);
 
 const VideoBlock = ({ url }: { url: string }) => (
   <div className="aspect-video no-radius overflow-hidden border border-ink/5">

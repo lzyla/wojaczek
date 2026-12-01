@@ -101,7 +101,7 @@ export const IntroView = ({ onStart }: IntroViewProps) => (
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 0.4, duration: 0.15 }}
-      onClick={onStart}
+      aria-label="Wejdź na szlak" onClick={onStart}
       whileTap={{ scale: 0.9 }}
       className="mt-14 w-12 h-12 border border-ink/20 flex items-center justify-center hover:bg-ink hover:text-white transition-all duration-300"
     >

@@ -187,7 +187,7 @@ POINTS_DATA = [
             {"type": "photo", "content": {"url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Rafal_wojaczek_tablica_nagrobkowa.jpg", "caption": "Tablica nagrobkowa poety"}},
             {"type": "text", "content": {"content": "Nadanie ulicy imienia Wojaczka było kontrowersyjne — poeta za życia bywał persona non grata, a jego twórczość szokuje do dziś. Jednak z perspektywy czasu stało się jasne, że Mikołów wydał jednego z najważniejszych polskich poetów powojennych."}},
             {"type": "video", "content": {"url": "https://www.youtube.com/embed/Y-MZW5LopKk", "platform": "youtube"}},
-            {"type": "text", "content": {"content": "Wojaczek zmarł 11 maja 1971 roku we Wrocławiu, mając zaledwie 25 lat. Pochowany został na cmentarzu w Mikołowie — wrócił do rodzinnego miasta na zawsze. Jego grób i tablica nagrobkowa są miejscem pielgrzymek literackich."}},
+            {"type": "text", "content": {"content": "Wojaczek zmarł 11 maja 1971 roku we Wrocławiu, mając zaledwie 25 lat. Spoczywa na cmentarzu św. Wawrzyńca we Wrocławiu."}},
             {"type": "poem", "content": {"title": "Adres", "content": "Mój adres jest prosty\nMiędzy narodzinami a śmiercią\nMiędzy krzykiem a milczeniem\nMiędzy Mikołowem a nigdzie", "background": "#1a1a2a"}},
             {"type": "audio", "content": {"url": "/audio/miejsce-ulica.mp3", "title": "Narracja — Ulica Rafała Wojaczka"}},
         ]
@@ -216,8 +216,8 @@ GALLERY_DATA = [
 TIMELINE_DATA = [
     {"year": "1945", "title": "Narodziny", "description": "6 grudnia w Mikołowie przychodzi na świat Rafał Mikołaj Wojaczek.", "order": 1},
     {"year": "1959", "title": "Liceum", "description": "Rozpoczyna naukę w I LO im. Karola Miarki w Mikołowie.", "order": 2},
-    {"year": "1963", "title": "Debiut", "description": "Pierwsze publikacje wierszy w czasopiśmie \"Poezja\". Matura i wyjazd na studia.", "order": 3},
-    {"year": "1965", "title": "Wrocław", "description": "Przenosi się na polonistykę na Uniwersytecie Wrocławskim.", "order": 4},
+    {"year": "1963", "title": "Studia w Krakowie", "description": "Po maturze podejmuje studia polonistyczne na Uniwersytecie Jagiellońskim.", "order": 3},
+    {"year": "1965", "title": "Debiut", "description": "Jego wiersze ukazują się w pierwszym numerze miesięcznika „Poezja”.", "order": 4},
     {"year": "1969", "title": "Sezon", "description": "Ukazuje się debiutancki tom wierszy \"Sezon\", który staje się sensacją literacką.", "order": 5},
     {"year": "1970", "title": "Inna bajka", "description": "Wydanie drugiego tomu \"Inna bajka\". Wojaczek staje się ikoną buntu.", "order": 6},
     {"year": "1971", "title": "Śmierć", "description": "11 maja we Wrocławiu poeta popełnia samobójstwo w wieku 25 lat.", "order": 7},
