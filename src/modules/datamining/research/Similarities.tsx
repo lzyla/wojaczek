@@ -1,0 +1,100 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { t } from '../../../services/guide/settings';
+import { aggregate, vectorSpace, orderTest, type Profile, type Space, type Line } from './measures';
+import { groupsFor, useResearchFile } from './data';
+
+function Excerpt({ poem, open }: { poem: Profile; open: (id: string) => void }) {
+  const file = useResearchFile<Line[]>('poems/' + poem.id);
+  return <section><h4>{poem.title}</h4>
+    {file.failed ? <button onClick={file.retry}>{t('Ponów pobieranie', 'Retry')}</button> :
+      <p lang="pl" className="whitespace-pre-line">{file.data?.slice(0,3).map(l => l.text).join('\n') ?? '…'}</p>}
+    <button className="verse-link" onClick={() => open(poem.id)}>{t('Zbadaj wersy', 'Inspect lines')}</button>
+  </section>;
+}
+
+export function Similarities({ all, poems, selected, groups, open }: {
+  all: Profile[]; poems: Profile[]; selected: string; groups: ReturnType<typeof groupsFor>; open: (id: string) => void;
+}) {
+  const [scope, setScope] = useState('poems');
+  const [space, setSpace] = useState<Space>('forms');
+  const [showOrder, setShowOrder] = useState(false);
+  const [mfw, setMfw] = useState(50);
+  const [left, setLeft] = useState(selected);
+  const [right, setRight] = useState('');
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const books = useMemo(() => groups.map(v => aggregate(v.poems, v.title, v.title)), [groups]);
+  const base = scope === 'books' ? books : all;
+  const displayed = scope === 'books' ? books : poems;
+  const ids = useMemo(() => new Map(base.map((p,i) => [p.id,i])), [base]);
+  const names = [t('Słowa/wers','Words/line'),t('Odchylenie słów/wers','SD words/line'),t('Sylaby/wers','Syllables/line'),
+    t('Odchylenie sylab/wers','SD syllables/line'),t('Udział interpunkcji końcowej','End punctuation rate'),t('Udział przeciętych granic','Boundary crossing rate')];
+  const model = useMemo(() => vectorSpace(base, space, mfw, names), [base, space, mfw]);
+  const a = displayed.find(p => p.id === left) || displayed[0];
+  const ranked = useMemo(() => displayed.filter(p => p.id !== a.id).map(p => ({
+    p, d: model.distance(ids.get(a.id)!, ids.get(p.id)!),
+  })).sort((x,y) => (Number.isFinite(x.d) ? x.d : Infinity) - (Number.isFinite(y.d) ? y.d : Infinity)), [a, displayed, model, ids]);
+  const b = displayed.find(p => p.id === right) || ranked[0]?.p || a;
+  const d = model.distance(ids.get(a.id)!, ids.get(b.id)!);
+  const labels = (p: Profile) => displayed.filter(x => x.title === p.title).length > 1 ? p.title + ' · ' + p.id : p.title;
+  const matrix = useMemo(() => {
+    const n = displayed.length, values = new Float32Array(n*n);
+    const indices = displayed.map(p => ids.get(p.id)!);
+    let max = 0;
+    for (let i=0; i<n; i++) for (let j=i+1; j<n; j++) {
+      const value = model.distance(indices[i], indices[j]);
+      values[i*n+j] = values[j*n+i] = value;
+      if (Number.isFinite(value)) max = Math.max(max, value);
+    }
+    return { n, values, max };
+  }, [model, ids, displayed]);
+  const group = groups.find(g => g.poems === poems);
+  const order = useMemo(() => {
+    if (!showOrder || scope !== 'poems' || !group) return null;
+    const edges = group.positions.flatMap((position,i) => group.positions[i+1] === position+1 ? [i] : []);
+    return orderTest(matrix.values,matrix.n,edges);
+  }, [showOrder,scope,group,matrix]);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d');
+    if (!ctx) return;
+    const img = ctx.createImageData(matrix.n, matrix.n);
+    matrix.values.forEach((v,i) => {
+      const level = Math.min(1, v / (matrix.max || 1));
+      img.data.set(Number.isFinite(v) ? [115+130*level,29+208*level,35+195*level,255] : [142,142,142,255], i*4);
+    });
+    ctx.putImageData(img,0,0);
+  }, [matrix]);
+  const format = (v: number) => Number.isFinite(v) ? v.toFixed(3) : '—';
+  return <section className="similarity-study">
+    <div className="study-fields"><label>{t('Porównaj','Compare')}<select value={scope} onChange={e => setScope(e.target.value)}>
+      <option value="poems">{t('Wiersze z wyboru','Selected poems')}</option><option value="books">{t('Tomy i zbiory','Volumes and collections')}</option></select></label>
+    <label>{t('Przestrzeń cech','Feature space')}<select value={space} onChange={e => setSpace(e.target.value as Space)}>
+      <option value="forms">{t('Leksyka · Cosine Delta','Vocabulary · Cosine Delta')}</option>
+      <option value="pos">{t('Części mowy','Parts of speech')}</option><option value="structure">{t('Budowa wersów','Verse structure')}</option></select></label>
+    {space==='forms' && <label>{t('Najczęstsze formy','Most frequent forms')}<select value={mfw} onChange={e=>setMfw(Number(e.target.value))}>
+      {[25,50,100].map(n=><option key={n}>{n}</option>)}</select></label>}</div>
+    <h3>{t('Macierz odległości','Distance matrix')}</h3>
+    <p>{t('Te same teksty na obu osiach. Ciemniejsze pola oznaczają mniejszą odległość. Wybierz pole lub parę z list poniżej.', 'Both axes follow the same text order. Darker cells mean shorter distances. Choose a cell or use the selectors below.')}</p>
+    <canvas ref={canvas} width={matrix.n} height={matrix.n} role="img" aria-label={t('Macierz odległości','Distance matrix') + ' ' + matrix.n + ' × ' + matrix.n}
+      onClick={e => { const r=e.currentTarget.getBoundingClientRect(); const index = (x:number) => Math.min(matrix.n-1,Math.max(0,Math.floor(x*matrix.n)));
+        setLeft(displayed[index((e.clientY-r.top)/r.height)].id); setRight(displayed[index((e.clientX-r.left)/r.width)].id); }} />
+    <small>{matrix.n} × {matrix.n}　·　0 — {format(matrix.max)}　·　{t('szary = brak wyniku','grey = unavailable')}</small>
+    <div className="study-fields">{[a,b].map((p,i)=><label key={i}>{i ? t('Kolumna','Column') : t('Wiersz macierzy','Matrix row')}
+      <select value={p.id} onChange={e=>i ? setRight(e.target.value) : setLeft(e.target.value)}>
+        {displayed.map(x=><option value={x.id} key={x.id}>{labels(x)}</option>)}</select></label>)}</div>
+    <p><strong>{t('Odległość','Distance')} · {format(d)}</strong></p>
+    <p>{t('Największe różnice standaryzowanych cech','Largest differences in standardised features')} · {model.features.map((f,i)=>({
+      f, v:Math.abs(model.vectors[ids.get(a.id)!][i]-model.vectors[ids.get(b.id)!][i]),
+    })).sort((x,y)=>y.v-x.v).slice(0,4).map(x=>x.f+' ('+format(x.v)+')').join(', ')}</p>
+    {scope==='poems' && <div className="study-pair"><Excerpt poem={a} open={open}/><Excerpt poem={b} open={open}/></div>}
+    <details><summary>{t('Najbliższe teksty','Nearest texts')}</summary><ol>{ranked.slice(0,10).map(({p,d})=>
+      <li key={p.id}><button className="verse-link" onClick={()=>setRight(p.id)}>{labels(p)}</button>　{format(d)}</li>)}</ol></details>
+    {scope==='poems' && group && <section>
+      <button className="verse-link" aria-expanded={showOrder} onClick={()=>setShowOrder(!showOrder)}>{t('Sprawdź kolejność tomu','Test volume order')}</button>
+      {showOrder && (order ? <p>{t('Średnia odległość kolejnych utworów','Mean distance between neighbours')} · {format(order.observed)}
+        <br/>{t('Średnia z 10 000 permutacji','Mean of 10,000 permutations')} · {format(order.expected)}
+        <br/>{t('Liczba sąsiednich par','Adjacent pairs')} · {order.pairs}　p = {order.p.toFixed(4)}
+        <small className="block">{t('Test jednostronny sprawdza, jak często losowa kolejność daje równie małą lub mniejszą odległość. Zachowujemy miejsca brakujących utworów. Ziarno 20261201.', 'One-sided test of how often random order gives an equal or smaller distance. Missing slots stay fixed. Seed 20261201.')}</small></p> : <p>{t('Za mało porównywalnych sąsiadów.','Insufficient comparable neighbours.')}</p>)}
+    </section>}
+    <p>{t('Leksyka używa częstości względnych i odległości 1 − cosinus po standaryzacji. Pozostałe profile używają średniej kwadratowej różnic w skali z (z pierwiastkiem). W tomach leksykę i POS ważymy liczbą słów, budowę wersów uśredniamy po utworach. Krótkie teksty mogą silnie zmieniać sąsiedztwo przy zmianie liczby cech.', 'Vocabulary uses relative frequencies and 1 − cosine after standardisation. The other spaces use root mean squared z-score differences. Volume vocabulary and POS are token-weighted; verse structure averages poems equally. Short texts may change neighbours when feature counts change.')}</p>
+  </section>;
+}

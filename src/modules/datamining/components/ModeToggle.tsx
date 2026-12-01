@@ -1,3 +1,4 @@
+import { t } from '../../../services/guide/settings';
 import type { AnalysisMode } from '../types';
 
 interface ModeToggleProps {
@@ -13,21 +14,17 @@ export const ModeToggle = ({ mode, onChange }: ModeToggleProps) => {
         className={`flex-1 py-2.5 font-mono text-xs tracking-wider transition-colors ${
           mode === 'poem'
             ? 'bg-ink text-white'
-            : 'bg-transparent text-ink/50 hover:text-ink'
+            : 'bg-transparent text-ink/65 hover:text-ink'
         }`}
-      >
-        Per wiersz
-      </button>
+      >{t("Per wiersz", "Single poem")}</button>
       <button
         onClick={() => onChange('corpus')}
         className={`flex-1 py-2.5 font-mono text-xs tracking-wider transition-colors ${
           mode === 'corpus'
             ? 'bg-ink text-white'
-            : 'bg-transparent text-ink/50 hover:text-ink'
+            : 'bg-transparent text-ink/65 hover:text-ink'
         }`}
-      >
-        Cala tworczosc
-      </button>
+      >{t("Cala tworczosc", "Entire corpus")}</button>
     </div>
   );
 };

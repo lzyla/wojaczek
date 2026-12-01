@@ -19,6 +19,8 @@ export interface ArExperience {
 }
 
 export interface Point {
+  title_en?: string;
+  description_en?: string;
   id: string;
   title: string;
   category: string;

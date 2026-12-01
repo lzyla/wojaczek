@@ -1,3 +1,4 @@
+import { sendBudgetedMessage } from './server/ai';
 import { paidServicesEnabled, paidServiceNotice } from './src/services/testMode';
 import type { Plugin } from 'vite';
 import { readdir, readFile } from 'fs/promises';
@@ -189,7 +190,7 @@ export function apiPlugin(anthropicApiKey?: string): Plugin {
           try {
             const { messages } = JSON.parse(body);
 
-            const response = await fetch('https://api.anthropic.com/v1/messages', {
+            const response = await sendBudgetedMessage('chat', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -261,7 +262,7 @@ export function apiPlugin(anthropicApiKey?: string): Plugin {
             const userPrompt = `Wiersz "${poemTitle}" — Rafał Wojaczek:\n\n${poemText}\n\nPrzeanalizuj ten wiersz. Zwróć JSON.`;
 
             // Use streaming to avoid timeout
-            const response = await fetch('https://api.anthropic.com/v1/messages', {
+            const response = await sendBudgetedMessage('interpretation', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -365,7 +366,7 @@ export function apiPlugin(anthropicApiKey?: string): Plugin {
           const samplePoems = await loadSamplePoems(5);
           const systemPrompt = buildSystemPrompt(samplePoems);
 
-          const response = await fetch('https://api.anthropic.com/v1/messages', {
+          const response = await sendBudgetedMessage('poem', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

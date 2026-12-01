@@ -92,3 +92,153 @@ test('archive follows family photographs to the trail and back, and opens typesc
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('dialog').getByRole('img').evaluate(img => (img as HTMLImageElement).decode());
 });
+
+test('keyboard users can dismiss the menu and navigate to the archive', async ({ page }) => {
+  await page.goto('/');
+  const opener = page.getByRole('button', { name: 'Otwórz menu' });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const menu = page.getByRole('dialog', { name: 'Menu główne' });
+  await expect(menu.getByRole('button', { name: 'Zamknij menu' })).toBeFocused();
+  await opener.evaluate(button => button.focus());
+  await expect(menu.getByRole('button', { name: 'Zamknij menu' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(menu.getByRole('button', { name: 'Życiorys' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(menu.getByRole('button', { name: 'Stół archiwisty' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Stół archiwisty' })).toBeVisible();
+});
+
+test('keyboard opens the English map card and Escape returns to its marker', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  const marker = page.getByRole('button', { name: '1. Family home', exact: true });
+  await marker.focus();
+  await page.keyboard.press('Enter');
+  const card = page.getByRole('button', { name: 'Open place: Family home' });
+  await expect(card).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(marker).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(card).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Family home', exact: true })).toBeVisible();
+  await expect(page.getByText('Rafał Mikołaj Wojaczek was born here', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Polski' }).click();
+  await expect(page.getByRole('heading', { name: 'Dom Rodzinny', exact: true })).toBeVisible();
+});
+
+test('weak GPS allows manual entry and a precise fix advances to the stop', async ({ context, page }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 50.1706, longitude: 18.9054, accuracy: 100 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Wejdź na szlak' }).click();
+  await page.getByRole('button', { name: 'Ścieżka' }).click();
+  await page.getByRole('button', { name: 'Rozpocznij' }).click();
+  await expect(page.getByRole('status')).toContainText('Słaby sygnał GPS');
+  await expect(page.getByRole('button', { name: 'Otwórz miejsce' })).toBeVisible();
+  await context.setGeolocation({ latitude: 50.1706, longitude: 18.9054, accuracy: 5 });
+  await expect(page.getByRole('button', { name: 'Otwórz kamerę AR' })).toBeVisible();
+  await page.getByRole('button', { name: 'Zamknij', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Pomnik Rafała Wojaczka' })).toBeVisible();
+});
+
+test('camera permission denial can be dismissed back to the same stop', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+  });
+  await page.goto('/?widok=archiwum');
+  await page.getByRole('button', { name: 'Gdzie mieszkali Wojaczkowie?' }).click();
+  await page.getByRole('button', { name: 'Na trasie: Dom Rodzinny' }).click();
+  await page.getByRole('button', { name: 'Otwórz kamerę AR' }).click();
+  await page.getByRole('button', { name: 'Włącz kamerę' }).click();
+  await expect(page.getByRole('alert')).toContainText('Zezwól na dostęp do kamery');
+  await page.getByRole('button', { name: 'Zamknij tryb AR' }).click();
+  await expect(page.getByRole('heading', { name: 'Dom Rodzinny', exact: true })).toBeVisible();
+});
+
+test('unavailable speech synthesis keeps the biography readable and can be exited', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Otwórz menu' }).click();
+  await page.getByRole('button', { name: 'Życiorys', exact: true }).click();
+  await page.getByRole('button', { name: 'Posłuchaj' }).click();
+  await expect(page.getByRole('button', { name: 'Odtwórz biografię' })).toBeDisabled();
+  await expect(page.getByText('Twoja przeglądarka nie obsługuje syntezy mowy.')).toBeVisible();
+  await page.getByRole('button', { name: 'Oś czasu' }).click();
+  await expect(page.getByRole('button', { name: /1945.*Narodziny/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('AR reveals the verse near the site and releases the simulated camera on exit', async ({ context, page }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 50.18, longitude: 18.9054, accuracy: 5 });
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas');
+      const stream = canvas.captureStream(10);
+      canvas.getContext('2d')!.fillRect(0, 0, canvas.width, canvas.height);
+      return stream;
+    };
+  });
+  await page.goto('/?widok=archiwum');
+  await page.getByRole('button', { name: 'Gdzie mieszkali Wojaczkowie?' }).click();
+  await page.getByRole('button', { name: 'Na trasie: Dom Rodzinny' }).click();
+  await page.getByRole('button', { name: 'Otwórz kamerę AR' }).click();
+  await page.getByRole('button', { name: 'Włącz kamerę' }).click();
+  await expect(page.getByText('KADR', { exact: true })).toBeVisible();
+  await context.setGeolocation({ latitude: 50.1706, longitude: 18.9054, accuracy: 3 });
+  await expect(page.getByText('Wers został uchwycony.')).toBeVisible();
+  const track = await page.locator('dialog[open] video').evaluateHandle(video =>
+    ((video as HTMLVideoElement).srcObject as MediaStream).getVideoTracks()[0]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Dom Rodzinny', exact: true })).toBeVisible();
+  await expect.poll(() => track.evaluate(item => item.readyState)).toBe('ended');
+});
+
+test('AI requires a successful server reservation and attaches the biographical source', async () => {
+  const { sendBudgetedMessage } = await import('../server/ai');
+  const previous = { url: process.env.AI_RESERVATION_URL, token: process.env.AI_RESERVATION_TOKEN };
+  const fetchBefore = globalThis.fetch;
+  try {
+    process.env.AI_RESERVATION_URL = 'https://cms.example.test/reserve';
+    process.env.AI_RESERVATION_TOKEN = 'test-only';
+    const calls: string[] = [];
+    let approved = false;
+    globalThis.fetch = async (input, init) => {
+      calls.push(String(input));
+      if (String(input) === process.env.AI_RESERVATION_URL) {
+        expect(JSON.parse(String(init?.body)).units).toBeGreaterThan(150);
+        return new Response(null, { status: approved ? 204 : 429 });
+      }
+      expect(JSON.parse(String(init?.body)).system).toContain('https://culture.pl/pl/tworca/rafal-wojaczek');
+      return new Response('test');
+    };
+    const init = { body: JSON.stringify({ system: 'Test', messages: [{ role: 'user', content: 'Kiedy?' }], max_tokens: 150 }) };
+    expect((await sendBudgetedMessage('chat', init)).status).toBe(429);
+    expect(calls).toHaveLength(1);
+    approved = true;
+    expect((await sendBudgetedMessage('chat', init)).status).toBe(200);
+    expect(calls).toHaveLength(3);
+  } finally {
+    globalThis.fetch = fetchBefore;
+    if (previous.url === undefined) delete process.env.AI_RESERVATION_URL;
+    else process.env.AI_RESERVATION_URL = previous.url;
+    if (previous.token === undefined) delete process.env.AI_RESERVATION_TOKEN;
+    else process.env.AI_RESERVATION_TOKEN = previous.token;
+  }
+});

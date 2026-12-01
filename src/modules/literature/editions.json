@@ -1,0 +1,602 @@
+[
+  {
+    "id": "ntc-7-poemat",
+    "title": "Poemat",
+    "source": "ntc",
+    "page": 7
+  },
+  {
+    "id": "ntc-8-kabala",
+    "title": "Kabała",
+    "source": "ntc",
+    "page": 8
+  },
+  {
+    "id": "ntc-9-przyznaje-sie",
+    "title": "Przyznaję się",
+    "source": "ntc",
+    "page": 9
+  },
+  {
+    "id": "ntc-11-pamieci-a-b",
+    "title": "Pamięci A.B.",
+    "source": "ntc",
+    "page": 11
+  },
+  {
+    "id": "ntc-12-druga-pewna-sytuacja",
+    "title": "Druga pewna sytuacja",
+    "source": "ntc",
+    "page": 12
+  },
+  {
+    "id": "ntc-13-pewnik",
+    "title": "Pewnik",
+    "source": "ntc",
+    "page": 13
+  },
+  {
+    "id": "ntc-14-piec-wierszy-religijnych",
+    "title": "Pięć wierszy religijnych",
+    "source": "ntc",
+    "page": 14
+  },
+  {
+    "id": "ntc-16-piwo-pij",
+    "title": "Piwo pij",
+    "source": "ntc",
+    "page": 16
+  },
+  {
+    "id": "ntc-17-pokrewienstwo",
+    "title": "Pokrewieństwo",
+    "source": "ntc",
+    "page": 17
+  },
+  {
+    "id": "ntc-18-przy-trumnie-zony",
+    "title": "Przy trumnie żony",
+    "source": "ntc",
+    "page": 18
+  },
+  {
+    "id": "ntc-19-portret-zmarlej",
+    "title": "Portret zmarłej",
+    "source": "ntc",
+    "page": 19
+  },
+  {
+    "id": "ntc-23-requiem",
+    "title": "Requiem",
+    "source": "ntc",
+    "page": 23
+  },
+  {
+    "id": "ntc-24-ziarno",
+    "title": "Ziarno",
+    "source": "ntc",
+    "page": 24
+  },
+  {
+    "id": "ntc-25-teresa-jest",
+    "title": "Teresa jest",
+    "source": "ntc",
+    "page": 25
+  },
+  {
+    "id": "ntc-26-to-wszystko",
+    "title": "To wszystko",
+    "source": "ntc",
+    "page": 26
+  },
+  {
+    "id": "ntc-27-tren",
+    "title": "Tren",
+    "source": "ntc",
+    "page": 27
+  },
+  {
+    "id": "ntc-28-tylko-zapisac-czyli-prolegomena-do-sztuki-uwodzenia-cie-wierszem",
+    "title": "Tylko zapisać czyli prolegomena do sztuki uwodzenia cię wierszem",
+    "source": "ntc",
+    "page": 28
+  },
+  {
+    "id": "ntc-29-w-pelni",
+    "title": "W pełni",
+    "source": "ntc",
+    "page": 29
+  },
+  {
+    "id": "ntc-30-piesek",
+    "title": "Piesek",
+    "source": "ntc",
+    "page": 30
+  },
+  {
+    "id": "ntc-31-widzialem-cie",
+    "title": "Widziałem cię",
+    "source": "ntc",
+    "page": 31
+  },
+  {
+    "id": "ntc-32-wiersz-za-475-zlotych-podlug-stawek-tworczosci",
+    "title": "Wiersz za 475 złotych podług stawek „Twórczości”",
+    "source": "ntc",
+    "page": 32
+  },
+  {
+    "id": "ntc-33-wyrzec-imie",
+    "title": "Wyrzec imię",
+    "source": "ntc",
+    "page": 33
+  },
+  {
+    "id": "ntc-34-bezdomni-odchodza-budowac",
+    "title": "[Bezdomni odchodzą budować…]",
+    "source": "ntc",
+    "page": 34
+  },
+  {
+    "id": "ntc-35-dla-teresy",
+    "title": "Dla Teresy",
+    "source": "ntc",
+    "page": 35
+  },
+  {
+    "id": "ntc-36-matki-nam-zawsze-umieraja-mlodo",
+    "title": "[Matki nam zawsze umierają młodo…]",
+    "source": "ntc",
+    "page": 36
+  },
+  {
+    "id": "ntc-37-nareszcie-iwan-iljicz-zaprzestal-bac-sie-smierci",
+    "title": "[Nareszcie Iwan Iljicz zaprzestał bać się śmierci…]",
+    "source": "ntc",
+    "page": 37
+  },
+  {
+    "id": "ntc-38-spotkalismy-sie-w-jednym-placzu",
+    "title": "[Spotkaliśmy się w jednym płaczu…]",
+    "source": "ntc",
+    "page": 38
+  },
+  {
+    "id": "ntc-39-utopiona",
+    "title": "Utopiona",
+    "source": "ntc",
+    "page": 39
+  },
+  {
+    "id": "ntc-40-wielki-tydzien-pana-w-urywki",
+    "title": "Wielki tydzień pana W. (urywki)",
+    "source": "ntc",
+    "page": 40
+  },
+  {
+    "id": "ntc-42-nowe-wiersze-dla-teresy-iii",
+    "title": "Nowe wiersze dla Teresy III",
+    "source": "ntc",
+    "page": 42
+  },
+  {
+    "id": "ntc-43-ujrzalem-krajobraz-mego-poematu",
+    "title": "[Ujrzałem krajobraz mego poematu…]",
+    "source": "ntc",
+    "page": 43
+  },
+  {
+    "id": "ntc-44-wspolnie-wzielismy-nasza-martwa-siostre",
+    "title": "[Wspólnie wzięliśmy naszą martwą siostrę…]",
+    "source": "ntc",
+    "page": 44
+  },
+  {
+    "id": "ntc-45-to-byla-chwila",
+    "title": "To była chwila",
+    "source": "ntc",
+    "page": 45
+  },
+  {
+    "id": "ntc-46-chorzy-na-powietrzu-swiezym",
+    "title": "Chorzy na powietrzu, świeżym",
+    "source": "ntc",
+    "page": 46
+  },
+  {
+    "id": "ntc-48-badz-ze-mna-boze",
+    "title": "[Bądź ze mną Boże…]",
+    "source": "ntc",
+    "page": 48
+  },
+  {
+    "id": "ntc-49-co-jest-z-drugiej-strony-czyli-przyczynek-do-widzenia",
+    "title": "Co jest z drugiej strony czyli przyczynek do widzenia",
+    "source": "ntc",
+    "page": 49
+  },
+  {
+    "id": "ntc-50-dwie-strofki",
+    "title": "Dwie strofki",
+    "source": "ntc",
+    "page": 50
+  },
+  {
+    "id": "ntc-51-dwie-strofki",
+    "title": "Dwie strofki",
+    "source": "ntc",
+    "page": 51
+  },
+  {
+    "id": "ntc-52-ekloga",
+    "title": "Ekloga",
+    "source": "ntc",
+    "page": 52
+  },
+  {
+    "id": "ntc-53-exodus",
+    "title": "Exodus",
+    "source": "ntc",
+    "page": 53
+  },
+  {
+    "id": "ntc-54-kobiecosc-ii",
+    "title": "Kobiecość II",
+    "source": "ntc",
+    "page": 54
+  },
+  {
+    "id": "ntc-55-krucjata",
+    "title": "Krucjata",
+    "source": "ntc",
+    "page": 55
+  },
+  {
+    "id": "ntc-56-list-do-czytelnika",
+    "title": "List do czytelnika",
+    "source": "ntc",
+    "page": 56
+  },
+  {
+    "id": "ntc-57-melancolia",
+    "title": "Melancolia",
+    "source": "ntc",
+    "page": 57
+  },
+  {
+    "id": "ntc-58-milosc-nie-wybiera",
+    "title": "Miłość nie wybiera",
+    "source": "ntc",
+    "page": 58
+  },
+  {
+    "id": "ntc-59-mirecka",
+    "title": "Mirecka",
+    "source": "ntc",
+    "page": 59
+  },
+  {
+    "id": "ntc-62-na-nowy-rok-dzwonek",
+    "title": "Na Nowy Rok dzwonek",
+    "source": "ntc",
+    "page": 62
+  },
+  {
+    "id": "ntc-63-na-nowy-rok-list-do-hanki",
+    "title": "Na Nowy Rok, list do Hanki",
+    "source": "ntc",
+    "page": 63
+  },
+  {
+    "id": "ntc-64-nowoodnaleziony-fragment-safony-albo-najkrotszy-wiersz-w-dodatku-mocno-niewyraznym-glosem",
+    "title": "Nowoodnaleziony fragment Safony albo najkrótszy wiersz, w dodatku mocno niewyraźnym głosem",
+    "source": "ntc",
+    "page": 64
+  },
+  {
+    "id": "ntc-65-ona-weszla-do-pokoju",
+    "title": "Ona weszła do pokoju",
+    "source": "ntc",
+    "page": 65
+  },
+  {
+    "id": "ntc-67-imie",
+    "title": "Imię",
+    "source": "ntc",
+    "page": 67
+  },
+  {
+    "id": "ntc-68-elegia",
+    "title": "Elegia",
+    "source": "ntc",
+    "page": 68
+  },
+  {
+    "id": "ntc-70-wielkanoc",
+    "title": "Wielkanoc",
+    "source": "ntc",
+    "page": 70
+  },
+  {
+    "id": "ntc-71-czwarta-kwadra",
+    "title": "Czwarta kwadra",
+    "source": "ntc",
+    "page": 71
+  },
+  {
+    "id": "ntc-72-ja-jestem-swiatlo",
+    "title": "Ja jestem światło",
+    "source": "ntc",
+    "page": 72
+  },
+  {
+    "id": "ntc-73-kabala-i",
+    "title": "Kabała I",
+    "source": "ntc",
+    "page": 73
+  },
+  {
+    "id": "ntc-74-kabala-ii",
+    "title": "Kabała II",
+    "source": "ntc",
+    "page": 74
+  },
+  {
+    "id": "ntc-75-ekloga-ii",
+    "title": "Ekloga II",
+    "source": "ntc",
+    "page": 75
+  },
+  {
+    "id": "ntc-76-ogrod",
+    "title": "Ogród",
+    "source": "ntc",
+    "page": 76
+  },
+  {
+    "id": "ntc-77-dwie-strofki",
+    "title": "Dwie strofki",
+    "source": "ntc",
+    "page": 77
+  },
+  {
+    "id": "ntc-78-budzilismy-sie-przed-switaniem",
+    "title": "[Budziliśmy się przed świtaniem…]",
+    "source": "ntc",
+    "page": 78
+  },
+  {
+    "id": "ntc-80-nie-wiem-czy-jestes",
+    "title": "Nie wiem, czy jesteś",
+    "source": "ntc",
+    "page": 80
+  },
+  {
+    "id": "ntc-81-wyrok",
+    "title": "Wyrok",
+    "source": "ntc",
+    "page": 81
+  },
+  {
+    "id": "ntc-82-tej-ktora-wie-wszystko",
+    "title": "Tej, która wie wszystko",
+    "source": "ntc",
+    "page": 82
+  },
+  {
+    "id": "ntc-83-kochana-ty-zywa",
+    "title": "Kochana ty żywa",
+    "source": "ntc",
+    "page": 83
+  },
+  {
+    "id": "ntc-84-ja-ksiaze-na-dwoch-stolicach",
+    "title": "*** [Ja książę na dwóch stolicach…]",
+    "source": "ntc",
+    "page": 84
+  },
+  {
+    "id": "ntc-85-okno",
+    "title": "Okno",
+    "source": "ntc",
+    "page": 85
+  },
+  {
+    "id": "ntc-86-teresa-grudka-snu",
+    "title": "Teresa grudka snu",
+    "source": "ntc",
+    "page": 86
+  },
+  {
+    "id": "on",
+    "title": "On",
+    "source": "wz",
+    "page": 12
+  },
+  {
+    "id": "znow-widze-cie-zywa",
+    "title": "[znów widzę Cię żywą]",
+    "source": "wz",
+    "page": 18
+  },
+  {
+    "id": "ja-kafka",
+    "title": "Ja: Kafka",
+    "source": "wz",
+    "page": 19
+  },
+  {
+    "id": "uspokoj-sie-moj-snie",
+    "title": "[Uspokój się, mój śnie, jej nie ma]",
+    "source": "wz",
+    "page": 26
+  },
+  {
+    "id": "boje-sie-ciebie-slepy-wierszu",
+    "title": "[Boję się ciebie, ślepy wierszu]",
+    "source": "wz",
+    "page": 27
+  },
+  {
+    "id": "okno-sezon",
+    "title": "Okno",
+    "source": "wz",
+    "page": 28
+  },
+  {
+    "id": "zrenica",
+    "title": "Źrenica",
+    "source": "wz",
+    "page": 29
+  },
+  {
+    "id": "umiem-byc-cisza",
+    "title": "Umiem być ciszą",
+    "source": "wz",
+    "page": 30
+  },
+  {
+    "id": "piosenka-z-najwyzszej-wiezy",
+    "title": "Piosenka z najwyższej wieży",
+    "source": "wz",
+    "page": 109
+  },
+  {
+    "id": "na-imieniny-rafala-wojaczka",
+    "title": "Na imieniny Rafała Wojaczka",
+    "source": "wz",
+    "page": 110
+  },
+  {
+    "id": "rafal-w",
+    "title": "Rafał W.",
+    "source": "rozproszone"
+  },
+  {
+    "id": "nie-ma-juz-nic",
+    "title": "Nie ma już nic",
+    "source": "rozproszone"
+  },
+  {
+    "id": "piosenka-bohaterow-ii",
+    "title": "Piosenka bohaterów II",
+    "source": "cudak"
+  },
+  {
+    "id": "na-jednym-rymie",
+    "title": "Na jednym rymie",
+    "source": "gramatyka"
+  },
+  {
+    "id": "mowie-dziwie-sie",
+    "title": "Mówię, dziwię się",
+    "source": "silesius"
+  },
+  {
+    "id": "wzgorze-albo-bohater-narodowy",
+    "title": "Wzgórze albo bohater narodowy",
+    "source": "silesius"
+  },
+  {
+    "id": "piosenka-bohaterow-v",
+    "title": "Piosenka bohaterów V",
+    "source": "silesius"
+  },
+  {
+    "id": "zawsze-dojrzali",
+    "title": "Zawsze dojrzali",
+    "source": "bl2020"
+  },
+  {
+    "id": "swiatelko",
+    "title": "Światełko",
+    "source": "swiatelko"
+  },
+  {
+    "id": "na-brzegu-wielkiej-wody",
+    "title": "Na brzegu wielkiej wody",
+    "source": "na-brzegu-wielkiej-wody"
+  },
+  {
+    "id": "ballada-bezbozna",
+    "title": "Ballada bezbożna",
+    "source": "ballada-bezbozna"
+  },
+  {
+    "id": "ballada-o-prawdziwej-krwi",
+    "title": "Ballada o prawdziwej krwi",
+    "source": "ballada-o-prawdziwej-krwi"
+  },
+  {
+    "id": "wieza",
+    "title": "Wieża",
+    "source": "archaegraph"
+  },
+  {
+    "id": "genealogia-bohaterow",
+    "title": "Genealogia bohaterów",
+    "source": "biblia"
+  },
+  {
+    "id": "sto-piecdziesiaty-dowod-na-twoje-istnienie",
+    "title": "Sto pięćdziesiąty piąty dowód na twoje istnienie",
+    "source": "wz",
+    "page": 213
+  },
+  {
+    "id": "zrodlo",
+    "title": "Źródło",
+    "source": "wz",
+    "page": 239
+  },
+  {
+    "id": "rozpisalem-konkurs",
+    "title": "Rozpisałem konkurs na sposób pochwycenia Cię",
+    "source": "wz",
+    "page": 343
+  },
+  {
+    "id": "oto-juz-sie-zaczyna",
+    "title": "[Oto już się zaczyna za niemą ścianą języka]",
+    "source": "wz",
+    "page": 176
+  },
+  {
+    "id": "marii-krwi-kobyla",
+    "title": "[Marii krwi kobyła ułana]",
+    "source": "wz",
+    "page": 193
+  },
+  {
+    "id": "zlodziej-nadziei",
+    "title": "[złodziej nadziei, ponury świt]",
+    "source": "wz",
+    "page": 194
+  },
+  {
+    "id": "kochankowie-moi",
+    "title": "[Kochankowie moi umarli poeci]",
+    "source": "wz",
+    "page": 221
+  },
+  {
+    "id": "pewna-komoda-czyli",
+    "title": "Pewna komoda, czyli",
+    "source": "bl2014"
+  },
+  {
+    "id": "gwiazda-inna-bajka",
+    "title": "Gwiazda",
+    "source": "bl2014"
+  },
+  {
+    "id": "nowy-swiat",
+    "title": "Nowy świat",
+    "source": "kierc"
+  },
+  {
+    "id": "to-nie-fraszka",
+    "title": "To nie fraszka",
+    "source": "afront"
+  }
+]

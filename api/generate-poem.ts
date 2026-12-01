@@ -1,3 +1,4 @@
+import { sendBudgetedMessage } from '../server/ai.js';
 import { paidServicesEnabled, paidServiceNotice } from '../src/services/testMode.js';
 export const config = { runtime: 'edge' };
 
@@ -85,7 +86,7 @@ export default async function handler(req: Request) {
     const samplePoems = loadSamplePoems(5);
     const systemPrompt = buildSystemPrompt(samplePoems);
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await sendBudgetedMessage('poem', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

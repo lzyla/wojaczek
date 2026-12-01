@@ -1,8 +1,7 @@
+import { apiBase, institution, t } from '../guide/settings';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Point, Poem, GalleryImage, TimelineEvent, Letter } from '../../types';
 import { POINTS, POEMS, GALLERY_IMAGES, TIMELINE_EVENTS, LETTERS } from '../../constants';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 interface DataState {
   points: Point[];
@@ -13,6 +12,7 @@ interface DataState {
 }
 
 interface DataContextValue extends DataState {
+  fromCms: boolean;
   loading: boolean;
   error: string | null;
 }
@@ -28,21 +28,23 @@ const FALLBACK_DATA: DataState = {
 };
 
 async function fetchJSON<T>(endpoint: string): Promise<T> {
-  const res = await fetch(`${API_BASE}/${endpoint}/`, { signal: AbortSignal.timeout(6000) });
+  const res = await fetch(`${apiBase}/${endpoint}/`, { signal: AbortSignal.timeout(6000) });
   if (!res.ok) throw new Error(`API error: ${res.status}`);
   return res.json();
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<DataState | null>(null);
+  const [fromCms, setFromCms] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const apiUrl = import.meta.env.VITE_API_URL;
+
     // If no API URL configured, use local data immediately (PWA/offline mode)
-    if (!apiUrl || !navigator.onLine) {
-      setData(FALLBACK_DATA);
+    if (!apiBase || !navigator.onLine) {
+      if (institution) setError(t('Połącz się z serwerem tej instytucji.', 'Connect to this institution’s content server.'));
+      else setData(FALLBACK_DATA);
       setLoading(false);
       return;
     }
@@ -55,6 +57,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       fetchJSON<Letter[]>('letters'),
     ])
       .then(([points, poems, gallery, timeline, letters]) => {
+        setFromCms(true);
         setData({
           points: points.map(p => ({ ...p, id: String(p.id) })),
           poems: poems.map(p => ({ ...p, id: String(p.id) })),
@@ -64,7 +67,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         });
       })
       .catch(() => {
-        setData(FALLBACK_DATA);
+        if (institution) setError(t('Połącz się z serwerem tej instytucji.', 'Connect to this institution’s content server.'));
+        else setData(FALLBACK_DATA);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -74,7 +78,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       <div className="h-screen flex items-center justify-center bg-white">
         <div className="text-center space-y-4">
           <div className="w-8 h-8 border-2 border-ink/20 border-t-ink rounded-full animate-spin mx-auto" />
-          <p className="label-ui text-mist">Ładowanie...</p>
+          <p className="label-ui text-mist">{t('Ładowanie…', 'Loading…')}</p>
         </div>
       </div>
     );
@@ -84,13 +88,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return (
       <div className="h-screen flex items-center justify-center bg-white p-8">
         <div className="text-center space-y-4">
-          <p className="text-lg font-cormorant font-bold">Błąd połączenia</p>
+          <p className="text-lg font-cormorant font-bold">{t('Błąd połączenia', 'Connection error')}</p>
           <p className="text-sm opacity-60">{error || 'Nie udało się załadować danych'}</p>
           <button
             onClick={() => window.location.reload()}
             className="px-6 py-2 bg-ink text-white label-ui"
           >
-            Spróbuj ponownie
+            {t('Spróbuj ponownie', 'Retry')}
           </button>
         </div>
       </div>
@@ -98,13 +102,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <DataContext.Provider value={{ ...data, loading: false, error: null }}>
+    <DataContext.Provider value={{ ...data, fromCms, loading: false, error: null }}>
       {children}
     </DataContext.Provider>
   );
 }
 
-export function useData(): DataState {
+export function useData(): DataContextValue {
   const ctx = useContext(DataContext);
   if (!ctx) throw new Error('useData must be used within DataProvider');
   return ctx;

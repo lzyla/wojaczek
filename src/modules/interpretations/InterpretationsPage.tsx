@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { BookOpen } from 'lucide-react';
@@ -40,10 +41,8 @@ export const InterpretationsPage = () => {
       className="py-12 space-y-10"
     >
       <div className="space-y-3">
-        <span className="text-[11px] uppercase tracking-[0.2em] opacity-30 font-mono">LEKTURA</span>
-        <h1 className="text-[32px] font-cormorant font-bold leading-tight tracking-tight">
-          Interpretacje
-        </h1>
+        <span className="text-[11px] uppercase tracking-[0.2em] opacity-30 font-mono">{t("LEKTURA", "READING")}</span>
+        <h1 className="text-[32px] font-cormorant font-bold leading-tight tracking-tight">{t("Interpretacje", "Interpretations")}</h1>
         <p className="text-sm leading-relaxed opacity-40 max-w-[50ch] font-serif italic">
           Wiersz rozczytany na cząstki — słowa, frazy, obrazy, dźwięki, konteksty.
           Każda adnotacja otwiera inną warstwę.

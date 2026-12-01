@@ -1,3 +1,4 @@
+import { t } from '../services/guide/settings';
 import { List, Map as MapIcon } from 'lucide-react';
 import type { ViewId } from '../types';
 
@@ -13,14 +14,14 @@ export const BottomNav = ({ activeView, onNavigate }: BottomNavProps) => (
       className={`flex flex-col items-center justify-center gap-2 transition-colors ${activeView === 'list' ? 'text-seal' : 'text-ink/30'}`}
     >
       <List size={20} strokeWidth={1.5} />
-      <span className="label-ui text-[8px]">Eksploracja</span>
+      <span className="label-ui text-[8px]">{t("Eksploracja", "Explore the corpus")}</span>
     </button>
     <button
       onClick={() => onNavigate('map')}
       className={`flex flex-col items-center justify-center gap-2 transition-colors ${activeView === 'map' ? 'text-seal' : 'text-ink/30'}`}
     >
       <MapIcon size={20} strokeWidth={1.5} />
-      <span className="label-ui text-[8px]">Mapa</span>
+      <span className="label-ui text-[8px]">{t("Mapa", "Map")}</span>
     </button>
   </nav>
 );

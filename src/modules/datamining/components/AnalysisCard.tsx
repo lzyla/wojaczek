@@ -14,11 +14,11 @@ export const AnalysisCard = ({ analysis, onClick }: AnalysisCardProps) => {
     >
       <div className="flex-1 min-w-0">
         <span className="text-sm font-medium block">{analysis.label}</span>
-        <span className="text-[11px] text-ink/40 block mt-0.5 leading-snug">
+        <span className="text-[11px] text-ink/65 block mt-0.5 leading-snug">
           {analysis.description}
         </span>
       </div>
-      <ChevronRight size={14} strokeWidth={1.5} className="text-ink/20 mt-1 shrink-0" />
+      <ChevronRight size={14} strokeWidth={1.5} className="text-ink/65 mt-1 shrink-0" />
     </button>
   );
 };

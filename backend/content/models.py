@@ -2,6 +2,8 @@ from django.db import models
 
 
 class Point(models.Model):
+    title_en = models.CharField(max_length=200, blank=True, verbose_name='Tytuł po angielsku')
+    description_en = models.TextField(blank=True, verbose_name='Opis po angielsku')
     title = models.CharField(max_length=200, verbose_name='Tytuł')
     category = models.CharField(max_length=100, verbose_name='Kategoria')
     lat = models.FloatField(verbose_name='Szerokość geo.')
@@ -150,3 +152,23 @@ class SiteSettings(models.Model):
     def load(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+
+class TrailCount(models.Model):
+    EVENTS = [('start', 'Rozpoczęcie spaceru'), ('visit', 'Otwarcie miejsca na trasie'),
+              ('finish', 'Zakończenie spaceru')]
+    date = models.DateField(verbose_name='Dzień')
+    event = models.CharField(max_length=10, choices=EVENTS, verbose_name='Zdarzenie')
+    point = models.ForeignKey(Point, on_delete=models.CASCADE, verbose_name='Miejsce')
+    count = models.PositiveBigIntegerField(default=0, verbose_name='Liczba')
+
+    class Meta:
+        verbose_name = 'Statystyka spaceru'
+        verbose_name_plural = 'Statystyki spacerów'
+        constraints = [models.UniqueConstraint(fields=['date', 'event', 'point'], name='trail_daily_total')]
+        ordering = ['-date', 'point', 'event']
+
+class DailyAiBudget(models.Model):
+    day = models.DateField(primary_key=True)
+    requests = models.PositiveIntegerField(default=0)
+    units = models.PositiveBigIntegerField(default=0)

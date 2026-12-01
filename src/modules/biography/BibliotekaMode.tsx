@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { motion } from 'motion/react';
 import { ExternalLink, BookOpen, Film, Mic, Globe, ShoppingBag } from 'lucide-react';
 
@@ -148,7 +149,7 @@ const BookCard = ({ book, index }: { book: BookItem; index: number }) => (
           className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink/60 hover:text-ink transition-colors"
         >
           <BookOpen size={12} />
-          Czytaj online
+          {t('Czytaj online', 'Read online')}
           <ExternalLink size={10} />
         </a>
       )}
@@ -184,7 +185,7 @@ export const BibliotekaMode = () => (
   <div className="space-y-10">
     {/* Books by Wojaczek */}
     <section>
-      <h3 className="label-ui text-[10px] tracking-wider text-ink/40 mb-4">KSIĄŻKI WOJACZKA</h3>
+      <h3 className="label-ui text-[10px] tracking-wider text-ink/40 mb-4">{t('KSIĄŻKI WOJACZKA', 'BOOKS BY WOJACZEK')}</h3>
       <div className="space-y-3">
         {BOOKS.map((book, i) => (
           <BookCard key={book.title} book={book} index={i} />
@@ -194,7 +195,7 @@ export const BibliotekaMode = () => (
 
     {/* Books about Wojaczek */}
     <section>
-      <h3 className="label-ui text-[10px] tracking-wider text-ink/40 mb-4">O WOJACZKU</h3>
+      <h3 className="label-ui text-[10px] tracking-wider text-ink/40 mb-4">{t('O WOJACZKU', 'BOOKS ABOUT WOJACZEK')}</h3>
       <div className="space-y-3">
         {ABOUT_BOOKS.map((book, i) => (
           <BookCard key={book.title} book={book} index={i} />
@@ -204,7 +205,7 @@ export const BibliotekaMode = () => (
 
     {/* Other resources */}
     <section>
-      <h3 className="label-ui text-[10px] tracking-wider text-ink/40 mb-4">MATERIAŁY I ŹRÓDŁA</h3>
+      <h3 className="label-ui text-[10px] tracking-wider text-ink/40 mb-4">{t('MATERIAŁY I ŹRÓDŁA', 'MATERIALS AND SOURCES')}</h3>
       <div className="space-y-3">
         {RESOURCES.map((item, i) => (
           <ResourceCard key={item.title} item={item} index={i} />

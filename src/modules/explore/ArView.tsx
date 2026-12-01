@@ -1,3 +1,4 @@
+import { pointTitle, t } from '../../services/guide/settings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Camera, Compass, LocateFixed, X } from 'lucide-react';
@@ -129,6 +130,8 @@ interface ArViewProps {
 }
 
 export const ArView = ({ point, onBack }: ArViewProps) => {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const active = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const watchIdRef = useRef<number | null>(null);
@@ -193,7 +196,12 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
   }, [point.lat, point.lng]);
 
   useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    active.current = true;
     return () => {
+      active.current = false;
+      element?.close();
       if (lockTimeoutRef.current) window.clearTimeout(lockTimeoutRef.current);
       if (watchIdRef.current !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(watchIdRef.current);
@@ -241,7 +249,7 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
 
   const startGeolocation = () => {
     if (!navigator.geolocation) {
-      setLocationError('Ta przeglądarka nie udostępnia lokalizacji.');
+      setLocationError(t('Ta przeglądarka nie udostępnia lokalizacji.', 'This browser cannot access your location.'));
       return;
     }
 
@@ -264,7 +272,7 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
         setLocationError(null);
       },
       () => {
-        setLocationError('Włącz lokalizację, aby przypiąć wiersz do miejsca.');
+        setLocationError(t('Włącz lokalizację, aby przypiąć wiersz do miejsca.', 'Allow location access to anchor the poem to this site.'));
       },
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 },
     );
@@ -283,6 +291,8 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
         throw new Error('Ta przeglądarka nie udostępnia kamery.');
       }
 
+      const orientation = window.DeviceOrientationEvent as DeviceOrientationConstructor | undefined;
+      const orientationPermission = orientation?.requestPermission?.().catch(() => 'denied');
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: {
@@ -292,27 +302,30 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
         },
       });
 
+      if (!active.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play().catch(() => undefined);
       }
 
-      const orientationCtor = window.DeviceOrientationEvent as DeviceOrientationConstructor | undefined;
-      if (orientationCtor?.requestPermission) {
-        const permission = await orientationCtor.requestPermission().catch(() => 'denied');
-        if (permission !== 'granted') {
-          setOrientationError('Bez zgody na ruch telefonu efekt będzie mniej precyzyjny.');
-        }
+      if (orientationPermission && await orientationPermission !== 'granted') {
+        setOrientationError(t('Bez zgody na ruch telefonu efekt będzie mniej precyzyjny.', 'Without motion permission the alignment is less precise.'));
       }
 
+      if (!active.current) return;
       window.addEventListener('deviceorientation', handleOrientation);
       window.addEventListener('deviceorientationabsolute', handleOrientation);
       startGeolocation();
       setHasStarted(true);
     } catch (error) {
       setCameraError(
-        error instanceof Error ? error.message : 'Nie udało się uruchomić podglądu kamery.',
+        error instanceof DOMException && error.name === 'NotAllowedError'
+          ? t('Zezwól na dostęp do kamery w ustawieniach przeglądarki i spróbuj ponownie.', 'Allow camera access in your browser settings and try again.')
+          : t('Nie udało się uruchomić kamery.', 'The camera could not start.'),
       );
       streamRef.current?.getTracks().forEach(track => track.stop());
       streamRef.current = null;
@@ -329,12 +342,13 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
   const showRangeWarning = hasStarted && distance !== null && distance > activationRadius;
 
   return (
-    <motion.div
+    <motion.dialog ref={dialog} aria-label={arExperience.title}
+      onCancel={event => { event.preventDefault(); onBack(); }}
       key="ar"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[80] overflow-hidden bg-black text-white"
+      className="fixed inset-0 m-0 h-dvh max-h-dvh w-screen max-w-full overflow-hidden bg-black text-white"
     >
       <video
         ref={videoRef}
@@ -348,7 +362,7 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.65),rgba(0,0,0,0.18)_34%,rgba(0,0,0,0.78))]" />
 
       <button
-        onClick={onBack}
+        aria-label={t("Zamknij tryb AR", "Close AR")} onClick={onBack}
         className="absolute left-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/35 backdrop-blur-md"
       >
         <X size={18} />
@@ -357,13 +371,13 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
       <div className="absolute left-4 right-4 top-20 z-20 rounded-3xl border border-white/12 bg-black/30 px-5 py-4 backdrop-blur-md">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="label-ui text-[8px] text-white/55">TRYB MIEJSCA</p>
+            <p className="label-ui text-[8px] text-white/55">{t("TRYB MIEJSCA", "ON LOCATION")}</p>
             <h2 className="mt-1 text-2xl">{arExperience.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/72">{arExperience.hint}</p>
           </div>
           {distance !== null && (
             <div className="shrink-0 text-right">
-              <p className="label-ui text-[8px] text-white/45">ODLEGŁOŚĆ</p>
+              <p className="label-ui text-[8px] text-white/45">{t("ODLEGŁOŚĆ", "DISTANCE")}</p>
               <p className="mt-1 font-cormorant text-2xl">{distance} m</p>
             </div>
           )}
@@ -407,17 +421,17 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
                   <Camera size={24} />
                 </div>
                 <p className="mt-5 text-sm leading-relaxed text-white/72">
-                  To jest lekki tryb AR dla telefonu: kamera, lokalizacja i ruch urządzenia wywołują wers na miejscu.
+                  {t('Kamera, lokalizacja i ruch telefonu pomagają odkryć wers na miejscu.', 'Use the camera, location and orientation of your phone to reveal a line of poetry at this stop.')}
                 </p>
                 <button
                   onClick={startExperience}
                   disabled={isStarting}
                   className="mt-6 w-full border border-white/20 bg-white px-4 py-4 text-black transition-colors disabled:opacity-60"
                 >
-                  <span className="label-ui">{isStarting ? 'Uruchamianie…' : 'Włącz kamerę'}</span>
+                  <span className="label-ui">{isStarting ? t("Uruchamianie…", "Starting…") : t("Włącz kamerę", "Start camera")}</span>
                 </button>
                 {cameraError && (
-                  <p className="mt-4 text-sm leading-relaxed text-white/72">{cameraError}</p>
+                  <p role="alert" className="mt-4 text-sm leading-relaxed text-white/72">{cameraError}</p>
                 )}
               </motion.div>
             )}
@@ -431,30 +445,30 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
             <div className="rounded-2xl border border-white/12 bg-black/35 px-4 py-3 backdrop-blur-md">
               <div className="flex items-center gap-2 text-white/72">
                 <LocateFixed size={14} />
-                <span className="label-ui text-[8px]">MIEJSCE</span>
+                <span className="label-ui text-[8px]">{t("MIEJSCE", "LOCATION")}</span>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-white/72">
                 {distance === null
-                  ? 'Szukam twojej pozycji…'
+                  ? t('Szukam twojej pozycji…', 'Finding your location…')
                   : distance <= activationRadius
-                    ? `Jesteś w zasięgu punktu „${point.title}”.`
-                    : `Podejdź bliżej niż ${activationRadius} m od miejsca.`}
+                    ? t(`Jesteś w zasięgu punktu „${point.title}”.`, `You are within range of ${pointTitle(point)}.`)
+                    : t(`Podejdź bliżej niż ${activationRadius} m od miejsca.`, `Move within ${activationRadius} m of the stop.`)}
               </p>
             </div>
 
             <div className="rounded-2xl border border-white/12 bg-black/35 px-4 py-3 backdrop-blur-md">
               <div className="flex items-center gap-2 text-white/72">
                 <Compass size={14} />
-                <span className="label-ui text-[8px]">KADR</span>
+                <span className="label-ui text-[8px]">{t("KADR", "FRAMING")}</span>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-white/72">
                 {showRangeWarning
-                  ? 'Najpierw podejdź do punktu.'
+                  ? t('Najpierw podejdź do punktu.', 'Move closer to the stop.')
                   : showAlignmentHint
-                    ? `Skieruj telefon na ${arExperience.anchorLabel}.`
+                    ? t(`Skieruj telefon na ${arExperience.anchorLabel}.`, "Point your phone towards the building.")
                     : isRevealed
-                      ? 'Wers został uchwycony.'
-                      : 'Porusz telefonem delikatnie, aż litery się złożą.'}
+                      ? t('Wers został uchwycony.', 'The verse is in focus.')
+                      : t('Porusz telefonem delikatnie, aż litery się złożą.', 'Move your phone gently until the letters come together.')}
               </p>
             </div>
           </div>
@@ -466,6 +480,6 @@ export const ArView = ({ point, onBack }: ArViewProps) => {
           )}
         </div>
       )}
-    </motion.div>
+    </motion.dialog>
   );
 };

@@ -1,3 +1,4 @@
+import { t } from '../../../services/guide/settings';
 /// <reference types="vite/client" />
 import { useState, useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
@@ -48,8 +49,8 @@ const GalleryBlock = ({ images }: { images: { url: string; caption?: string }[] 
 
 const AudioBlock = ({ url, title }: { url: string; title?: string }) => (
   <figure className="border border-ink/10 p-5">
-    <figcaption className="label-ui mb-4">{title || 'Nagranie'}</figcaption>
-    <audio key={url} controls preload="none" src={url} aria-label={title || 'Nagranie'} className="w-full" />
+    <figcaption className="label-ui mb-4">{title || t("Nagranie", "Recording")}</figcaption>
+    <audio key={url} controls preload="none" src={url} aria-label={title || t("Nagranie", "Recording")} className="w-full" />
   </figure>
 );
 

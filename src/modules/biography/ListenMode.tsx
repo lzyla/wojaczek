@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { BIOGRAPHY_FULL_TEXT } from './biographyData';
@@ -16,7 +17,8 @@ export const ListenMode = () => {
   const [progress, setProgress] = useState(0);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const sentenceRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const stoppedRef = useRef(false);
+  const playback = useRef(0);
+  const supported = Boolean(window.speechSynthesis);
 
   // Speak a single sentence, returns a promise
   const speakSentence = useCallback(
@@ -28,14 +30,14 @@ export const ListenMode = () => {
         }
 
         const utterance = new SpeechSynthesisUtterance(sentences[index]);
-        utterance.lang = 'pl-PL';
+        utterance.lang = t('pl-PL', 'en-GB');
         utterance.rate = 0.8;
         utterance.pitch = 0.85;
         utterance.volume = 0.9;
 
         const voices = speechSynthesis.getVoices();
-        const polishVoice = voices.find((v) => v.lang.startsWith('pl'));
-        if (polishVoice) utterance.voice = polishVoice;
+        const voice = voices.find(v => v.lang.startsWith(utterance.lang.slice(0, 2)));
+        if (voice) utterance.voice = voice;
 
         utteranceRef.current = utterance;
 
@@ -56,11 +58,12 @@ export const ListenMode = () => {
   // Play all sentences from a starting index
   const playFrom = useCallback(
     async (startIndex: number) => {
-      stoppedRef.current = false;
+      const session = ++playback.current;
+      window.speechSynthesis.cancel();
       setIsPlaying(true);
 
       for (let i = startIndex; i < sentences.length; i++) {
-        if (stoppedRef.current) break;
+        if (session !== playback.current) return;
 
         setCurrentIndex(i);
         setProgress(((i + 1) / sentences.length) * 100);
@@ -74,22 +77,23 @@ export const ListenMode = () => {
         try {
           await speakSentence(i);
         } catch {
-          break;
+          if (session === playback.current) setIsPlaying(false);
+          return;
         }
       }
 
-      if (!stoppedRef.current) {
+      if (session === playback.current) {
         setCurrentIndex(-1);
         setProgress(100);
+        setIsPlaying(false);
       }
-      setIsPlaying(false);
     },
     [sentences, speakSentence]
   );
 
   const stop = useCallback(() => {
-    stoppedRef.current = true;
-    speechSynthesis.cancel();
+    playback.current++;
+    window.speechSynthesis?.cancel();
     setIsPlaying(false);
   }, []);
 
@@ -101,16 +105,16 @@ export const ListenMode = () => {
 
   const handleSentenceClick = useCallback(
     (index: number) => {
-      stop();
-      setTimeout(() => playFrom(index), 100);
+      if (supported) void playFrom(index);
     },
-    [stop, playFrom]
+    [supported, playFrom]
   );
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      speechSynthesis.cancel();
+      playback.current++;
+      window.speechSynthesis?.cancel();
     };
   }, []);
 
@@ -121,14 +125,14 @@ export const ListenMode = () => {
         <div className="flex items-center gap-4">
           {isPlaying ? (
             <button
-              onClick={stop}
+              aria-label={t("Wstrzymaj czytanie", "Pause reading")} onClick={stop}
               className="w-10 h-10 border border-ink/15 flex items-center justify-center hover:bg-ink hover:text-white transition-colors"
             >
               <Pause size={16} />
             </button>
           ) : (
             <button
-              onClick={() => playFrom(currentIndex >= 0 ? currentIndex : 0)}
+              aria-label={t("Odtwórz biografię", "Play biography")} disabled={!supported} onClick={() => playFrom(currentIndex >= 0 ? currentIndex : 0)}
               className="w-10 h-10 border border-ink/15 flex items-center justify-center hover:bg-ink hover:text-white transition-colors"
             >
               <Play size={16} className="ml-0.5" />
@@ -136,7 +140,7 @@ export const ListenMode = () => {
           )}
 
           <button
-            onClick={reset}
+            aria-label={t("Od początku", "Reset playback")} disabled={!supported} onClick={reset}
             className="w-10 h-10 border border-ink/15 flex items-center justify-center hover:bg-ink hover:text-white transition-colors"
           >
             <RotateCcw size={14} />
@@ -156,9 +160,7 @@ export const ListenMode = () => {
         </div>
 
         {!window.speechSynthesis && (
-          <p className="text-xs text-seal mt-2">
-            Twoja przeglądarka nie obsługuje syntezy mowy.
-          </p>
+          <p className="text-xs text-seal mt-2">{t("Twoja przeglądarka nie obsługuje syntezy mowy.", "Your browser does not support speech synthesis.")}</p>
         )}
       </div>
 
@@ -168,6 +170,13 @@ export const ListenMode = () => {
           <span
             key={i}
             ref={(el) => { sentenceRefs.current[i] = el; }}
+            role="button" tabIndex={supported ? 0 : -1} aria-disabled={!supported}
+            onKeyDown={event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                handleSentenceClick(i);
+              }
+            }}
             onClick={() => handleSentenceClick(i)}
             className={`cursor-pointer transition-all duration-300 ${
               i === currentIndex

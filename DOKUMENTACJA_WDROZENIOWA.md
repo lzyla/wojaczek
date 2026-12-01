@@ -36,7 +36,7 @@ Najważniejsze zależności:
 Ten wariant zapewnia:
 
 - działający frontend,
-- działający chat i generator wierszy,
+- blokada płatnych endpointów czatu i generatora (HTTP 503 dla POST),
 - działający panel administracyjny i REST API,
 - możliwość zarządzania treścią bez zmian w kodzie.
 
@@ -47,7 +47,7 @@ Ten wariant zapewnia:
 Ten wariant zapewnia:
 
 - działający frontend,
-- działający chat i generator wierszy,
+- blokada płatnych endpointów czatu i generatora (HTTP 503 dla POST),
 - dane ładowane z lokalnych stałych w frontendzie,
 - brak panelu admina i brak zdalnej edycji treści.
 
@@ -63,7 +63,7 @@ Możliwy technicznie, ale z ograniczeniami:
 
 ### Wymagania aplikacyjne
 
-- Node.js 18+,
+- Node.js od 22.12 (budowanie pakietu offline korzysta z `node:fs/promises.glob`),
 - npm,
 - Python 3.12 dla backendu,
 - konto Vercel,
@@ -81,25 +81,22 @@ Możliwy technicznie, ale z ograniczeniami:
 
 | Zmienna | Wymagana | Gdzie używana | Uwagi |
 | --- | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | tak, jeśli ma działać chat i generator wierszy | `/api/chat`, `/api/generate-poem` | sekret serwerowy, ustawiać wyłącznie po stronie Vercel |
-| `VITE_API_URL` | opcjonalnie | frontend | pełny adres do backendu Django, np. `https://backend.example.com/api` |
-| `VITE_MAPBOX_TOKEN` | opcjonalnie, ale zalecane | frontend | wymagany do widoku nawigacji 3D; bez niego działa fallback do linku Google Maps |
-| `VITE_GOOGLE_MAPS_KEY` | nie | frontend | w obecnym kodzie zdefiniowany, ale niewykorzystywany runtime |
-| `GEMINI_API_KEY` | opcjonalnie | build frontendu | w obecnym kodzie wstrzykiwany do bundla klienta; niezalecane w publicznej produkcji |
-| `VITE_ELEVENLABS_API_KEY` | opcjonalnie | frontend | klucz trafia do przeglądarki; niezalecane w publicznej produkcji |
+| `VITE_API_URL` | dla instalacji z CMS | frontend | baza API Django z końcówką `/api` |
+| `VITE_TRAIL_ANALYTICS` | opcjonalna | frontend | `true` włącza wysyłanie zdarzeń do tego CMS |
+| `VITE_GUIDE_INSTITUTION` | dla dodatkowej instytucji | frontend | nazwa instytucji, osobna instalacja przewodnika po jej miejscach |
+| `VITE_GUIDE_TITLE`, `VITE_GUIDE_TITLE_EN` | opcjonalne | frontend | tytuł przewodnika w obu językach |
 
-Przykład:
+Dodatkowa instytucja może ustawić adresy własnej ikony i manifestu w `VITE_GUIDE_ICON` oraz `VITE_GUIDE_MANIFEST`.
 
-```env
-ANTHROPIC_API_KEY=...
-VITE_API_URL=https://backend.example.com/api
-VITE_MAPBOX_TOKEN=...
-```
+Wersja testowa działa bez kluczy do usług płatnych. Po ustawieniu zmiennych `VITE_*` trzeba ponownie zbudować frontend.
 
 ### 5.2. Backend Django na Railway
 
 | Zmienna | Wymagana | Uwagi |
 | --- | --- | --- |
+| `DATABASE_URL` | dla PostgreSQL | adres bazy z wymaganymi przez dostawcę opcjami TLS |
+| `AWS_STORAGE_BUCKET_NAME` | dla mediów S3 | nazwa zasobnika dla tej instytucji |
+| `AWS_S3_ENDPOINT_URL`, `AWS_S3_REGION_NAME` | zależnie od dostawcy | adres usługi S3 i region |
 | `DJANGO_SECRET_KEY` | tak | ustawić własną wartość produkcyjną |
 | `DJANGO_DEBUG` | tak | w produkcji `false` |
 | `DJANGO_ALLOWED_HOSTS` | tak | lista hostów rozdzielona przecinkami |
@@ -189,7 +186,7 @@ W tym trybie:
 
 - treści `points`, `poems`, `gallery`, `timeline` i `letters` ładują się z lokalnych stałych,
 - interpretacje są ładowane ze statycznych plików JSON z `public/interpretations`,
-- chat i generator wierszy nadal działają, jeśli ustawiono `ANTHROPIC_API_KEY`,
+- blokada płatnych funkcji obowiązuje również przy skonfigurowanym kluczu,
 - panel admina Django nie jest używany.
 
 ## 8. Checklista powdrożeniowa
@@ -199,56 +196,47 @@ Po wdrożeniu należy sprawdzić:
 1. Czy otwiera się strona główna i nawigacja po widokach.
 2. Czy endpoint `GET https://<backend-domain>/api/settings/` zwraca `200`.
 3. Czy lista miejsc, wierszy i galerii ładuje się z backendu po ustawieniu `VITE_API_URL`.
-4. Czy chat działa z poziomu widoku biografii.
-5. Czy generator wierszy działa i streamuje odpowiedź.
+4. Czy biografia pokazuje komunikat o wyłączeniu czatu.
+5. Czy POST do obu płatnych endpointów zwraca 503.
 6. Czy pliki audio z `public/audio` odtwarzają się poprawnie.
-7. Czy widok nawigacji działa z `VITE_MAPBOX_TOKEN`.
+7. Czy nawigacja otwiera trasę pieszą i pozwala przejść do miejsca.
 8. Czy panel `/admin/` pozwala zalogować administratora.
 
 ## 9. Ograniczenia i ryzyka aktualnej implementacji
 
 ### 9.1. SQLite w produkcji
 
-Backend używa lokalnej bazy `sqlite3`. W Railway oznacza to brak odporności produkcyjnej:
+Bez `DATABASE_URL` backend używa lokalnej bazy `sqlite3`. W Railway oznacza to brak odporności produkcyjnej:
 
 - dane mogą zostać utracone po przebudowie lub zmianie instancji,
 - brak współdzielenia między replikami,
 - brak wygodnego backupu i skalowania.
 
-Do wdrożenia produkcyjnego zalecana jest migracja na PostgreSQL.
+Backend obsługuje PostgreSQL przez `DATABASE_URL`. Przed przełączeniem istniejącej instalacji należy odtworzyć kopię w osobnej bazie, porównać liczbę rekordów i sprawdzić klucze obce oraz logowanie redaktora.
 
 ### 9.2. Media i uploady
 
 `MEDIA_ROOT` wskazuje na lokalny katalog backendu. To oznacza, że uploady z panelu admina nie mają trwałego storage.
 
-Do produkcji zalecane jest użycie zewnętrznego storage, np. S3-compatible.
+Ustawienie `AWS_STORAGE_BUCKET_NAME` włącza magazyn zgodny z S3. Poświadczenia są odczytywane przez SDK z tożsamości usługi lub standardowych zmiennych AWS. Dotychczasowe pliki trzeba skopiować pod te same klucze i sprawdzić ich sumy kontrolne, zanim frontend zacznie korzystać z nowych adresów.
 
 ### 9.3. Klucze po stronie klienta
 
-Aktualny kod wystawia część integracji bezpośrednio do przeglądarki:
+Wersja testowa korzysta z nagrań i syntezy systemowej. Serwerowy kod integracji rezerwuje budżet przed każdym wywołaniem modelu. Django ustala dzienny limit wywołań `AI_DAILY_REQUEST_LIMIT` i budżet `AI_DAILY_UNIT_BUDGET`. Oba mają domyślną wartość zero. Rezerwacja obejmuje liczbę bajtów UTF-8 wysyłanego JSON oraz maksymalną liczbę tokenów odpowiedzi. Jest to limit aplikacyjny. Rozliczenie pieniężne i limit wydatków ustala się u dostawcy. Nieudana próba po uzyskaniu rezerwacji zużywa tę rezerwację.
 
-- `GEMINI_API_KEY` jest wstrzykiwany do bundla na etapie builda,
-- `VITE_ELEVENLABS_API_KEY` jest dostępny w kodzie klienta.
+Serwer funkcji i Django wymagają wspólnego sekretu `AI_RESERVATION_TOKEN`. Serwer funkcji pobiera adres HTTPS `/api/ai-reservations/` ze zmiennej `AI_RESERVATION_URL`. Te zmienne są wyłącznie serwerowe. Brak rezerwacji blokuje wywołanie modelu. Czat otrzymuje fakty biograficzne z odsyłaczem do źródła i instrukcję wskazania brakujących podstaw. Odbiór jakości odpowiedzi wymaga osobnego testu modelu przed uruchomieniem płatnej usługi.
 
-Taki model jest dopuszczalny wyłącznie dla środowisk testowych lub wewnętrznych. W publicznej produkcji te integracje powinny zostać przeniesione za warstwę serwerową.
+### 9.4. Dodatkowa instytucja
 
-### 9.4. Integracja `AI Studio`
-
-Część logiki Gemini zakłada obecność `window.aistudio`. Poza środowiskiem AI Studio selektor klucza nie będzie dostępny.
-
-W publicznym wdrożeniu należy przyjąć jedno z dwóch rozwiązań:
-
-- przenieść wywołania Gemini na backend,
-- albo wyłączyć te funkcje w publicznej wersji aplikacji.
+Uruchom osobny backend, bazę i magazyn dla instytucji. Wprowadź jej miejsca w panelu Django i ustaw nazwę, tytuły oraz adres jej API w osobnym buildzie frontendu. Polecenie `seed_data` ładuje kolekcję Mikołowa i służy wyłącznie tej kolekcji. W profilu instytucji nawigacja udostępnia jej trasę i mapę. Przy błędzie serwera przewodnik pokazuje komunikat z możliwością ponowienia.
 
 ### 9.5. PWA i offline
 
-W repozytorium istnieją `public/sw.js` i `public/manifest.json`, ale service worker nie jest obecnie rejestrowany w `src/main.tsx`.
+`npm run build` generuje `dist/offline.js` i informację o rozmiarze pakietu. W przewodniku po Mikołowie zapis rozpoczyna użytkownik na ekranie „Ślady”. Do testu użyj HTTPS albo localhost, zapisz trasę i po odłączeniu sieci otwórz ponownie stronę, zdjęcie i nagranie. Dodatkowe instytucje korzystają z treści swojego serwera online.
 
-W praktyce oznacza to:
+### Analityka trasy
 
-- manifest jest publikowany,
-- pełny cache offline nie jest aktywny.
+Przy włączonej analityce frontend wysyła zdarzenia rozpoczęcia, otwarcia punktu na trasie i zakończenia do `POST /api/trail-events/`. W panelu „Statystyki spacerów” redaktor widzi liczbę zdarzeń według dnia, miejsca i typu. Są to sumy zgłoszeń online. Jedna osoba może odbyć kilka spacerów. Model zapisuje liczniki bez identyfikatora zwiedzającego i pozycji telefonu.
 
 ### 9.6. Sekrety w plikach lokalnych
 
@@ -265,7 +253,7 @@ Minimalny zakres prac przed publicznym uruchomieniem:
 1. przenieść bazę z SQLite do PostgreSQL,
 2. przenieść media do zewnętrznego storage,
 3. przenieść Gemini i ElevenLabs za backend,
-4. zdecydować, czy PWA ma faktycznie działać offline i ewentualnie zarejestrować service worker,
+4. sprawdzić zapis i odtworzenie pakietu offline na docelowych telefonach,
 5. ograniczyć domenowo klucze Mapbox i innych usług klienckich,
 6. dodać monitoring błędów i logowanie aplikacyjne.
 

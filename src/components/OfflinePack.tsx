@@ -1,3 +1,4 @@
+import { t } from '../services/guide/settings';
 import { useEffect, useState } from 'react';
 
 export function OfflinePack() {
@@ -30,9 +31,9 @@ export function OfflinePack() {
   if (!supported) return null;
   return <section className="my-5 text-sm">
     <button className="underline min-h-11" onClick={download} disabled={state === 'ready' || state === 'saving'}>
-      {state === 'saving' ? 'Pobieranie…' : state === 'ready' ? 'Trasa zapisana offline' : state === 'error' ? 'Ponów pobieranie' : 'Pobierz trasę offline'}
+      {state === 'saving' ? t("Pobieranie…", "Downloading…") : state === 'ready' ? t("Trasa zapisana offline", "Walk saved offline") : state === 'error' ? t("Ponów pobieranie", "Retry download") : t("Pobierz trasę offline", "Download walk for offline use")}
       {size && state === 'idle' ? ' · ' + size + ' MB' : ''}
     </button>
-    <p role="status">{state === 'error' ? 'Nie udało się zapisać trasy. Sprawdź połączenie i wolne miejsce.' : 'Teksty, zdjęcia i nagrania na spacer. Mapy, filmy i eksploracja korpusu wymagają internetu.'}</p>
+    <p role="status">{state === 'error' ? t("Nie udało się zapisać trasy. Sprawdź połączenie i wolne miejsce.", "The walk could not be saved. Check your connection and free storage.") : t("Teksty, zdjęcia i nagrania na spacer. Mapy, filmy i eksploracja korpusu wymagają internetu.", "Save texts, photos and recordings for the walk. Map tiles, videos and corpus analysis require internet access.")}</p>
   </section>;
 }

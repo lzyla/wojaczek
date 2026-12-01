@@ -1,10 +1,11 @@
+import { enableMarkerKeyboard } from '../../services/map/keyboardMarker';
+import { pointTitle, pointDescription, t } from '../../services/guide/settings';
 /// <reference types="vite/client" />
 import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Clock, Layers, ChevronRight } from 'lucide-react';
-import { MAP_CENTER } from '../../constants';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
 
@@ -30,7 +31,8 @@ interface MapViewPageProps {
 
 export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
+  const cardAction = useRef<HTMLButtonElement>(null);
+  const selectedMarker = useRef<HTMLElement | null>(null);
   const { points } = useData();
   const [activePoint, setActivePoint] = useState<Point | null>(null);
 
@@ -41,13 +43,14 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
       attributionControl: false,
       zoomControl: true,
     });
-    mapRef.current = map;
+
 
     getTileLayer().addTo(map);
 
     // Fit all points in view
     const bounds = L.latLngBounds(points.map(p => [p.lat, p.lng] as [number, number]));
-    map.fitBounds(bounds, { padding: [60, 60] });
+    if (bounds.isValid()) map.fitBounds(bounds, { padding: [60, 60], maxZoom: 17 });
+    else map.setView([0, 0], 2);
 
     // Trail polyline
     const coords = points.map(p => [p.lat, p.lng] as [number, number]);
@@ -62,10 +65,13 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
     points.forEach((p, i) => {
       const marker = L.marker([p.lat, p.lng], {
         icon: createNumberedIcon(i + 1),
+        title: pointTitle(p),
       }).addTo(map);
 
+      enableMarkerKeyboard(marker, `${i + 1}. ${pointTitle(p)}`);
       marker.on('click', (e) => {
         L.DomEvent.stopPropagation(e);
+        selectedMarker.current = marker.getElement() ?? null;
         setActivePoint(p);
         map.flyTo([p.lat, p.lng], 16, { duration: 0.8 });
       });
@@ -77,7 +83,11 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
     });
 
     return () => { map.remove(); };
-  }, []);
+  }, [points]);
+
+  useEffect(() => {
+    if (activePoint) cardAction.current?.focus({ preventScroll: true });
+  }, [activePoint]);
 
   return (
     <motion.div
@@ -101,8 +111,7 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
             className="absolute bottom-6 left-4 right-4 z-20"
           >
             <div
-              className="bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.15)] overflow-hidden cursor-pointer"
-              onClick={() => onSelectPoint(activePoint)}
+              className="relative bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.15)] overflow-hidden cursor-pointer"
             >
               <div className="flex gap-4 p-4">
                 {/* Thumbnail */}
@@ -114,7 +123,7 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
                 >
                   <img
                     src={activePoint.imageUrl}
-                    alt={activePoint.title}
+                    alt={pointTitle(activePoint)}
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -123,7 +132,14 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <span className="label-ui text-seal text-[8px]">{activePoint.category}</span>
-                  <h3 className="text-base font-cormorant font-bold tracking-tight leading-tight mt-0.5 truncate">{activePoint.title}</h3>
+                  <h3 className="text-base font-cormorant font-bold tracking-tight leading-tight mt-0.5 truncate"><button ref={cardAction} className="text-left after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset"
+                    aria-label={t('Otwórz miejsce: ', 'Open place: ') + pointTitle(activePoint)} onClick={() => onSelectPoint(activePoint)}
+                    onKeyDown={event => {
+                      if (event.key === 'Escape') {
+                        setActivePoint(null);
+                        selectedMarker.current?.focus();
+                      }
+                    }}>{pointTitle(activePoint)}</button></h3>
                   <div className="flex items-center gap-4 mt-2">
                     <div className="flex items-center gap-1.5">
                       <Clock size={10} className="text-mist" />
@@ -131,7 +147,7 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Layers size={10} className="text-mist" />
-                      <span className="label-ui text-[8px]">{activePoint.media?.length || 0} zasobów</span>
+                      <span className="label-ui text-[8px]">{activePoint.media?.length || 0} {t('zasobów', 'items')}</span>
                     </div>
                   </div>
                 </div>
@@ -144,7 +160,7 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
 
               {/* Description teaser */}
               <div className="px-4 pb-4 -mt-1">
-                <p className="text-xs opacity-50 line-clamp-2 leading-relaxed">{activePoint.description}</p>
+                <p className="text-xs opacity-50 line-clamp-2 leading-relaxed">{pointDescription(activePoint)}</p>
               </div>
             </div>
           </motion.div>
