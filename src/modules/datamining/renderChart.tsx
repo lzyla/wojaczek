@@ -13,6 +13,8 @@ import { BubbleChart } from './components/charts/BubbleChart';
 import { ForceGraph } from './components/charts/ForceGraph';
 import { HeatmapChart } from './components/charts/HeatmapChart';
 import { FeaturedChart } from './research/FeaturedChart';
+import { StanzaProfile } from './components/charts/StanzaProfile';
+import stanzaCounts from './research/archive-stanzas.json';
 import { FractalTree, ScalingPlot } from './components/charts/FractalStudy';
 
 /* ── helpers ────────────────────────────────────────────────────── */
@@ -690,28 +692,15 @@ export function renderChart(
       /* ─── 37. regularity ──────────────────────────────────── */
       case 'regularity': {
         if (!met?.regularity) return <Pending />;
-        return (
-          <InfoDisplay items={[
-            { label: 'Typ', value: REGULARITY_TYPE_LABELS[met.regularity.type] || met.regularity.type },
-            { label: 'Regularnosc', value: `${(met.regularity.regularityScore * 100).toFixed(0)}%` },
-          ]} />
-        );
+        return <><GaugeChart value={met.regularity.regularityScore} label={t('Regularność wersów','Verse regularity')}/>
+          <p>{REGULARITY_TYPE_LABELS[met.regularity.type] || met.regularity.type} · {Math.round(met.regularity.regularityScore*100)}%</p></>;
       }
 
       /* ─── 38. strophic ────────────────────────────────────── */
       case 'strophic': {
         if (!met?.strophic) return <Pending />;
-        return (
-          <InfoDisplay items={[
-            {
-              label: 'Liczba strof',
-              value: met.strophic.stanzaCount,
-              sub: met.strophic.isContinuous ? 'Wiersz ciagly (bez strof)' : `${met.strophic.stanzaCount} strof`,
-            },
-            { label: 'Wersy na strofe', value: met.strophic.linesPerStanza.join(', ') },
-            { label: 'Regularnosc', value: met.strophic.isRegular ? 'Regularna' : 'Nieregularna' },
-          ]} />
-        );
+        return <><StanzaProfile lengths={met.strophic.linesPerStanza}/>
+          <p>{t('Liczba strof','Stanza count')} · {met.strophic.stanzaCount}　{met.strophic.isContinuous?t('Wiersz ciągły','Continuous verse'):met.strophic.isRegular?t('Regularny układ strof','Regular stanza structure'):t('Nieregularny układ strof','Irregular stanza structure')}</p></>;
       }
 
       /* ─── 39. reading-tempo ───────────────────────────────── */
@@ -1190,13 +1179,9 @@ export function renderChart(
 
       /* ─── 38. strophic ────────────────────────────────────── */
       case 'strophic': {
-        const strophData = [
-          { label: t("Wierszy", "Poems"), value: corpus.totalPoems },
-          { label: 'Wersów łącznie', value: corpus.totalLines },
-          { label: 'Śr. długość', value: Math.round(corpus.avgPoemLength as number) },
-          { label: 'Mediana', value: corpus.medianPoemLength as number },
-        ];
-        return <BarChart data={strophData} colorful />;
+        return <><BarChart title={t('Liczba strof w tekstach archiwalnych','Stanza counts in archive texts')}
+          data={stanzaCounts.map(([n,count])=>({label:String(n),value:count}))} sortBy="none"/>
+          <p>{t('Etykieta oznacza liczbę strof, długość słupka liczbę tekstów z takim podziałem w archiwalnej transkrypcji.','Labels give the stanza count. Each bar counts archive transcriptions with that division.')} N = {stanzaCounts.reduce((sum,[,count])=>sum+count,0)}.</p></>;
       }
 
       /* ─── 39. reading-tempo ───────────────────────────────── */

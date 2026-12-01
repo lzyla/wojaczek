@@ -6,9 +6,9 @@ import type { FeaturedId } from './FeaturedVisuals';
 export const FeaturedContext=createContext<{id:FeaturedId;back:()=>void}|null>(null);
 
 // The chart may arrive after its data. Focus it only once it is actually mounted.
-export function FeaturedChart({id,title,children}:{id:FeaturedId;title:string;children:ReactNode}) {
+export function FeaturedChart({id,title,children,showTitle=true}:{id?:FeaturedId;showTitle?:boolean;title:string;children:ReactNode}) {
   const active=useContext(FeaturedContext);
-  const selected=active?.id===id;
+  const selected=active!==null && active.id===id;
   const region=useRef<HTMLElement>(null);
   useEffect(()=>{
     if(!selected)return;
@@ -21,6 +21,6 @@ export function FeaturedChart({id,title,children}:{id:FeaturedId;title:string;ch
   if(!selected)return <>{children}</>;
   return <section className="featured-chart" ref={region} tabIndex={-1} aria-label={title}>
     <button className="back-to-picks" onClick={active.back}><ArrowLeft size={15}/>{t('Wróć do wizualizacji','Back to visualisations')}</button>
-    <h3>{title}</h3>{children}
+    {showTitle && <h3>{title}</h3>}{children}
   </section>;
 }

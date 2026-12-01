@@ -190,3 +190,36 @@ test('phone fractal card, branch reader and direct link use the measured archive
   await expect(direct.getByRole('img')).toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('visual directory and mobile plots follow real line, sample and witness selections',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto('/?widok=badania&analiza=wykresy');
+  const directory=page.locator('.visual-directory');
+  await directory.getByRole('button',{name:'Profil wersu',exact:true}).click();
+  await page.getByLabel('Badany wiersz').selectOption('sezon');
+  const profile=page.locator('.sequence-profile');
+  await page.getByLabel('Miara w profilu wersu').selectOption('syllables');
+  await profile.getByRole('button',{name:'Następna pozycja'}).click();
+  await expect(profile.locator('output')).toContainText('Wers 2');
+  await expect(profile.locator('q')).toHaveText(linesFor('sezon')[1].text);
+  await profile.getByRole('button',{name:'Sprawdź wers w tekście'}).click();
+  await expect(page.getByRole('heading',{name:'Wers źródłowy 2'})).toBeFocused();
+  await chooseMethod(page,'Różnorodność leksykalna');
+  const short=index.poems.find(p=>p.tokens<25)!;
+  await page.getByLabel('Badany wiersz').selectOption(short.id);
+  await page.getByLabel('Miara na wykresie').selectOption('4');
+  await expect(profile.locator('output')).toContainText('—');
+  await expect(profile.getByText('× oznacza brak pomiaru.')).toBeVisible();
+  await chooseMethod(page,'Kolacja przekazów');
+  await page.getByLabel('Para przekazów').selectOption('1');
+  await page.locator('.variant-map button').nth(1).click();
+  await expect(page.getByLabel('Miejsce różnicy')).toHaveValue('1');
+  await page.getByLabel('Para przekazów').selectOption('7');
+  await expect(page.locator('.variant-map')).toHaveCount(0);
+  await chooseMethod(page,'Profile relacyjne');
+  const first=page.locator('.neighbor-plot button').first();
+  const title=await first.locator('span').first().textContent();
+  await first.click();
+  await expect(page.getByRole('heading',{name:title!,exact:true}).first()).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
