@@ -34,5 +34,6 @@ export const ReadMode = () => (
         </div>
       </div>
     ))}
+    <p className="text-sm">Daty życia i wydań książkowych · <a className="underline" href="https://culture.pl/pl/tworca/rafal-wojaczek">Culture.pl</a> · <a className="underline" href="https://pl.wikipedia.org/wiki/Rafał_Wojaczek">Wikipedia</a></p>
   </div>
 );

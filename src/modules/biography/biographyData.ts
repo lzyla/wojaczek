@@ -107,9 +107,9 @@ W tym chaosie powstawały wiersze o przejmującej precyzji formalnej. To był pa
   {
     id: 'tomy',
     title: 'Tomy poetyckie',
-    content: `W lipcu 1967 roku ukazał się pierwszy tom — „Sezon". Zawierał wiersze pisane od 1965 roku, około czterdziestu tekstów. Tytuł, nawiązujący do Rimbauda i jego „Sezonu w piekle", nie był przypadkowy. Wojaczek traktował Rimbauda jak brata — pokrewnego duchem, nie stylem.
+    content: `W 1969 roku ukazał się pierwszy tom — „Sezon". Zawierał wiersze pisane od 1965 roku, około czterdziestu tekstów. Tytuł, nawiązujący do Rimbauda i jego „Sezonu w piekle", nie był przypadkowy. Wojaczek traktował Rimbauda jak brata — pokrewnego duchem, nie stylem.
 
-W 1969 roku wyszła „Inna bajka" — drugi i ostatni tom opublikowany za życia. Był mroczniejszy, gęstszy, bardziej hermetyczny. Wojaczek rozwinął w nim swoją poetykę zderzania rejestrów — liturgia obok wulgaryzmu, anatomia obok psalmu, rachunek obok modlitwy. Ciało w jego wierszach jest anatomiczne: żyły, obojczyk, kość ogonowa, łopatki, pachwiny, chrząstka, ślina, żółć. Nigdy abstrakcyjne.
+W 1970 roku wyszła „Inna bajka" — drugi i ostatni tom opublikowany za życia. Był mroczniejszy, gęstszy, bardziej hermetyczny. Wojaczek rozwinął w nim swoją poetykę zderzania rejestrów — liturgia obok wulgaryzmu, anatomia obok psalmu, rachunek obok modlitwy. Ciało w jego wierszach jest anatomiczne: żyły, obojczyk, kość ogonowa, łopatki, pachwiny, chrząstka, ślina, żółć. Nigdy abstrakcyjne.
 
 Trzeci tom, „Którego nie było", ukazał się pośmiertnie. Tytuł, czytany po śmierci autora, nabiera dodatkowego, dojmującego sensu — „którego nie było" to zarówno poetycki podmiot, jak i sam Wojaczek, którego już nie ma.
 
@@ -138,17 +138,7 @@ W ostatnich miesiącach pojawiła się Elżbieta Fediuk — kobieta, do której 
   {
     id: 'smierc',
     title: 'Ostatnie dni',
-    content: `Piątego maja 1971 roku Rafał odwiedził Kędzierzyn. Stamtąd napisał list do Elżbiety Fediuk. Szóstego maja wrócił do Wrocławia, szukał nowego lokum. Siódmego maja wysłał ostatni list z Wrocławia. Ósmego maja, wieczorem, nieoczekiwanie pojawił się w Mikołowie, w domu rodzinnym.
-
-Matka zapamiętała, że wyglądał „wypogodzony" — dziwnie spokojny, jakby rozjaśniony. To słowo — „wypogodzony" — niesie w sobie cały ciężar tego, co nastąpiło potem.
-
-Ósmego maja 1971 roku Rafał Wojaczek powiesił się w domu ojca. Miał dwadzieścia pięć lat, pięć miesięcy i dwa dni.
-
-Parę godzin wcześniej pisał do Bogusława Kierca: „Noszę tę swoją nieobecność — spoconą, koszmarną, wyczekuję na taką chwilę zgody — równowagi, że nie będzie powiedziane być mogło, że w chwili rozstroju".
-
-Ostatni wiersz, jaki napisał — albo ostatni, o którym wiemy — nosi datę ósmego marca 1971 roku. Dzień Kobiet. Dzień, który traktował poważnie, jako prawdziwe święto. Dzień, w którym okazywał szacunek kobietom. Zwłaszcza matce.
-
-Pochowany został na cmentarzu w Mikołowie. Dwadzieścia pięć lat po jego śmierci ukazał się najpełniejszy zbiór wierszy w „Bibliotece Klasyki" — w serii, w której pojawiały się wyłącznie dzieła klasyków. Pytanie, czy ćwierć wieku jest wystarczającą miarą czasu, by sprawdzić trwałość dzieła, okazało się retoryczne.`,
+    content: `Rafał Wojaczek zmarł 11 maja 1971 roku we Wrocławiu. Miał 25 lat. Jego grób znajduje się na wrocławskim cmentarzu św. Wawrzyńca.`,
   },
 ];
 
@@ -218,14 +208,6 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: 'life',
   },
   {
-    year: '1967',
-    title: '„Sezon" — pierwszy tom',
-    summary: 'Lipiec — debiut książkowy',
-    detail:
-      'Ukazuje się „Sezon" — pierwszy tom poetycki Wojaczka. Około czterdziestu wierszy pisanych od 1965 roku. Tytuł nawiązuje do Rimbauda. Wrocław staje się areną życia i autodestrukcji — mieszka przy ul. Stolarskiej 76.',
-    type: 'poetry',
-  },
-  {
     year: '1968',
     title: 'Rok twórczego szczytu',
     summary: 'Marzec, protesty, najważniejsze wiersze',
@@ -235,6 +217,14 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
   },
   {
     year: '1969',
+    title: '„Sezon" — pierwszy tom',
+    summary: 'Debiut książkowy',
+    detail:
+      'Ukazuje się „Sezon" — pierwszy tom poetycki Wojaczka. Około czterdziestu wierszy pisanych od 1965 roku. Tytuł nawiązuje do Rimbauda. Wrocław staje się areną życia i autodestrukcji — mieszka przy ul. Stolarskiej 76.',
+    type: 'poetry',
+  },
+  {
+    year: '1970',
     title: '„Inna bajka" — drugi tom',
     summary: 'Mroczniejszy, gęstszy, bardziej hermetyczny',
     detail:
@@ -250,11 +240,10 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: 'life',
   },
   {
-    year: '8 V 1971',
+    year: '11 V 1971',
     title: 'Śmierć',
-    summary: 'Mikołów — dom ojca',
-    detail:
-      '5 V odwiedza Kędzierzyn, 7 V wysyła ostatni list z Wrocławia. 8 maja wieczorem przyjeżdża niespodziewanie do Mikołowa. Matka wspomina, że wyglądał „wypogodzony". Tego dnia Rafał Wojaczek popełnia samobójstwo przez powieszenie. Miał 25 lat, 5 miesięcy i 2 dni.',
+    summary: 'Wrocław',
+    detail: 'Rafał Wojaczek zmarł 11 maja 1971 roku we Wrocławiu. Miał 25 lat. Jego grób znajduje się na wrocławskim cmentarzu św. Wawrzyńca.',
     type: 'death',
   },
 ];

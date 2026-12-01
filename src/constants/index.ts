@@ -189,7 +189,7 @@ export const POINTS: Point[] = [
       { type: 'photo', url: '/images/tablica-nagrobkowa.jpg', caption: 'Tablica nagrobkowa poety' },
       { type: 'text', content: 'Nadanie ulicy imienia Wojaczka było kontrowersyjne — poeta za życia bywał persona non grata, a jego twórczość szokuje do dziś. Jednak z perspektywy czasu stało się jasne, że Mikołów wydał jednego z najważniejszych polskich poetów powojennych.' },
       { type: 'video', url: 'https://www.youtube.com/embed/Y-MZW5LopKk', platform: 'youtube' },
-      { type: 'text', content: 'Wojaczek zmarł 11 maja 1971 roku we Wrocławiu, mając zaledwie 25 lat. Pochowany został na cmentarzu w Mikołowie — wrócił do rodzinnego miasta na zawsze. Jego grób i tablica nagrobkowa są miejscem pielgrzymek literackich.' },
+      { type: 'text', content: 'Wojaczek zmarł 11 maja 1971 roku we Wrocławiu, mając zaledwie 25 lat. Spoczywa na cmentarzu św. Wawrzyńca we Wrocławiu.' },
       { type: 'poem', title: 'Adres', content: 'Mój adres jest prosty\nMiędzy narodzinami a śmiercią\nMiędzy krzykiem a milczeniem\nMiędzy Mikołowem a nigdzie', background: '#1a1a2a' },
       { type: 'audio', url: '/audio/miejsce-ulica.mp3', title: 'Narracja — Ulica Rafała Wojaczka' },
     ]
