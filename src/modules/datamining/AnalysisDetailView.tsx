@@ -1,7 +1,7 @@
 import { t } from '../../services/guide/settings';
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import type { AnalysisType, AnalysisMode, PoemAnalysis, CorpusAnalysis } from './types';
 import { loadPoemAnalysis, loadCorpusAnalysis } from './analysisService';
 import { renderChart } from './renderChart';
@@ -10,7 +10,6 @@ interface AnalysisDetailViewProps {
   analysis: AnalysisType;
   mode: AnalysisMode;
   poemId?: string;
-  onBack: () => void;
   onSelectPoem?: (poemId: string) => void;
   onNavigateToPoem?: (poemId: string) => void;
 }
@@ -101,7 +100,6 @@ export const AnalysisDetailView = ({
   analysis,
   mode,
   poemId,
-  onBack,
   onSelectPoem,
   onNavigateToPoem,
 }: AnalysisDetailViewProps) => {
@@ -225,20 +223,7 @@ export const AnalysisDetailView = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
     >
-      {/* Back button */}
-      <button
-        onClick={onBack}
-        className="flex items-center gap-2 text-ink/50 hover:text-ink transition-colors mb-6 mt-4"
-      >
-        <ArrowLeft size={16} strokeWidth={1.5} />
-        <span className="font-mono text-xs">{t("Powrot", "Back")}</span>
-      </button>
-
-      {/* Header */}
       <div className="mb-6">
-        <span className="text-[11px] uppercase tracking-widest opacity-30 block mb-2">
-          {mode === 'poem' && poemData ? poemData.title : t("Cala tworczosc", "Entire corpus")} &middot; {analysis.label}
-        </span>
         <h2 className="text-2xl font-cormorant font-bold tracking-tight leading-tight">
           {analysis.label}
         </h2>
@@ -256,11 +241,11 @@ export const AnalysisDetailView = ({
         <div className="grid grid-cols-3 gap-3 mb-8">
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{poemData.wordCount}</div>
-            <div className="text-[10px] opacity-40 uppercase">{t("Slow", "Words")}</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Słów", "Words")}</div>
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{poemData.lineCount}</div>
-            <div className="text-[10px] opacity-40 uppercase">{t("Wersow", "Lines")}</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Wersów", "Lines")}</div>
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{(poemData.vocabularyRichness * 100).toFixed(0)}%</div>
@@ -277,7 +262,7 @@ export const AnalysisDetailView = ({
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{corpusData.totalWords.toLocaleString()}</div>
-            <div className="text-[10px] opacity-40 uppercase">{t("Slow", "Words")}</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Słów", "Words")}</div>
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{corpusData.globalVocabularySize.toLocaleString()}</div>
