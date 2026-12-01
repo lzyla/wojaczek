@@ -165,3 +165,28 @@ test('phone visual picks open actual charts and source lines and restore the pre
   await keywords.getByRole('button',{name:'Wróć do wizualizacji'}).click();
   await expect(page.getByLabel('Zakres korpusu')).toHaveValue('Inna bajka (1970)');
 });
+
+test('phone fractal card, branch reader and direct link use the measured archive',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.goto('/?widok=badania');
+  const picks=page.getByRole('region',{name:'Polecane wizualizacje'});
+  const card=picks.getByRole('button',{name:/Drzewo fraktalne/});
+  await expect(card).toBeInViewport();
+  await card.click();
+  const tree=page.getByRole('region',{name:'Drzewo fraktalne',exact:true});
+  await expect(tree).toBeFocused();
+  await expect(tree.getByRole('img',{name:'Drzewo fraktalne · 244'})).toBeInViewport();
+  await expect(tree.locator('option')).toHaveCount(244);
+  await tree.getByLabel('Tekst na drzewie').selectOption('list-spod-celi');
+  await expect(tree.locator('[aria-live]')).toContainText('H = 1.695');
+  await tree.getByRole('button',{name:'Zobacz pomiar tego tekstu'}).click();
+  const measurement=page.getByRole('region',{name:'Pomiar tekstu · List spod celi'});
+  await expect(measurement.getByRole('img',{name:'Skalowanie DFA'})).toBeVisible();
+  await measurement.getByRole('button',{name:'Wróć do wizualizacji'}).click();
+  await expect(card).toBeVisible();
+  await page.goto('/?widok=badania&analiza=fraktale&lang=en');
+  const direct=page.getByRole('region',{name:'Fractal tree',exact:true});
+  await expect(direct).toBeFocused();
+  await expect(direct.getByRole('img')).toBeInViewport();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

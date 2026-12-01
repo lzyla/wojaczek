@@ -380,7 +380,7 @@ export const ANALYSIS_CATEGORIES: AnalysisCategory[] = [
         id: 'fractal',
         label: t('Analiza fraktalna', "Fractal analysis"),
         description: t('Czy struktura wierszy Wojaczka ma charakter fraktalny? Wykładnik Hursta i DFA.', "Explore repeated patterns at different scales."),
-        definition: 'Analiza fraktalna bada, czy wzorce długości zdań i wersów powtarzają się na różnych skalach — jak fraktale w matematyce. Wykładnik Hursta (H) mierzy persystencję rytmu: H powyżej 0.5 oznacza że po długim zdaniu częściej następuje kolejne długie — styl jest płynny i narracyjny. H poniżej 0.5 oznacza że po długim zdaniu następuje krótkie — styl telegraficzny, poszarpany, kontrastowy. H równe 0.5 to brak wzorca, losowość. DFA (Detrended Fluctuation Analysis) potwierdza wynik eliminując lokalne trendy. Dzięki tej analizie widać, czy poeta buduje tekst organicznie (z powtarzalnymi wzorcami) czy chaotycznie.',
+        definition: t('Wykładnik Hursta (H) i wykładnik DFA (α) opisują zmienność szeregu na różnych skalach. Archiwum przechowuje oszacowania oraz punkty skalowania DFA. Krótki szereg i mała liczba okien ograniczają interpretację.', 'The Hurst exponent (H) and DFA exponent (α) describe variation across scales. The archive stores estimates and DFA scaling points. Short series and few window sizes limit interpretation.'),
         chartType: 'bar' as const,
         modes: ['poem', 'corpus'] as const,
       },

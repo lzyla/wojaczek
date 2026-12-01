@@ -3,7 +3,7 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { t } from '../../../services/guide/settings';
 import data from './featured-previews.json';
 
-export type FeaturedId='rhyme'|'matrix'|'keywords';
+export type FeaturedId='rhyme'|'matrix'|'keywords'|'fractal';
 export const featuredExample = data;
 
 function RhymePreview() {
@@ -52,6 +52,10 @@ export function FeaturedVisuals({open,toggle,choose}:{open:boolean;toggle:()=>vo
       <button className="visual-pick pick-words" onClick={()=>choose('keywords')}>
         <div className="pick-art"><KeynessPreview/></div><div className="pick-copy"><strong>{t('Słowa kluczowe','Key words')}</strong>
           <span>{t('Wojaczek na tle 3 tomów','Wojaczek and 3 other volumes')}</span></div><ArrowUpRight className="pick-arrow" size={16}/>
+      </button>
+      <button className="visual-pick pick-fractal" onClick={()=>choose('fractal')}>
+        <svg viewBox="-115 -115 230 230" aria-hidden="true">{data.fractal.paths.map(([d,color])=><path key={d} d={d} stroke={color} fill="none" strokeWidth="2"/>)}</svg>
+        <div className="pick-copy"><strong>{t('Drzewo fraktalne','Fractal tree')}</strong><span>{t('Seria archiwalna','Archive series')} · {data.fractal.count} {t('teksty','texts')}</span></div><ArrowUpRight className="pick-arrow" size={16}/>
       </button>
     </div>
   </section>;

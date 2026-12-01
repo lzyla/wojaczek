@@ -61,16 +61,17 @@ function Workspace({ index, initial, read }: { index: ResearchIndex; initial?: s
   const groups = useMemo(() => groupsFor(all), [all]);
   const alphabetic = useMemo(() => [...all].sort((a,b)=>a.title.localeCompare(b.title,'pl') || a.id.localeCompare(b.id)),[all]);
   const comparativeEntry = !initial && new URLSearchParams(location.search).get('widok') === 'badania';
+  const directFractal=comparativeEntry && new URLSearchParams(location.search).get('analiza')==='fraktale';
   const [saved]=useState(remembered);
   const ownGroup = (id:string)=>groups.find(g=>g.poems.some(p=>p.id===id))?.title ?? '';
   const savedGroup = groups.some(g=>g.title===saved.group) || saved.group==='' ? saved.group! : undefined;
   const [groupId,setGroupId]=useState(initial ? (savedGroup==='' || groups.find(g=>g.title===savedGroup)?.poems.some(p=>p.id===initial) ? savedGroup! : ownGroup(initial))
     : savedGroup ?? (comparativeEntry ? '' : groups[0]?.title ?? ''));
   const [poemId,setPoemId]=useState(initial ?? saved.poem ?? groups[0]?.poems[0]?.id ?? all[0].id);
-  const [method,setMethod]=useState(initial ? 'poem' : methods.some(m=>m.id===saved.method) ? saved.method! : comparativeEntry ? 'keywords' : 'poem');
-  const [mode,setMode]=useState<AnalysisMode>(saved.mode==='corpus'?'corpus':'poem');
-  const [picksOpen,setPicksOpen]=useState(!initial);
-  const [featured,setFeatured]=useState<FeaturedId|null>(null);
+  const [method,setMethod]=useState(directFractal ? 'archive-fractal' : initial ? 'poem' : methods.some(m=>m.id===saved.method) ? saved.method! : comparativeEntry ? 'keywords' : 'poem');
+  const [mode,setMode]=useState<AnalysisMode>(directFractal || saved.mode==='corpus'?'corpus':'poem');
+  const [picksOpen,setPicksOpen]=useState(!initial && !directFractal);
+  const [featured,setFeatured]=useState<FeaturedId|null>(directFractal ? 'fractal' : null);
   const [chartRun,setChartRun]=useState(0);
   const origin=useRef<Selection|null>(null);
   const [evidence,setEvidence]=useState<{id:string;term?:SearchTerm}>();
@@ -103,7 +104,8 @@ function Workspace({ index, initial, read }: { index: ResearchIndex; initial?: s
     origin.current ??= {method,group:groupId,poem:poemId,mode};
     if(id==='rhyme') setPoemId(featuredExample.rhyme.poemId);
     setGroupId(id==='rhyme' ? featuredExample.rhyme.group : id==='matrix' ? featuredExample.matrix.group : '');
-    setMethod(id);setEvidence(undefined);setPicksOpen(false);setFeatured(id);setChartRun(n=>n+1);
+    if(id==='fractal') setMode('corpus');
+    setMethod(id==='fractal' ? 'archive-fractal' : id);setEvidence(undefined);setPicksOpen(false);setFeatured(id);setChartRun(n=>n+1);
   };
   const backToPicks=()=>{
     if(origin.current){
