@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FeaturedChart } from './FeaturedChart';
 import { t } from '../../../services/guide/settings';
 import { ordered, repetitions, rhymes, type SearchTerm, type Line, type Profile } from './measures';
 
@@ -17,7 +18,10 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
   const tokens = useMemo(() => new Map(lines.flatMap(l => l.tokens.map(x => [x.index, x] as const))), [lines]);
   const focusLine = (i: number) => {
     setLineId(i);
-    requestAnimationFrame(() => document.getElementById('evidence-line')?.focus());
+    requestAnimationFrame(() => {
+      const heading=document.getElementById('evidence-line');
+      heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});
+    });
   };
   const button = (i: number) => <button className="verse-link" onClick={() => focusLine(i)}>
     {t('Wers', 'Line')} {i + 1}</button>;
@@ -64,12 +68,20 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
     {mode === 'rhyme' && <>
       <p>{t('Pary spełniające próg w oknie czterech wersów', 'Pairs above the threshold within four lines')} · {rhyme.matches.length} / {rhyme.eligible}
         {rhyme.eligible > 0 && ' (' + (100*rhyme.matches.length/rhyme.eligible).toFixed(1) + '%)'}</p>
-      {rhyme.matches.length>0 && <details><summary>{t('Mapa końcówek rymowych', 'Map of rhyming line ends')}</summary>
-        <div className="rhyme-map"><svg width="100%" height={lines.length*22+12} role="img" aria-label={t('Połączenia między rymującymi się wersami', 'Connections between rhyming lines')}>
-          {rhyme.matches.map(m=><path key={m.i+'-'+m.j} d={`M 75 ${m.i*22+16} C ${75-(m.j-m.i)*20} ${m.i*22+16}, ${75-(m.j-m.i)*20} ${m.j*22+16}, 75 ${m.j*22+16}`}
-            fill="none" stroke="#942e33" strokeWidth={m.similarity*2}/>)}
-          {lines.map((l,i)=><text key={i} x="80" y={i*22+20} fontSize="13">{i+1} · {l.wordEnd ?? '—'}</text>)}
-        </svg></div></details>}
+      {rhyme.matches.length>0 && <FeaturedChart id="rhyme" title={t('Mapa rymów','Rhyme map')+' · '+poem.title}>
+        <details open><summary>{t('Mapa końcówek rymowych', 'Map of rhyming line ends')}</summary>
+          <div className="rhyme-map"><div className="rhyme-lines">
+            <svg width="66" height={lines.length*44} role="img" aria-label={t('Połączenia między rymującymi się wersami', 'Connections between rhyming lines')}>
+              {rhyme.matches.map(m=>{
+                const top=m.i*44+22, bottom=m.j*44+22, bend=54-(m.j-m.i)*13;
+                return <path key={m.i+'-'+m.j} d={`M54 ${top} C${bend} ${top}, ${bend} ${bottom}, 54 ${bottom}`}
+                  fill="none" stroke="#942e33" strokeWidth={m.similarity*2}/>;
+              })}
+            </svg>
+            <div>{lines.map((l,i)=><button key={i} onClick={()=>focusLine(i)} aria-label={t('Przejdź do wersu','Go to line')+' '+(i+1)+' · '+(l.wordEnd??'—')}>
+              <small>{i+1}</small>{l.wordEnd??'—'}</button>)}</div>
+          </div></div>
+        </details></FeaturedChart>}
       <ul>{rhyme.matches.map(m => <li key={m.i + '-' + m.j}>
         <strong>{lines[m.i].wordEnd} ↔ {lines[m.j].wordEnd}</strong>　{button(m.i)} {button(m.j)}
         <small>/{m.suffix}/ · {t('podobieństwo', 'similarity')} {Math.round(100*m.similarity)}% · {t('zgodność gramatyczna', 'grammatical agreement')} {m.grammar === null ? '—' : m.grammar + '%'}</small>

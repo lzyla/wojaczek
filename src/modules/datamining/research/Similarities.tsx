@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { FeaturedChart } from './FeaturedChart';
 import { t } from '../../../services/guide/settings';
 import { aggregate, vectorSpace, orderTest, type Profile, type Space, type Line } from './measures';
 import { groupsFor, useResearchFile } from './data';
@@ -72,12 +73,14 @@ export function Similarities({ all, poems, selected, groups, open, initialOrder 
       <option value="pos">{t('Części mowy','Parts of speech')}</option><option value="structure">{t('Budowa wersów','Verse structure')}</option></select></label>
     {space==='forms' && <label>{t('Najczęstsze formy','Most frequent forms')}<select value={mfw} onChange={e=>setMfw(Number(e.target.value))}>
       {[25,50,100].map(n=><option key={n}>{n}</option>)}</select></label>}</div>
+    <FeaturedChart id="matrix" title={t('Podobieństwo wierszy','Poem similarity')+(group?' · '+group.title:'')}>
     <h3>{t('Macierz odległości','Distance matrix')}</h3>
     <p>{t('Te same teksty na obu osiach. Ciemniejsze pola oznaczają mniejszą odległość. Wybierz pole lub parę z list poniżej.', 'Both axes follow the same text order. Darker cells mean shorter distances. Choose a cell or use the selectors below.')}</p>
     <canvas ref={canvas} width={matrix.n} height={matrix.n} role="img" aria-label={t('Macierz odległości','Distance matrix') + ' ' + matrix.n + ' × ' + matrix.n}
       onClick={e => { const r=e.currentTarget.getBoundingClientRect(); const index = (x:number) => Math.min(matrix.n-1,Math.max(0,Math.floor(x*matrix.n)));
         setLeft(displayed[index((e.clientY-r.top)/r.height)].id); setRight(displayed[index((e.clientX-r.left)/r.width)].id); }} />
     <small>{matrix.n} × {matrix.n}　·　0 — {format(matrix.max)}　·　{t('szary = brak wyniku','grey = unavailable')}</small>
+    </FeaturedChart>
     <div className="study-fields">{[a,b].map((p,i)=><label key={i}>{i ? t('Kolumna','Column') : t('Wiersz macierzy','Matrix row')}
       <select value={p.id} onChange={e=>i ? setRight(e.target.value) : setLeft(e.target.value)}>
         {displayed.map(x=><option value={x.id} key={x.id}>{labels(x)}</option>)}</select></label>)}</div>
