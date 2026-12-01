@@ -1,7 +1,7 @@
 import { glob, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { build } from 'vite';
-const files = ['index.html', 'assets/**/*.{js,css}', 'images/*.jpg', 'audio/*.mp3', 'icons/*', 'icon*.png', 'manifest.json', '{interpretations,wiersze,analyses}/**/*.json'];
+const files = ['index.html', 'assets/**/*.{js,css}', 'images/*.jpg', 'audio/*.mp3', 'icons/*', 'icon*.png', 'manifest.json', '{interpretations,wiersze,analyses}/**/*.json', 'wiersze/*.txt'];
 const manifestEntries = [];
 let size = 0;
 for await (const url of glob(files, { cwd: 'dist' })) {

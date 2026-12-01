@@ -50,6 +50,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
   const userMarker = useRef<mapboxgl.Marker | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
+  const [weakSignal, setWeakSignal] = useState(false);
   const [locationError, setLocationError] = useState(false);
   const { points } = useData();
 
@@ -168,7 +169,11 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
     }
 
     const watchId = navigator.geolocation.watchPosition(
-      (pos) => handleLocationUpdate(pos.coords.latitude, pos.coords.longitude),
+      (pos) => {
+        const weak = pos.coords.accuracy > 30;
+        setWeakSignal(weak);
+        if (!weak) handleLocationUpdate(pos.coords.latitude, pos.coords.longitude);
+      },
       () => setLocationError(true),
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
     );
@@ -177,7 +182,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
   }, [targetPoint, onPointReached, handleLocationUpdate]);
 
   if (!MAPBOX_TOKEN) {
-    return <FallbackMap onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} />;
+    return <><p role="status" className="relative z-10 text-center">{weakSignal ? 'Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.' : ''}</p><FallbackMap onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
   }
 
   return (

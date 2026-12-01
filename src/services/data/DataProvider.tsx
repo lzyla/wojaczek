@@ -28,7 +28,7 @@ const FALLBACK_DATA: DataState = {
 };
 
 async function fetchJSON<T>(endpoint: string): Promise<T> {
-  const res = await fetch(`${API_BASE}/${endpoint}/`);
+  const res = await fetch(`${API_BASE}/${endpoint}/`, { signal: AbortSignal.timeout(6000) });
   if (!res.ok) throw new Error(`API error: ${res.status}`);
   return res.json();
 }
@@ -41,7 +41,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const apiUrl = import.meta.env.VITE_API_URL;
     // If no API URL configured, use local data immediately (PWA/offline mode)
-    if (!apiUrl) {
+    if (!apiUrl || !navigator.onLine) {
       setData(FALLBACK_DATA);
       setLoading(false);
       return;

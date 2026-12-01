@@ -337,8 +337,8 @@ export const GALLERY_IMAGES: GalleryImage[] = [
 export const TIMELINE_EVENTS: TimelineEvent[] = [
   { year: "1945", title: "Narodziny", description: "6 grudnia w Mikołowie przychodzi na świat Rafał Mikołaj Wojaczek." },
   { year: "1959", title: "Liceum", description: "Rozpoczyna naukę w I LO im. Karola Miarki w Mikołowie." },
-  { year: "1963", title: "Debiut", description: 'Pierwsze publikacje wierszy w czasopiśmie "Poezja". Matura i wyjazd na studia.' },
-  { year: "1965", title: "Wrocław", description: "Przenosi się na polonistykę na Uniwersytecie Wrocławskim." },
+  { year: "1963", title: "Studia w Krakowie", description: 'Po maturze podejmuje studia polonistyczne na Uniwersytecie Jagiellońskim.' },
+  { year: "1965", title: "Debiut", description: "Jego wiersze ukazują się w pierwszym numerze miesięcznika „Poezja”." },
   { year: "1969", title: "Sezon", description: 'Ukazuje się debiutancki tom wierszy "Sezon", który staje się sensacją literacką.' },
   { year: "1970", title: "Inna bajka", description: 'Wydanie drugiego tomu "Inna bajka". Wojaczek staje się ikoną buntu.' },
   { year: "1971", title: "Śmierć", description: "11 maja we Wrocławiu poeta popełnia samobójstwo w wieku 25 lat." },
