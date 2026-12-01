@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import type { AnalysisType, AnalysisMode, PoemAnalysis, CorpusAnalysis } from './types';
 import { BarChart } from './components/charts/BarChart';
 import { PieChart } from './components/charts/PieChart';
@@ -1210,7 +1211,7 @@ export function renderChart(
       /* ─── 38. strophic ────────────────────────────────────── */
       case 'strophic': {
         const strophData = [
-          { label: 'Wierszy', value: corpus.totalPoems },
+          { label: t("Wierszy", "Poems"), value: corpus.totalPoems },
           { label: 'Wersów łącznie', value: corpus.totalLines },
           { label: 'Śr. długość', value: Math.round(corpus.avgPoemLength as number) },
           { label: 'Mediana', value: corpus.medianPoemLength as number },

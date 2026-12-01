@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, Search } from 'lucide-react';
@@ -40,12 +41,10 @@ export const PoemPickerView = ({ poems, onSelect, onBack }: PoemPickerViewProps)
         className="flex items-center gap-2 text-ink/50 hover:text-ink transition-colors mb-6 mt-4 py-2"
       >
         <ArrowLeft size={16} strokeWidth={1.5} />
-        <span className="text-sm">Wroc do listy analiz</span>
+        <span className="text-sm">{t("Wroc do listy analiz", "Back to analyses")}</span>
       </button>
 
-      <h2 className="text-3xl font-cormorant font-bold tracking-tight leading-none mb-6">
-        Wybierz wiersz
-      </h2>
+      <h2 className="text-3xl font-cormorant font-bold tracking-tight leading-none mb-6">{t("Wybierz wiersz", "Choose a poem")}</h2>
 
       {/* Search */}
       <div className="relative mb-6">
@@ -54,7 +53,7 @@ export const PoemPickerView = ({ poems, onSelect, onBack }: PoemPickerViewProps)
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Szukaj..."
+          aria-label={t("Szukaj wiersza", "Search poems")} placeholder={t("Szukaj...", "Search...")}
           className="w-full border border-ink/10 bg-transparent py-2.5 pl-9 pr-3 font-mono text-xs placeholder:text-ink/30 focus:outline-none focus:border-ink/30"
         />
       </div>
@@ -73,9 +72,7 @@ export const PoemPickerView = ({ poems, onSelect, onBack }: PoemPickerViewProps)
           </button>
         ))}
         {filtered.length === 0 && (
-          <p className="text-xs text-ink/40 font-mono py-4 text-center">
-            Brak wynikow
-          </p>
+          <p className="text-xs text-ink/40 font-mono py-4 text-center">{t("Brak wynikow", "No results")}</p>
         )}
       </div>
     </motion.div>

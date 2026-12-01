@@ -24,3 +24,23 @@ Pakiet spacerowy pomija archiwum 310 analiz i 310 plików tekstowych korpusu. S�
 W menu i pod adresem `/?widok=archiwum` można otworzyć 15 obiektów podzielonych na zbiory „Ludzie”, „Miasto” i „Pracownia”. Każdy ma podpis, źródło, powiększenie i dwa przejścia do innych kart. Z fotografii rodzinnej kamienicy, jej bramy oraz Rynku można przejść do miejsca na trasie. Zdjęcia i dokumenty wchodzą do pakietu offline.
 
 Datowanie fotografii i opisy skanów pochodzą z przekazanych materiałów. Dawny i obecny adres domu rodzinnego potwierdzają [biogram w Wikipedii](https://pl.wikipedia.org/wiki/Rafa%C5%82_Wojaczek) i [szkic o Instytucie Mikołowskim w „Nowym Napisie”](https://nowynapis.eu/tygodnik/nr-10/artykul/instytut-mikolowski-dwadziescia-lat-pozniej). Skany z roboczymi nazwami czekają na identyfikację.
+
+## Weryfikacja i rozszerzenia w lokalnym wydaniu testowym
+
+Menu, znacznik mapy i karta miejsca obsługują klawiaturę. Scenariusze przeglądarkowe obejmują słaby i dokładny sygnał GPS oraz odmowę dostępu do kamery. Odbiór terenowy na fizycznych telefonach pozostaje otwarty. Wyniki porównania wierszy i cytatów z lokalnym korpusem są w [notatce dla redakcji](WERYFIKACJA_TEKSTOW.md).
+
+Przewodnik ma przełącznik języka, angielskie opisy siedmiu przystanków i angielską narrację biograficzną do czytania i odsłuchu. CMS obsługuje drugi język kart, podgląd tekstu przed zapisem i walidację współrzędnych oraz bloków mediów. Przy włączonej analityce sumuje rozpoczęcia spacerów, otwarcia miejsc i zakończenia. Kolejne instytucje mogą ustawić własny tytuł, bazę API i zbiór miejsc w osobnej instalacji. Konfigurację PostgreSQL i magazynu S3 opisuje [instrukcja wdrożeniowa](../DOKUMENTACJA_WDROZENIOWA.md).
+
+Oba endpointy AI oraz lokalna integracja Vite wymagają serwerowej rezerwacji dziennego budżetu przed wywołaniem modelu. Domyślne limity wynoszą zero. Sprawdzono odmowę po wyczerpaniu limitu oraz dołączenie źródła biograficznego do zapytania czatu w teście z zastąpionym dostawcą.
+
+## Odbiór terenowy i produkcyjny
+
+| Próba | Oczekiwany wynik |
+|---|---|
+| Spacer w Mikołowie z dokładnym i słabym GPS | Przy dokładnym pomiarze wejście w promień 50 m otwiera punkt. Przy dokładności gorszej niż 30 m można otworzyć go ręcznie. |
+| AR przy domu rodzinnym, za zgodą i po odmowie | W pobliżu miejsca prawidłowe ustawienie telefonu odsłania wers. Odmowa kamery daje komunikat, a zamknięcie AR zwalnia kamerę. |
+| VoiceOver na iPhonie i TalkBack na Androidzie | Czytnik odczytuje nazwy przycisków menu, numer i nazwę przystanku oraz kartę. Po zamknięciu menu fokus wraca do przycisku w nagłówku. |
+| Odsłuch i spacer bez sieci | Po pobraniu pakietu i odłączeniu sieci można otworzyć zdjęcie i odsłuchać nagranie na telefonie. W biografii należy sprawdzić głos systemowy, pauzę, zmianę zdania i zatrzymanie po opuszczeniu widoku. |
+| Przełączenie produkcji na nowe zasoby | Najpierw odtworzyć rzeczywistą kopię danych w oddzielnej bazie, porównać rekordy, sprawdzić pliki w docelowym magazynie i logowanie redaktora. |
+
+Próba techniczna na danych demonstracyjnych objęła odtworzenie rekordów Django z SQLite do PostgreSQL oraz zapis i odczyt zdjęcia z emulowanego S3. Pakiet startowy frontendowego JavaScriptu po rozszerzeniach ma około 119 kB gzip.

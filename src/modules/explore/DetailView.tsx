@@ -1,3 +1,4 @@
+import { t, pointTitle, pointDescription } from '../../services/guide/settings';
 import { TrailArchive } from '../archive/ArchiveFigure';
 import { motion } from 'motion/react';
 import { Camera, Clock, Layers, X } from 'lucide-react';
@@ -44,7 +45,7 @@ export const DetailView = ({
     <div className="rounded-xl overflow-hidden shadow-sm">
       <img
         src={point.imageUrl}
-        alt={point.title}
+        alt={pointTitle(point)}
         className="w-full aspect-[4/3] object-cover object-center"
         referrerPolicy="no-referrer"
       />
@@ -58,23 +59,23 @@ export const DetailView = ({
       </div>
       <div className="flex items-center gap-2">
         <Layers size={12} className="text-mist" />
-        <span className="label-ui">{point.resourceCount || point.media?.length || 0} zasobów</span>
+        <span className="label-ui">{point.resourceCount || point.media?.length || 0} {t('zasobów', 'items')}</span>
       </div>
     </div>
 
     {/* Title & category */}
     <div>
       <span className="label-ui text-seal">{point.category}</span>
-      <h2 className="text-4xl mt-2 leading-[0.85] tracking-tighter">{point.title}</h2>
+      <h2 className="text-4xl mt-2 leading-[0.85] tracking-tighter">{pointTitle(point)}</h2>
     </div>
 
     {/* Short description */}
-    <p className="text-sm leading-relaxed opacity-70">{point.description}</p>
+    <p className="text-sm leading-relaxed opacity-70">{pointDescription(point)}</p>
       <TrailArchive place={point.title} />
 
     {point.arExperience && (
       <div className="rounded-2xl border border-seal/15 bg-seal/[0.04] p-5">
-        <span className="label-ui text-seal">NA MIEJSCU</span>
+        <span className="label-ui text-seal">{t("NA MIEJSCU", "AT THIS STOP")}</span>
         <h3 className="mt-2 text-2xl">{point.arExperience.title}</h3>
         <p className="mt-2 text-sm leading-relaxed opacity-70">{point.arExperience.hint}</p>
         <motion.button
@@ -83,9 +84,7 @@ export const DetailView = ({
           className="mt-5 w-full bg-seal px-4 py-4 text-white"
         >
           <span className="label-ui flex items-center justify-center gap-3">
-            <Camera size={14} />
-            Otwórz kamerę AR
-          </span>
+            <Camera size={14} />{t("Otwórz kamerę AR", "Open AR camera")}</span>
         </motion.button>
       </div>
     )}
@@ -112,19 +111,19 @@ export const DetailView = ({
 
     {/* Related Places */}
     <div className="space-y-8 pt-8 border-t border-mist-light">
-      <span className="label-ui text-mist">POWIĄZANE MIEJSCA</span>
+      <span className="label-ui text-mist">{t("POWIĄZANE MIEJSCA", "NEARBY STOPS")}</span>
       <div className="space-y-4">
         {points.filter(p => p.id !== point.id).slice(0, 2).map(p => (
-          <div
+          <button
             key={p.id}
             onClick={() => onSelectPoint(p)}
             className="flex items-center gap-6 cursor-pointer group"
           >
             <div className="w-16 h-16 rounded-lg overflow-hidden shadow-sm">
-              <img src={p.imageUrl} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" referrerPolicy="no-referrer" />
+              <img src={p.imageUrl} alt="" className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" referrerPolicy="no-referrer" />
             </div>
-            <span className="label-ui group-hover:text-seal transition-colors">{p.title}</span>
-          </div>
+            <span className="label-ui group-hover:text-seal transition-colors">{pointTitle(p)}</span>
+          </button>
         ))}
       </div>
     </div>
@@ -137,7 +136,7 @@ export const DetailView = ({
         className="w-full py-4 btn-square no-radius flex items-center justify-center gap-3"
       >
         <X size={14} />
-        <span className="label-ui">Zamknij</span>
+        <span className="label-ui">{t("Zamknij", "Close")}</span>
       </motion.button>
     </div>
   </motion.div>

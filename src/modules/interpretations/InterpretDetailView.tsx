@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Zap, BookOpen, User, Hash } from 'lucide-react';
@@ -89,7 +90,7 @@ export const InterpretDetailView = ({ poem, nodeId, onBack, onNavigateNode }: Pr
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-12">
         <button onClick={onBack} className="flex items-center gap-2 opacity-40 hover:opacity-100 mb-8">
           <ArrowLeft size={16} strokeWidth={1.5} />
-          <span className="text-sm">Powrót do wiersza</span>
+          <span className="text-sm">{t('Powrót do wiersza', 'Back to the poem')}</span>
         </button>
         <p className="text-sm opacity-50">Nie znaleziono.</p>
       </motion.div>
@@ -107,7 +108,7 @@ export const InterpretDetailView = ({ poem, nodeId, onBack, onNavigateNode }: Pr
     >
       <button onClick={onBack} className="flex items-center gap-2 opacity-40 hover:opacity-100 transition-opacity mb-8">
         <ArrowLeft size={16} strokeWidth={1.5} />
-        <span className="text-sm">Powrót do wiersza</span>
+        <span className="text-sm">{t('Powrót do wiersza', 'Back to the poem')}</span>
       </button>
 
       {/* ── Header: phrase as title ── */}
@@ -249,7 +250,7 @@ export const InterpretDetailView = ({ poem, nodeId, onBack, onNavigateNode }: Pr
         <div className="mt-8">
           <div className="flex items-center gap-2 mb-3">
             <Zap size={11} className="opacity-25" />
-            <span className="text-[9px] font-mono uppercase tracking-[0.25em] opacity-20">inne spojrzenie</span>
+            <span className="text-[9px] font-mono uppercase tracking-[0.25em] opacity-20">{t('inne spojrzenie', 'another perspective')}</span>
           </div>
           {node.contradiction_reason && (
             <p className="text-[11px] text-ink/35 font-serif italic mb-2">{node.contradiction_reason}</p>

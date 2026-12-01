@@ -26,7 +26,7 @@ class PointSerializer(serializers.ModelSerializer):
         model = Point
         fields = [
             'id', 'title', 'category', 'lat', 'lng', 'description',
-            'audioUrl', 'imageUrl', 'duration', 'resourceCount', 'media',
+            'audioUrl', 'imageUrl', 'duration', 'resourceCount', 'media', 'title_en', 'description_en',
         ]
 
 

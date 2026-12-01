@@ -36,7 +36,7 @@ export const CategoryTabs = ({ categories, activeId, onChange }: CategoryTabsPro
             className={`whitespace-nowrap px-3 py-2 font-mono text-[11px] tracking-wide border transition-colors shrink-0 ${
               isActive
                 ? 'bg-ink text-white border-ink'
-                : 'bg-transparent text-ink/50 border-ink/10 hover:text-ink hover:border-ink/30'
+                : 'bg-transparent text-ink/65 border-ink/10 hover:text-ink hover:border-ink/30'
             }`}
           >
             {cat.shortLabel}

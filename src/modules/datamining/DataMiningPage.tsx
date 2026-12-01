@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
@@ -93,11 +94,9 @@ export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemI
             transition={{ duration: 0.2 }}
           >
             <div className="mt-8 mb-10">
-              <h1 className="text-3xl font-cormorant font-bold tracking-tight leading-none">
-                Eksploracja
-              </h1>
-              <p className="text-sm opacity-40 mt-2 max-w-[50ch]">
-                310 wierszy Rafała Wojaczka przeanalizowanych algorytmicznie i przez sztuczną inteligencję.
+              <h1 className="text-3xl font-cormorant font-bold tracking-tight leading-none">{t("Eksploracja", "Explore the corpus")}</h1>
+              <p className="text-sm opacity-65 mt-2 max-w-[50ch]">
+                {t('310 wierszy Rafała Wojaczka przeanalizowanych algorytmicznie i przez sztuczną inteligencję.', 'Computational and AI-assisted analyses of 310 poems by Rafał Wojaczek.')}
               </p>
             </div>
 
@@ -119,21 +118,21 @@ export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemI
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-3">
-                      <span className="text-[11px] font-mono opacity-25 tabular-nums">
+                      <span className="text-[11px] font-mono opacity-65 tabular-nums">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <h2 className="text-lg font-semibold tracking-tight group-hover:text-[#c23030] transition-colors">
                         {cat.label}
                       </h2>
                     </div>
-                    <p className="text-[13px] opacity-40 mt-1 ml-8 leading-relaxed">
+                    <p className="text-[13px] opacity-65 mt-1 ml-8 leading-relaxed">
                       {cat.description}
                     </p>
-                    <p className="text-[11px] opacity-25 mt-1.5 ml-8 font-mono">
+                    <p className="text-[11px] opacity-65 mt-1.5 ml-8 font-mono">
                       {cat.analyses.length} {cat.analyses.length === 1 ? 'analiza' : cat.analyses.length < 5 ? 'analizy' : 'analiz'}
                     </p>
                   </div>
-                  <ChevronRight size={16} className="opacity-20 group-hover:opacity-50 mt-1.5 shrink-0 transition-opacity" />
+                  <ChevronRight size={16} className="opacity-20 group-hover:opacity-65 mt-1.5 shrink-0 transition-opacity" />
                 </motion.button>
               ))}
             </div>
@@ -151,7 +150,7 @@ export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemI
           >
             <button
               onClick={handleBackFromCategory}
-              className="text-sm opacity-40 hover:opacity-70 transition-opacity mb-4 mt-4 flex items-center gap-1"
+              className="text-sm opacity-65 hover:opacity-70 transition-opacity mb-4 mt-4 flex items-center gap-1"
             >
               ← Eksploracja
             </button>
@@ -160,7 +159,7 @@ export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemI
               <h2 className="text-2xl font-cormorant font-bold tracking-tight">
                 {activeCategory.label}
               </h2>
-              <p className="text-sm opacity-40 mt-1">
+              <p className="text-sm opacity-65 mt-1">
                 {activeCategory.description}
               </p>
             </div>
@@ -177,9 +176,7 @@ export const DataMiningPage = ({ onNavigateToPoem }: { onNavigateToPoem?: (poemI
                 onSelect={handleSelectAnalysis}
               />
             ) : (
-              <p className="text-sm opacity-40 text-center py-8">
-                Brak analiz w tym trybie.
-              </p>
+              <p className="text-sm opacity-65 text-center py-8">{t("Brak analiz w tym trybie.", "No analyses available in this mode.")}</p>
             )}
           </motion.div>
         )}

@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ChevronDown, Search } from 'lucide-react';
@@ -230,13 +231,13 @@ export const AnalysisDetailView = ({
         className="flex items-center gap-2 text-ink/50 hover:text-ink transition-colors mb-6 mt-4"
       >
         <ArrowLeft size={16} strokeWidth={1.5} />
-        <span className="font-mono text-xs">Powrot</span>
+        <span className="font-mono text-xs">{t("Powrot", "Back")}</span>
       </button>
 
       {/* Header */}
       <div className="mb-6">
         <span className="text-[11px] uppercase tracking-widest opacity-30 block mb-2">
-          {mode === 'poem' && poemData ? poemData.title : 'Cala tworczosc'} &middot; {analysis.label}
+          {mode === 'poem' && poemData ? poemData.title : t("Cala tworczosc", "Entire corpus")} &middot; {analysis.label}
         </span>
         <h2 className="text-2xl font-cormorant font-bold tracking-tight leading-tight">
           {analysis.label}
@@ -255,15 +256,15 @@ export const AnalysisDetailView = ({
         <div className="grid grid-cols-3 gap-3 mb-8">
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{poemData.wordCount}</div>
-            <div className="text-[10px] opacity-40 uppercase">Slow</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Slow", "Words")}</div>
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{poemData.lineCount}</div>
-            <div className="text-[10px] opacity-40 uppercase">Wersow</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Wersow", "Lines")}</div>
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{(poemData.vocabularyRichness * 100).toFixed(0)}%</div>
-            <div className="text-[10px] opacity-40 uppercase">Unikalnosc</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Unikalnosc", "Uniqueness")}</div>
           </div>
         </div>
       )}
@@ -272,15 +273,15 @@ export const AnalysisDetailView = ({
         <div className="grid grid-cols-3 gap-3 mb-8">
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{corpusData.totalPoems}</div>
-            <div className="text-[10px] opacity-40 uppercase">Wierszy</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Wierszy", "Poems")}</div>
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{corpusData.totalWords.toLocaleString()}</div>
-            <div className="text-[10px] opacity-40 uppercase">Slow</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Slow", "Words")}</div>
           </div>
           <div className="border border-ink/10 p-3 text-center">
             <div className="text-lg font-bold">{corpusData.globalVocabularySize.toLocaleString()}</div>
-            <div className="text-[10px] opacity-40 uppercase">Unikalnych</div>
+            <div className="text-[10px] opacity-40 uppercase">{t("Unikalnych", "Unique words")}</div>
           </div>
         </div>
       )}
@@ -321,9 +322,7 @@ export const AnalysisDetailView = ({
       {/* Corpus average overlay */}
       {!loading && !error && showCorpusAvg && mode === 'poem' && corpusData && (
         <div className="mt-6 pt-6 border-t border-dashed border-ink/10">
-          <span className="text-[11px] uppercase tracking-widest opacity-30 block mb-4">
-            Srednia korpusu
-          </span>
+          <span className="text-[11px] uppercase tracking-widest opacity-30 block mb-4">{t("Srednia korpusu", "Corpus average")}</span>
           <div className="opacity-50">{renderChart(analysis, 'corpus', null, corpusData)}</div>
         </div>
       )}
@@ -340,9 +339,7 @@ export const AnalysisDetailView = ({
               strokeWidth={1.5}
               className={`text-ink/40 transition-transform duration-200 ${explorerOpen ? '' : '-rotate-90'}`}
             />
-            <span className="font-mono text-xs text-ink/50 group-hover:text-ink transition-colors">
-              Eksploruj zmienne
-            </span>
+            <span className="font-mono text-xs text-ink/50 group-hover:text-ink transition-colors">{t("Eksploruj zmienne", "Explore variables")}</span>
           </button>
 
           <AnimatePresence>
@@ -358,7 +355,7 @@ export const AnalysisDetailView = ({
                   {/* Variable chips */}
                   {hasExplorerVars && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider opacity-30 mb-2">Zmienne</p>
+                      <p className="text-[10px] uppercase tracking-wider opacity-30 mb-2">{t("Zmienne", "Variables")}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {availableKeys.map(key => {
                           const isSelected = selectedVars.includes(key);
@@ -390,9 +387,7 @@ export const AnalysisDetailView = ({
                         <button
                           onClick={() => setSelectedVars(availableKeys)}
                           className="mt-2 text-[10px] font-mono text-ink/30 hover:text-ink/50 underline transition-colors"
-                        >
-                          Zaznacz wszystkie
-                        </button>
+                        >{t("Zaznacz wszystkie", "Select all")}</button>
                       )}
                     </div>
                   )}
@@ -413,9 +408,7 @@ export const AnalysisDetailView = ({
                           }}
                           className="w-3 h-3 accent-[#c23030] cursor-pointer"
                         />
-                        <span className="text-[11px] font-mono text-ink/50 group-hover:text-ink transition-colors">
-                          Porownaj z innym wierszem
-                        </span>
+                        <span className="text-[11px] font-mono text-ink/50 group-hover:text-ink transition-colors">{t("Porownaj z innym wierszem", "Compare with another poem")}</span>
                       </label>
 
                       <AnimatePresence>
@@ -435,7 +428,7 @@ export const AnalysisDetailView = ({
                                   type="text"
                                   value={compareSearch}
                                   onChange={(e) => setCompareSearch(e.target.value)}
-                                  placeholder="Szukaj wiersza..."
+                                  aria-label={t("Szukaj wiersza", "Search poems")} placeholder={t("Szukaj wiersza...", "Search poems...")}
                                   className="w-full border border-ink/10 bg-transparent py-1.5 pl-7 pr-2 font-mono text-[11px] placeholder:text-ink/25 focus:outline-none focus:border-ink/25"
                                 />
                               </div>
@@ -459,7 +452,7 @@ export const AnalysisDetailView = ({
                                   </button>
                                 ))}
                                 {filteredPoemList.length === 0 && (
-                                  <p className="text-[10px] text-ink/30 py-2 text-center font-mono">Brak wynikow</p>
+                                  <p className="text-[10px] text-ink/30 py-2 text-center font-mono">{t("Brak wynikow", "No results")}</p>
                                 )}
                               </div>
 
@@ -484,9 +477,7 @@ export const AnalysisDetailView = ({
                         onChange={(e) => setShowCorpusAvg(e.target.checked)}
                         className="w-3 h-3 accent-[#c23030] cursor-pointer"
                       />
-                      <span className="text-[11px] font-mono text-ink/50 group-hover:text-ink transition-colors">
-                        Pokaz srednia korpusu
-                      </span>
+                      <span className="text-[11px] font-mono text-ink/50 group-hover:text-ink transition-colors">{t("Pokaz srednia korpusu", "Show corpus average")}</span>
                     </label>
                   )}
                 </div>

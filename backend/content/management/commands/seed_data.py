@@ -10,6 +10,8 @@ POINTS_DATA = [
     {
         "id": "1",
         "title": "Dom Rodzinny",
+        "title_en": "Family home",
+        "description_en": "Rafał Mikołaj Wojaczek was born here on 6 December 1945. A plaque on the façade of this house on Jana Pawła II Street commemorates the poet.",
         "category": "BIOGRAFIA",
         "lat": 50.1706,
         "lng": 18.9054,
@@ -41,6 +43,8 @@ POINTS_DATA = [
     {
         "id": "2",
         "title": "Pomnik Rafała Wojaczka",
+        "title_en": "Rafał Wojaczek monument",
+        "description_en": "Unveiled on 13 May 2022, this bronze sculpture by Maciej Paździor stands in central Mikołów.",
         "category": "KULTURA",
         "lat": 50.1696,
         "lng": 18.9049,
@@ -65,6 +69,8 @@ POINTS_DATA = [
     {
         "id": "3",
         "title": "Rynek w Mikołowie",
+        "title_en": "Mikołów market square",
+        "description_en": "The historic market square is the heart of the old town. Its streets and everyday life helped shape the young poet’s imagination.",
         "category": "PRZESTRZEŃ",
         "lat": 50.1685,
         "lng": 18.9045,
@@ -95,6 +101,8 @@ POINTS_DATA = [
     {
         "id": "4",
         "title": "I Liceum Ogólnokształcące",
+        "title_en": "Karol Miarka secondary school",
+        "description_en": "Wojaczek developed his interest in literature and wrote his first poems at this school before leaving for university.",
         "category": "EDUKACJA",
         "lat": 50.1679,
         "lng": 18.8939,
@@ -110,12 +118,12 @@ POINTS_DATA = [
             {"type": "timeline", "content": {"events": [
                 {"year": "1959", "title": "Początek nauki", "description": "Wojaczek rozpoczyna naukę w liceum ogólnokształcącym w Mikołowie."},
                 {"year": "1961", "title": "Pierwsze wiersze", "description": "Powstają pierwsze zachowane utwory poetyckie, podziwiane przez nauczycieli."},
-                {"year": "1963", "title": "Matura i wyjazd", "description": "Zdaje maturę. Wyjeżdża na studia polonistyczne — początkowo do Krakowa, potem do Wrocławia."},
+                {"year": "1963", "title": "Matura i wyjazd", "description": "Zdaje maturę w Kędzierzynie. Rozpoczyna studia polonistyczne na Uniwersytecie Jagiellońskim w Krakowie."},
             ]}},
             {"type": "poem", "content": {"title": "Szkoła", "content": "Uczyli mnie liter\nA ja uczyłem się krzyczeć\nUczyli mnie liczb\nA ja liczyłem dni do ucieczki", "background": "#1a1a2a"}},
             {"type": "text", "content": {"content": "Nauczyciele wspominali Wojaczka jako ucznia niezwykłego — milczącego, zamkniętego, ale piszącego wypracowania, które wprawiały w osłupienie dojrzałością i mrocznym pięknem. Już w liceum było jasne, że rodzi się wielki talent."}},
             {"type": "video", "content": {"url": "https://www.youtube.com/embed/ujjZtBRRh1I", "platform": "youtube"}},
-            {"type": "text", "content": {"content": "Sylwetka poety — od szkolnych lat po literacki debiut. Wojaczek opuścił mury liceum z maturą i poczuciem, że świat jest zbyt ciasny dla jego wyobraźni. Studia we Wrocławiu miały otworzyć nowy rozdział."}},
+            {"type": "text", "content": {"content": "Wojaczek zdał maturę w liceum wieczorowym w Kędzierzynie w 1963 roku. Następnie krótko studiował polonistykę na Uniwersytecie Jagiellońskim. W 1964 roku przeniósł się do Wrocławia."}},
             {"type": "audio", "content": {"url": "/audio/miejsce-liceum.mp3", "title": "Narracja — Liceum w Mikołowie"}},
             {"type": "map", "content": {"lat": 50.1679, "lng": 18.8939, "zoom": 17}},
         ]
@@ -123,6 +131,8 @@ POINTS_DATA = [
     {
         "id": "5",
         "title": "Miejski Dom Kultury",
+        "title_en": "Municipal cultural centre",
+        "description_en": "The centre at Rynek 19 hosts literary meetings and events devoted to Wojaczek’s work.",
         "category": "KULTURA",
         "lat": 50.1696,
         "lng": 18.9044,
@@ -145,6 +155,8 @@ POINTS_DATA = [
     {
         "id": "6",
         "title": "Park Planty",
+        "title_en": "Planty Park",
+        "description_en": "This listed municipal park was part of the landscape of Wojaczek’s youth. Its paths offer a quiet stop on the walk.",
         "category": "PRZESTRZEŃ",
         "lat": 50.1690,
         "lng": 18.9016,
@@ -172,6 +184,8 @@ POINTS_DATA = [
     {
         "id": "7",
         "title": "Ulica Rafała Wojaczka",
+        "title_en": "Rafał Wojaczek Street",
+        "description_en": "A street in southern Mikołów bears the poet’s name, commemorating him in his home town.",
         "category": "LITERATURA",
         "lat": 50.1600,
         "lng": 18.9038,
@@ -253,7 +267,8 @@ class Command(BaseCommand):
             SiteSettings.objects.all().delete()
 
         # Points + MediaBlocks
-        for p_data in POINTS_DATA:
+        for source_point in POINTS_DATA:
+            p_data = source_point.copy()
             media_data = p_data.pop('media', [])
             p_data.pop('id', None)
             point, created = Point.objects.get_or_create(
@@ -270,6 +285,10 @@ class Command(BaseCommand):
                         content=m['content'],
                     )
             else:
+                for field in ('title_en', 'description_en'):
+                    if field in p_data and not getattr(point, field):
+                        setattr(point, field, p_data[field])
+                        point.save(update_fields=[field])
                 self.stdout.write(f'  = Miejsce już istnieje: {point.title}')
 
         # Poems

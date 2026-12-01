@@ -1,7 +1,15 @@
 # Dokumentacja funkcjonalna aplikacji „Śladami Wojaczka”
 
-Stan dokumentu: 27 maja 2026  
+Stan wersji testowej: 1 grudnia 2026. Opis funkcji referencyjnych pochodzi z 27 maja 2026.
 Podstawa opracowania: analiza aktualnego kodu aplikacji frontendowej, endpointów API i zaplecza administracyjnego.
+
+## Zakres wersji testowej
+
+Czat, generowanie wierszy, płatna synteza mowy i mapa Mapbox 3D są wyłączone w wydaniu testowym. Sekcje 6.4, 7.8.4 i 7.12 opisują działanie referencyjne na przyszłość. Dziś użytkownik może odtwarzać nagrania, słuchać biografii dzięki syntezie systemowej i otwierać trasę pieszą w Google Maps.
+
+W menu znajduje się również Stół archiwisty. Zawiera 15 kart ze zdjęciami i dokumentami, źródłami, powiększeniem oraz przejściami do powiązanych materiałów. Na mapie można wybrać znacznik klawiaturą i otworzyć jego kartę przyciskiem Enter. Escape z karty przywraca fokus na znacznik.
+
+Przełącznik Polski / English w nagłówku zmienia język przewodnika. Redakcja może uzupełnić angielski tytuł i opis każdego miejsca w CMS. Angielski spacer i biografia mają opracowane opisy, a synteza biografii dobiera język głosu. Wiersze, nagrania, szczegółowe komentarze interpretacyjne oraz dane językowe korpusu są prezentowane w języku źródłowym.
 
 ## 1. Cel dokumentu
 
@@ -562,7 +570,7 @@ Ważne ograniczenia:
 
 ### 9.5. Tryb offline i PWA
 
-Aplikacja posiada manifest i service worker, jednak aktualna logika startowa czyści wcześniejsze rejestracje i cache przy uruchomieniu strony. W praktyce nie należy traktować stabilnego trybu offline jako gwarantowanej funkcji biznesowej tej wersji.
+W wydaniu produkcyjnym przewodnika po Mikołowie przycisk „Pobierz trasę offline” na ekranie „Ślady” zapisuje pakiet na spacer. Po zakończeniu pobierania można ponownie otworzyć stronę bez sieci, odczytać lokalne karty, obejrzeć zdjęcia i odtworzyć dołączone nagrania. Podkład map, filmy, materiały z zewnętrznych serwerów i pełny korpus wymagają połączenia.
 
 ## 10. Integracje zewnętrzne
 
@@ -607,7 +615,7 @@ Z punktu widzenia bieżącego użytkownika końcowego najważniejsze i w pełni 
 - życiorys,
 - wiersze,
 - eksploracja,
-- maszyna do wierszy,
+- komunikat o czasowym wyłączeniu maszyny do wierszy,
 - strona „O aplikacji”.
 
 Dodatkowo w bazie kodu istnieją funkcje, które wyglądają na przygotowane do dalszego rozwoju lub testów:

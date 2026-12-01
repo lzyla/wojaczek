@@ -1,58 +1,42 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { institution, t } from '../services/guide/settings';
+import type { RefObject } from 'react';
 import { X } from 'lucide-react';
 import type { ViewId } from '../types';
 
 interface MenuOverlayProps {
-  isOpen: boolean;
-  onClose: () => void;
+  dialogRef: RefObject<HTMLDialogElement | null>;
   onNavigate: (view: ViewId) => void;
 }
 
 const MENU_ITEMS: { id: ViewId; label: string }[] = [
-  { id: 'biography', label: 'Życiorys' },
-  { id: 'poems', label: 'Wiersze' },
-  { id: 'archive', label: 'Stół archiwisty' },
-  { id: 'list', label: 'Ślady' },
-  { id: 'map', label: 'Mapa' },
-  { id: 'generate', label: 'Maszyna do wierszy' },
-  { id: 'datamining', label: 'Eksploracja' },
-  { id: 'info', label: 'O aplikacji' },
+  { id: 'biography', label: t('Życiorys', 'Biography') },
+  { id: 'poems', label: t('Wiersze', 'Poems') },
+  { id: 'archive', label: t('Stół archiwisty', 'Archive table') },
+  { id: 'list', label: t('Ślady', 'Walking guide') },
+  { id: 'map', label: t('Mapa', 'Map') },
+  { id: 'generate', label: t('Maszyna do wierszy', 'Poem generator') },
+  { id: 'datamining', label: t('Eksploracja', 'Explore the corpus') },
+  { id: 'info', label: t('O aplikacji', 'About') },
 ];
 
-export const MenuOverlay = ({ isOpen, onClose, onNavigate }: MenuOverlayProps) => (
-  <AnimatePresence>
-    {isOpen && (
-      <motion.div
-        initial={{ x: '100%' }}
-        animate={{ x: 0 }}
-        exit={{ x: '100%' }}
-        transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-        className="absolute inset-0 bg-white z-[100] flex flex-col overflow-y-auto px-12 py-16"
-      >
-        <button
-          aria-label="Zamknij menu" onClick={onClose}
-          className="absolute top-4 right-6 w-12 h-12 flex items-center justify-center"
-        >
-          <X size={20} strokeWidth={1.5} />
-        </button>
-
-        <nav className="my-auto space-y-5">
-          {MENU_ITEMS.map((item, i) => (
-            <motion.button
-              key={item.id}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.05 + i * 0.05 }}
-              onClick={() => { onNavigate(item.id); onClose(); }}
-              className="block text-left"
-            >
-              <span className="text-2xl font-cormorant font-bold tracking-tight hover:text-seal transition-colors">
-                {item.label}
-              </span>
-            </motion.button>
-          ))}
-        </nav>
-      </motion.div>
-    )}
-  </AnimatePresence>
+export const MenuOverlay = ({ dialogRef, onNavigate }: MenuOverlayProps) => (
+  <dialog ref={dialogRef} id="main-menu" aria-label={t('Menu główne', 'Main menu')}
+    className="fixed inset-0 m-auto h-dvh max-h-dvh w-full max-w-md overflow-y-auto bg-white text-ink">
+    <div className="relative flex min-h-full flex-col px-12 py-16">
+      <button aria-label={t('Zamknij menu', 'Close menu')} onClick={() => dialogRef.current?.close()}
+        className="absolute top-4 right-6 w-12 h-12 flex items-center justify-center">
+        <X size={20} strokeWidth={1.5} />
+      </button>
+      <nav aria-label={t('Sekcje aplikacji', 'Guide sections')} className="my-auto space-y-3">
+        {MENU_ITEMS.filter(item => !institution || ['list', 'map'].includes(item.id)).map(item => (
+          <button key={item.id} onClick={() => {
+            dialogRef.current?.close();
+            onNavigate(item.id);
+          }} className="block min-h-11 text-left font-cormorant text-2xl font-bold tracking-tight hover:text-seal transition-colors">
+            {item.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  </dialog>
 );

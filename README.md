@@ -10,11 +10,12 @@ View your app in AI Studio: https://ai.studio/apps/d28ddce9-5907-4584-8322-7acc1
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+**Prerequisites:** Node.js 22.12 or later (the offline build uses `fs.promises.glob`).
 
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Run the app:
    `npm run dev`
+
+The test edition runs without paid API keys. For CMS deployment, language settings and offline verification, see [the deployment guide](DOKUMENTACJA_WDROZENIOWA.md).

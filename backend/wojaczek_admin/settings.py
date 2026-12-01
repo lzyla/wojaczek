@@ -3,6 +3,7 @@ Django settings for wojaczek_admin project.
 """
 
 import os
+import dj_database_url
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -77,6 +78,9 @@ DATABASES = {
     }
 }
 
+if os.getenv('DATABASE_URL'):
+    DATABASES['default'] = dj_database_url.parse(os.environ['DATABASE_URL'], conn_max_age=60, conn_health_checks=True)
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -94,10 +98,22 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
+
+if bucket := os.getenv('AWS_STORAGE_BUCKET_NAME'):
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            'bucket_name': bucket,
+            'endpoint_url': os.getenv('AWS_S3_ENDPOINT_URL'),
+            'region_name': os.getenv('AWS_S3_REGION_NAME'),
+            'file_overwrite': False,
+        },
+    }
 
 # Media files (uploads)
 MEDIA_URL = '/media/'
@@ -151,3 +167,7 @@ REST_FRAMEWORK = {
 
 # ── Admin site ────────────────────────────────────────────────────────────────
 ADMIN_SITE_HEADER = 'Wojaczek — Mapa Obecności'
+
+AI_RESERVATION_TOKEN = os.getenv('AI_RESERVATION_TOKEN', '')
+AI_DAILY_REQUEST_LIMIT = int(os.getenv('AI_DAILY_REQUEST_LIMIT', '0'))
+AI_DAILY_UNIT_BUDGET = int(os.getenv('AI_DAILY_UNIT_BUDGET', '0'))

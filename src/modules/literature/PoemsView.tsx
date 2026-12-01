@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { ArchiveFigure } from '../archive/ArchiveFigure';
 import { poemDocuments } from '../archive/collection';
 import { useState, useRef } from 'react';
@@ -72,7 +73,7 @@ const GlossaryLink = ({ id, children }: { id: string; children: React.ReactNode 
             <strong className="text-ink/90 block mb-1">{entry.term}</strong>
             {entry.definition}
             {entry.related && entry.related.length > 0 && (
-              <span className="block mt-2 text-[11px] opacity-50">
+              <span className="block mt-2 text-[11px] opacity-65">
                 Zobacz też: {entry.related.map(r => GLOSSARY[r]?.term).filter(Boolean).join(', ')}
               </span>
             )}
@@ -295,10 +296,10 @@ const PoemDetail = ({
       <div className="flex items-center justify-between mb-10">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 opacity-40 hover:opacity-100 transition-opacity"
+          className="flex items-center gap-2 opacity-65 hover:opacity-100 transition-opacity"
         >
           <ArrowLeft size={16} strokeWidth={1.5} />
-          <span className="text-[12px] tracking-wide">Wiersze</span>
+          <span className="text-[12px] tracking-wide">{t("Wiersze", "Poems")}</span>
         </button>
 
         <div className="flex items-center gap-3">
@@ -309,10 +310,8 @@ const PoemDetail = ({
                 showInterp ? 'border-ink/30 bg-ink/5' : 'border-ink/10 hover:border-ink/30'
               }`}
             >
-              <Layers size={12} strokeWidth={1.3} className={showInterp ? 'opacity-60' : 'opacity-30 group-hover:opacity-60'} />
-              <span className={`text-[11px] tracking-wide ${showInterp ? 'opacity-70' : 'opacity-40 group-hover:opacity-70'}`}>
-                Interpretacje
-              </span>
+              <Layers size={12} strokeWidth={1.3} className={showInterp ? 'opacity-60' : 'opacity-65 group-hover:opacity-60'} />
+              <span className={`text-[11px] tracking-wide ${showInterp ? 'opacity-70' : 'opacity-65 group-hover:opacity-70'}`}>{t("Interpretacje", "Interpretations")}</span>
             </button>
           )}
           {audioSrc && (
@@ -339,7 +338,7 @@ const PoemDetail = ({
 
       {/* Title */}
       <h2 className="text-3xl font-cormorant font-bold tracking-tight">{poem.title}</h2>
-      <span className="text-[12px] font-mono opacity-30 mt-2 block">{poem.year}</span>
+      <span className="text-[12px] font-mono opacity-65 mt-2 block">{poem.year}</span>
 
       <div className="w-10 h-[1px] bg-ink/15 my-8" />
 
@@ -387,7 +386,7 @@ const PoemDetail = ({
             exit={{ opacity: 0 }}
           >
             <div className="mt-10 pt-8 border-t border-ink/10">
-              <p className="text-sm leading-relaxed opacity-50 italic mb-8">{interp.summary}</p>
+              <p className="text-sm leading-relaxed opacity-65 italic mb-8">{interp.summary}</p>
               {interp.sections.map((section, i) => (
                 <div key={i} className="mb-8">
                   <h4 className="label-ui text-[#c23030]/60 mb-3">{section.title}</h4>
@@ -396,10 +395,10 @@ const PoemDetail = ({
               ))}
               {interp.bibliography && (
                 <div className="mt-8 pt-6 border-t border-ink/8">
-                  <span className="label-ui text-ink/20 block mb-3">Bibliografia</span>
+                  <span className="label-ui text-ink/65 block mb-3">{t("Bibliografia", "Bibliography")}</span>
                   <ul className="space-y-1">
                     {interp.bibliography.map((ref, i) => (
-                      <li key={i} className="text-[11px] opacity-30 font-mono">{ref}</li>
+                      <li key={i} className="text-[11px] opacity-65 font-mono">{ref}</li>
                     ))}
                   </ul>
                 </div>
@@ -468,8 +467,8 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
       className="py-12 space-y-10"
     >
       <div className="space-y-4">
-        <span className="label-ui text-seal">POEZJA</span>
-        <h2 className="text-4xl font-cormorant font-bold tracking-tighter mt-3">Wiersze</h2>
+        <span className="label-ui text-seal">{t("POEZJA", "POETRY")}</span>
+        <h2 className="text-4xl font-cormorant font-bold tracking-tighter mt-3">{t("Wiersze", "Poems")}</h2>
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
@@ -479,10 +478,10 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
       </div>
 
       <div className="flex gap-5 border-b border-mist-light">
-        <button className="min-h-11 aria-pressed:underline" aria-pressed={!showDocuments} onClick={() => setShowDocuments(false)}>Utwory</button>
-        <button className="min-h-11 aria-pressed:underline" aria-pressed={showDocuments} onClick={() => setShowDocuments(true)}>Rękopisy i maszynopisy</button>
+        <button className="min-h-11 aria-pressed:underline" aria-pressed={!showDocuments} onClick={() => setShowDocuments(false)}>{t("Utwory", "Poems")}</button>
+        <button className="min-h-11 aria-pressed:underline" aria-pressed={showDocuments} onClick={() => setShowDocuments(true)}>{t("Rękopisy i maszynopisy", "Manuscripts and typescripts")}</button>
       </div>
-      {showDocuments ? <section aria-label="Rękopisy i maszynopisy">
+      {showDocuments ? <section aria-label={t("Rękopisy i maszynopisy", "Manuscripts and typescripts")}>
         {poemDocuments.map(item => <ArchiveFigure key={item.file} item={item} />)}
       </section> : <>
       <div className="space-y-0">
@@ -507,7 +506,7 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
                   <Layers size={11} strokeWidth={1.3} className="opacity-15 shrink-0 relative top-[1px]" />
                 )}
               </div>
-              <span className="text-[11px] font-mono opacity-25 shrink-0">{poem.year}</span>
+              <span className="text-[11px] font-mono opacity-65 shrink-0">{poem.year}</span>
             </motion.button>
           );
         })}
@@ -520,9 +519,7 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
         <>
           <div className="w-10 h-[1px] bg-ink/15" />
           <div className="space-y-0">
-            <span className="text-[11px] uppercase tracking-[0.15em] opacity-20 font-mono block mb-4">
-              Z interpretacjami
-            </span>
+            <span className="text-[11px] uppercase tracking-[0.15em] opacity-20 font-mono block mb-4">{t("Z interpretacjami", "With interpretations")}</span>
             {INTERPRETATION_POEMS.filter(
               ip => !poems.some(p => p.title.toLowerCase() === ip.title.toLowerCase())
             ).map((poem, i) => (
@@ -540,7 +537,7 @@ export const PoemsView = ({ initialPoemId }: { initialPoemId?: string } = {}) =>
                   </h3>
                   <Layers size={11} strokeWidth={1.3} className="opacity-15 shrink-0 relative top-[1px]" />
                 </div>
-                <span className="text-[11px] font-mono opacity-25 shrink-0">{poem.year}</span>
+                <span className="text-[11px] font-mono opacity-65 shrink-0">{poem.year}</span>
               </motion.button>
             ))}
           </div>

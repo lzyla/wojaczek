@@ -1,3 +1,5 @@
+import { guideTitle, institution, previousWalkLocation, switchLanguage, t } from './services/guide/settings';
+import { recordTrailEvent } from './services/guide/analytics';
 import { paidServicesEnabled, paidServiceNotice } from "./services/testMode";
 import { useState, useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'motion/react';
@@ -29,19 +31,21 @@ const DataMiningPage = lazy(() => import('./modules/datamining/DataMiningPage').
 import { useData } from './services/data/dataService';
 
 export default function App() {
-  const { view, selectedPoint, scrollRef, navigateTo, selectPoint, setPoint } = useNavigation();
+  const { points, fromCms } = useData();
+  const { view, selectedPoint, scrollRef, navigateTo, selectPoint, setPoint } = useNavigation(points);
   const { hasKey, openKeyDialog, checkAndPromptKey, markKeyMissing } = useGeminiKey();
   const { aiReflection, aiImage, isGenerating, generate, reset } = useAiReflection(checkAndPromptKey, markKeyMissing);
-  const { points } = useData();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isOnTrail, setIsOnTrail] = useState(false);
+  const menuDialog = useRef<HTMLDialogElement>(null);
+  const [isOnTrail, setIsOnTrail] = useState(Boolean(previousWalkLocation?.onTrail && selectedPoint));
   const [initialPoemId, setInitialPoemId] = useState<string | undefined>();
 
-  const [archivePath, setArchivePath] = useState<CardId[]>(['edward-1961']);
-  const returnToArchive = useRef(false);
+  const [archivePath, setArchivePath] = useState<CardId[]>(previousWalkLocation?.archivePath ?? ['edward-1961']);
+  const reached = useRef<string | null>(null);
+  const returnToArchive = useRef(previousWalkLocation?.returnToArchive ?? false);
 
   const handlePointSelect = (p: Parameters<typeof selectPoint>[0]) => {
     returnToArchive.current = false;
+    setIsOnTrail(false);
     reset();
     selectPoint(p);
   };
@@ -49,9 +53,12 @@ export default function App() {
   // When user reaches a point during navigation → open detail
   const handlePointReached = useCallback((p: Parameters<typeof selectPoint>[0]) => {
     returnToArchive.current = false;
+    if (reached.current === p.id) return;
+    reached.current = p.id;
+    if (fromCms) recordTrailEvent('visit', p.id);
     reset();
     selectPoint(p);
-  }, [reset, selectPoint]);
+  }, [fromCms, reset, selectPoint]);
 
   // After closing detail view during trail → navigate to next point
   const handleDetailClose = useCallback(() => {
@@ -71,38 +78,57 @@ export default function App() {
     if (nextIndex < points.length) {
       // Go to next place
       const nextPoint = points[nextIndex];
+      reached.current = null;
       reset();
       setPoint(nextPoint);
       navigateTo('navigation');
     } else {
+      if (fromCms) recordTrailEvent('finish', selectedPoint.id);
       // Trail complete
       setIsOnTrail(false);
       navigateTo('list');
     }
-  }, [isOnTrail, selectedPoint, points, navigateTo, reset, setPoint]);
+  }, [fromCms, isOnTrail, selectedPoint, points, navigateTo, reset, setPoint]);
 
   // Start trail → set flag and navigate to first point
   const handleStartTrail = useCallback((p: Parameters<typeof setPoint>[0]) => {
+    reached.current = null;
+    if (fromCms) recordTrailEvent('start', p.id);
     setIsOnTrail(true);
     reset();
     setPoint(p);
     navigateTo('navigation');
-  }, [reset, setPoint, navigateTo]);
+  }, [fromCms, reset, setPoint, navigateTo]);
 
   return (
     <div className="relative w-full max-w-md mx-auto bg-white overflow-hidden flex flex-col no-radius sm:border-x sm:border-ink/5 sm:shadow-2xl" style={{ height: '100dvh' }}>
       <GridOverlay />
-      <MenuOverlay isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} onNavigate={navigateTo} />
+      <MenuOverlay dialogRef={menuDialog} onNavigate={destination => {
+        setIsOnTrail(false);
+        navigateTo(destination);
+        scrollRef.current?.focus({ preventScroll: true });
+      }} />
 
 {/* vertical label removed for mobile */}
 
-      <Header onLogoClick={() => navigateTo('list')} onMenuClick={() => setIsMenuOpen(true)} />
+      <Header
+        onLanguageClick={() => switchLanguage({
+          view, pointId: selectedPoint?.id, onTrail: isOnTrail,
+          archivePath, returnToArchive: returnToArchive.current,
+        })}
+        onLogoClick={() => { setIsOnTrail(false); navigateTo('list'); }}
+        onMenuClick={() => menuDialog.current?.showModal()}
+      />
 
-      <main ref={scrollRef} className="flex-1 overflow-y-auto px-8 pt-12 pb-12 relative z-10 scrollbar-hide">
-        <Suspense fallback={<p role="status">Ładowanie widoku…</p>}>
+      <main ref={scrollRef} tabIndex={0} className="flex-1 overflow-y-auto px-8 pt-12 pb-12 relative z-10 scrollbar-hide">
+        <Suspense fallback={<p role="status">{t('Ładowanie widoku…', 'Loading…')}</p>}>
         <AnimatePresence mode="wait">
-          {view === 'intro' && <IntroView onStart={() => navigateTo('list')} />}
-          {view === 'list' && <ListView onSelectPoint={handlePointSelect} onShowMockups={() => navigateTo('mockups')} onNavigate={navigateTo} />}
+          {view === 'intro' && !institution && <IntroView onStart={() => navigateTo('list')} />}
+          {institution && (view === 'intro' || view === 'list') && <section className="space-y-5 pt-10">
+            <p>{institution}</p><h1 className="text-4xl">{guideTitle}</h1>
+            <button className="btn-square px-5 py-3" onClick={() => navigateTo('trail')}>{t('Ścieżka', 'Walking trail')}</button>
+          </section>}
+          {view === 'list' && !institution && <ListView onSelectPoint={handlePointSelect} onShowMockups={() => navigateTo('mockups')} onNavigate={navigateTo} />}
           {view === 'trail' && <TrailView onStart={handleStartTrail} />}
           {view === 'navigation' && selectedPoint && (
             <NavigationView
@@ -145,7 +171,7 @@ export default function App() {
           {view === 'reflections' && <ReflectionsView />}
           {view === 'mockups' && <p>{paidServiceNotice}</p>}
           {view === 'info' && <InfoView />}
-          {view === 'generate' && (paidServicesEnabled ? <GeneratePage /> : <p role="status">{paidServiceNotice}</p>)}
+          {view === 'generate' && (paidServicesEnabled ? <GeneratePage /> : <p role="status">{t(paidServiceNotice, 'This feature is turned off during testing.')}</p>)}
           {view === 'interpretations' && <InterpretationsPage />}
           {view === 'datamining' && <DataMiningPage onNavigateToPoem={(poemId) => { setInitialPoemId(poemId); navigateTo('poems'); }} />}
         </AnimatePresence>

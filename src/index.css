@@ -9,7 +9,7 @@
   --color-seal: #c23030;
   --color-mist: #b8b5b0;
   --color-mist-light: #e8e6e3;
-  --color-mist-dark: #8a8680;
+  --color-mist-dark: #64605b;
 
   --font-cormorant: "Playfair Display", serif;
   --font-literata: "Inter", sans-serif;
@@ -220,3 +220,13 @@
 }
 .archive-dialog::backdrop { background: rgb(0 0 0 / 70%); }
 .archive-dialog img { filter: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #main-menu[open] {
+    animation: menu-enter 180ms ease-out;
+  }
+  @keyframes menu-enter {
+    from { opacity: 0; transform: translateX(1rem); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}

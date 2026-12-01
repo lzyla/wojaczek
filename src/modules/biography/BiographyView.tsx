@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { paidServicesEnabled, paidServiceNotice } from "../../services/testMode";
 import { useState, useRef } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
@@ -11,11 +12,11 @@ import { BibliotekaMode } from './BibliotekaMode';
 type Mode = 'read' | 'timeline' | 'listen' | 'chat' | 'library';
 
 const TABS: { id: Mode; label: string; icon: typeof BookOpen }[] = [
-  { id: 'read', label: 'Czytaj', icon: BookOpen },
-  { id: 'timeline', label: 'Oś czasu', icon: Clock },
-  { id: 'listen', label: 'Posłuchaj', icon: Headphones },
-  { id: 'chat', label: 'Czat', icon: MessageCircle },
-  { id: 'library', label: 'Biblioteka', icon: Library },
+  { id: 'read', label: t("Czytaj", "Read"), icon: BookOpen },
+  { id: 'timeline', label: t("Oś czasu", "Timeline"), icon: Clock },
+  { id: 'listen', label: t("Posłuchaj", "Listen"), icon: Headphones },
+  { id: 'chat', label: t("Czat", "Chat"), icon: MessageCircle },
+  { id: 'library', label: t("Biblioteka", "Library"), icon: Library },
 ];
 
 export const BiographyView = () => {
@@ -48,9 +49,7 @@ export const BiographyView = () => {
       {/* Title */}
       <div className="mt-10 mb-8">
         <span className="label-ui text-mist-dark text-[12px]">1945 — 1971</span>
-        <h2 className="text-5xl font-cormorant font-bold tracking-tighter leading-none mt-3">
-          Życiorys
-        </h2>
+        <h2 className="text-5xl font-cormorant font-bold tracking-tighter leading-none mt-3">{t("Życiorys", "Biography")}</h2>
       </div>
 
       {/* Tabs — scrollable with fade hint */}
@@ -62,7 +61,7 @@ export const BiographyView = () => {
             return (
               <button
                 key={tab.id}
-                onClick={() => setMode(tab.id)}
+                aria-pressed={isActive} onClick={() => setMode(tab.id)}
                 className={`flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-3 text-[13px] transition-colors whitespace-nowrap ${
                   isActive
                     ? 'bg-ink text-white'
@@ -92,7 +91,7 @@ export const BiographyView = () => {
           {mode === 'read' && <ReadMode />}
           {mode === 'timeline' && <TimelineMode />}
           {mode === 'listen' && <ListenMode />}
-          {mode === 'chat' && (paidServicesEnabled ? <PoetChat embedded /> : <p role="status">{paidServiceNotice}</p>)}
+          {mode === 'chat' && (paidServicesEnabled ? <PoetChat embedded /> : <p role="status">{t(paidServiceNotice, 'This feature is turned off during testing.')}</p>)}
           {mode === 'library' && <BibliotekaMode />}
         </motion.div>
       </AnimatePresence>

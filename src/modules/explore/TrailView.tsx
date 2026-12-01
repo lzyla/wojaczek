@@ -1,9 +1,10 @@
+import { enableMarkerKeyboard } from '../../services/map/keyboardMarker';
+import { institution, guideTitle, t, pointTitle } from '../../services/guide/settings';
 /// <reference types="vite/client" />
 import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MAP_CENTER } from '../../constants';
 import { useData } from '../../services/data/dataService';
 import { PlacePreview } from './components/PlacePreview';
 import type { Point } from '../../types';
@@ -56,7 +57,8 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
 
     // Fit bounds to all points
     const bounds = L.latLngBounds(points.map(p => [p.lat, p.lng] as [number, number]));
-    map.fitBounds(bounds, { padding: [50, 50] });
+    if (bounds.isValid()) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 17 });
+    else map.setView([0, 0], 2);
 
     // Trail polyline
     const coords = points.map(p => [p.lat, p.lng] as [number, number]);
@@ -70,9 +72,11 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
     // Markers
     points.forEach((p, i) => {
       const marker = L.marker([p.lat, p.lng], {
+        title: pointTitle(p),
         icon: createNumberedIcon(i + 1),
       }).addTo(map);
 
+      enableMarkerKeyboard(marker, `${i + 1}. ${pointTitle(p)}`);
       marker.on('click', () => {
         setPreviewPoint(p);
       });
@@ -83,7 +87,7 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
     setTimeout(() => map.invalidateSize(), 500);
 
     return () => { map.remove(); };
-  }, []);
+  }, [points]);
 
   return (
     <motion.div
@@ -107,13 +111,13 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
           ref={heroRef}
           className="relative -mt-4 mx-6 rounded-xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.18)] z-20"
         >
-          <motion.img
-            src="/images/rynek-panorama.jpg"
-            alt="Ścieżka Wojaczka"
+          {(!institution || points[0]?.imageUrl) && <motion.img
+            src={institution ? points[0].imageUrl : "/images/rynek-panorama.jpg"}
+            alt={guideTitle}
             className="w-full aspect-[3/2] object-cover grayscale contrast-125 brightness-75 scale-110"
             style={{ y: heroY }}
             referrerPolicy="no-referrer"
-          />
+          />}
           {/* Subtle dark gradient overlay at bottom of image */}
           <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
         </div>
@@ -143,15 +147,15 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
               <span className="text-[13px] font-semibold leading-none" style={{ fontFamily: 'var(--font-dm)' }}>{i + 1}</span>
             </motion.div>
             <div className="flex-1">
-              <span className="text-sm font-medium group-hover:text-seal transition-colors">{p.title}</span>
+              <span className="text-sm font-medium group-hover:text-seal transition-colors">{pointTitle(p)}</span>
               <span className="label-ui text-[8px] text-mist-dark ml-3">{p.category}</span>
             </div>
-            <span className="text-xs text-mist-dark opacity-0 group-hover:opacity-70 transition-all duration-300">
-              Podgląd →
-            </span>
+            <span className="text-xs text-mist-dark opacity-0 group-hover:opacity-70 transition-all duration-300">{t("Podgląd →", "Preview →")}</span>
           </button>
         ))}
       </div>
+
+      {!points.length && <p role="status">{t('Trasa nie ma jeszcze miejsc.', 'No stops have been added to this walk yet.')}</p>}
 
       {/* Start button */}
       <motion.div
@@ -166,9 +170,7 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
           disabled={!points.length}
           onClick={() => onStart(points[0])}
           className="w-full py-4 bg-ink text-white label-ui no-radius transition-colors"
-        >
-          Rozpocznij
-        </motion.button>
+        >{t("Rozpocznij", "Start walk")}</motion.button>
       </motion.div>
 
       {/* Preview modal */}

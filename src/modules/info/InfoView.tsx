@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { motion } from 'motion/react';
 import { ExternalLink } from 'lucide-react';
 
@@ -19,12 +20,12 @@ export const InfoView = () => (
     className="space-y-12 py-12"
   >
     <div className="space-y-4">
-      <span className="label-ui text-seal">INFORMACJE</span>
-      <h2 className="text-4xl font-cormorant font-bold tracking-tighter mt-3">O Projekcie</h2>
+      <span className="label-ui text-seal">{t("INFORMACJE", "INFORMATION")}</span>
+      <h2 className="text-4xl font-cormorant font-bold tracking-tighter mt-3">{t("O Projekcie", "About the project")}</h2>
     </div>
 
     <p className="text-sm leading-relaxed opacity-70 mt-2">
-      „Wojaczek – Mapa Obecności" to interaktywny audio-przewodnik po Mikołowie śladami Rafała Wojaczka. Projekt łączy literaturę, historię lokalną i nowoczesne technologie AI, by stworzyć unikalne doświadczenie artystyczne.
+      {t('„Wojaczek – Mapa Obecności” to przewodnik po Mikołowie śladami Rafała Wojaczka. Łączy literaturę, historię miasta i nagrania z miejsc na trasie.', 'This audio guide follows Rafał Wojaczek through Mikołów, bringing together poetry, local history and recordings from stops along the walk.')}
     </p>
 
     {/* Separator */}
@@ -37,7 +38,7 @@ export const InfoView = () => (
 
     {/* Team */}
     <div className="space-y-6">
-      <span className="label-ui block text-ink/70 text-[10px]">ZESPÓŁ</span>
+      <span className="label-ui block text-ink/70 text-[10px]">{t("ZESPÓŁ", "TEAM")}</span>
       <div className="space-y-0">
         {TEAM.map((item, i) => (
           <div
@@ -63,7 +64,7 @@ export const InfoView = () => (
 
     {/* Contact */}
     <div className="space-y-6">
-      <span className="label-ui block text-ink/70 text-[10px]">KONTAKT</span>
+      <span className="label-ui block text-ink/70 text-[10px]">{t("KONTAKT", "CONTACT")}</span>
       <div className="p-6 bg-mist-light/25 rounded-xl space-y-4 text-sm">
         <div className="flex items-center gap-3 opacity-70">
           <ExternalLink size={14} className="text-mist shrink-0" />
@@ -73,7 +74,7 @@ export const InfoView = () => (
     </div>
 
     {/* Version */}
-    <div className="pt-8 border-t border-mist-light opacity-30">
+    <div className="pt-8 border-t border-mist-light">
       <p className="label-ui text-[8px] text-mist-dark leading-relaxed">
         WERSJA 1.0 / MIKOŁÓW 2025<br />
         FUNDACJA HUMAN-TECH

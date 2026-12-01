@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, RefreshCw, ChevronDown, ArrowUpRight } from 'lucide-react';
@@ -199,11 +200,11 @@ export const InterpretPoemView = ({ poem, onBack, onNodeClick }: Props) => {
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-12">
         <button onClick={onBack} className="flex items-center gap-2 opacity-40 hover:opacity-100 mb-8">
-          <ArrowLeft size={16} strokeWidth={1.5} /><span className="text-[14px] font-serif">Powrót</span>
+          <ArrowLeft size={16} strokeWidth={1.5} /><span className="text-[14px] font-serif">{t('Powrót', 'Back')}</span>
         </button>
         <div className="flex items-center gap-3 opacity-40">
           <RefreshCw size={14} className="animate-spin" />
-          <span className="text-[14px] font-serif">Ładowanie...</span>
+          <span className="text-[14px] font-serif">{t('Ładowanie...', 'Loading...')}</span>
         </div>
       </motion.div>
     );
@@ -213,7 +214,7 @@ export const InterpretPoemView = ({ poem, onBack, onNodeClick }: Props) => {
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-12">
         <button onClick={onBack} className="flex items-center gap-2 opacity-40 hover:opacity-100 mb-8">
-          <ArrowLeft size={16} strokeWidth={1.5} /><span className="text-[14px] font-serif">Powrót</span>
+          <ArrowLeft size={16} strokeWidth={1.5} /><span className="text-[14px] font-serif">{t('Powrót', 'Back')}</span>
         </button>
         <p className="text-[14px] font-serif opacity-50">{error || 'Błąd'}</p>
       </motion.div>
@@ -225,7 +226,7 @@ export const InterpretPoemView = ({ poem, onBack, onNodeClick }: Props) => {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="py-12">
       <button onClick={onBack} className="flex items-center gap-2 opacity-40 hover:opacity-100 transition-opacity mb-8">
-        <ArrowLeft size={16} strokeWidth={1.5} /><span className="text-[14px] font-serif">Powrót</span>
+        <ArrowLeft size={16} strokeWidth={1.5} /><span className="text-[14px] font-serif">{t('Powrót', 'Back')}</span>
       </button>
 
       <div className="flex items-baseline justify-between mb-10">
@@ -311,7 +312,7 @@ export const InterpretPoemView = ({ poem, onBack, onNodeClick }: Props) => {
         </motion.div>
       )}
 
-      <p className="text-[10px] text-center opacity-12 mt-12 font-mono">kliknij w wers · odsłoń interpretację</p>
+      <p className="text-[10px] text-center opacity-12 mt-12 font-mono">{t('kliknij w wers · odsłoń interpretację', 'Select a line to read its interpretation')}</p>
     </motion.div>
   );
 };

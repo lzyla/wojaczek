@@ -2,9 +2,16 @@ import json
 
 from django import forms
 from django.contrib import admin
+from django.core.validators import URLValidator
 from django.utils.html import format_html
 
-from .models import Point, MediaBlock, Poem, Letter, GalleryImage, TimelineEvent, AudioFile, SiteSettings
+from .models import Point, MediaBlock, Poem, Letter, GalleryImage, TimelineEvent, AudioFile, SiteSettings, TrailCount
+
+
+def validate_media_path(value):
+    if value.startswith('/') and not value.startswith('//') and '\\' not in value:
+        return
+    URLValidator(schemes=['http', 'https'])(value)
 
 
 # ---------------------------------------------------------------------------
@@ -27,14 +34,14 @@ class MediaBlockForm(forms.ModelForm):
     )
 
     # -- photo --
-    photo_url = forms.URLField(label='URL zdjęcia', required=False,
-                               widget=forms.URLInput(attrs={'class': 'vLargeTextField',
+    photo_url = forms.CharField(validators=[validate_media_path], label='URL zdjęcia', required=False,
+                               widget=forms.TextInput(attrs={'class': 'vLargeTextField',
                                                             'placeholder': 'https://...'}))
     photo_caption = forms.CharField(label='Podpis', required=False,
                                     widget=forms.TextInput(attrs={'class': 'vLargeTextField'}))
 
     # -- audio --
-    audio_url = forms.CharField(label='URL / ścieżka audio', required=False,
+    audio_url = forms.CharField(validators=[validate_media_path], label='URL / ścieżka audio', required=False,
                                 widget=forms.TextInput(attrs={'class': 'vLargeTextField',
                                                               'placeholder': '/audio/plik.mp3 lub https://...'}))
     audio_title = forms.CharField(label='Tytuł nagrania', required=False,
@@ -42,7 +49,7 @@ class MediaBlockForm(forms.ModelForm):
 
     # -- video --
     video_url = forms.URLField(label='URL embed (YouTube/Vimeo)', required=False,
-                               widget=forms.URLInput(attrs={'class': 'vLargeTextField',
+                               widget=forms.TextInput(attrs={'class': 'vLargeTextField',
                                                             'placeholder': 'https://www.youtube.com/embed/...'}))
     video_platform = forms.ChoiceField(label='Platforma', required=False,
                                        choices=[('youtube', 'YouTube'), ('vimeo', 'Vimeo')])
@@ -57,11 +64,11 @@ class MediaBlockForm(forms.ModelForm):
                                       widget=forms.TextInput(attrs={'type': 'color', 'style': 'width:60px;height:30px;'}))
 
     # -- map --
-    map_lat = forms.FloatField(label='Szerokość geo.', required=False,
+    map_lat = forms.FloatField(min_value=-90, max_value=90, label='Szerokość geo.', required=False,
                                widget=forms.NumberInput(attrs={'step': '0.0001', 'style': 'width:140px;'}))
-    map_lng = forms.FloatField(label='Długość geo.', required=False,
+    map_lng = forms.FloatField(min_value=-180, max_value=180, label='Długość geo.', required=False,
                                widget=forms.NumberInput(attrs={'step': '0.0001', 'style': 'width:140px;'}))
-    map_zoom = forms.IntegerField(label='Zoom', required=False, initial=18,
+    map_zoom = forms.IntegerField(min_value=1, max_value=22, label='Zoom', required=False, initial=18,
                                   widget=forms.NumberInput(attrs={'min': 1, 'max': 22, 'style': 'width:60px;'}))
 
     # -- gallery (JSON kept, but with clear help) --
@@ -74,12 +81,12 @@ class MediaBlockForm(forms.ModelForm):
     )
 
     # -- beforeAfter --
-    ba_before_url = forms.URLField(label='URL — przed', required=False,
-                                   widget=forms.URLInput(attrs={'class': 'vLargeTextField'}))
+    ba_before_url = forms.CharField(validators=[validate_media_path], label='URL — przed', required=False,
+                                   widget=forms.TextInput(attrs={'class': 'vLargeTextField'}))
     ba_before_label = forms.CharField(label='Etykieta — przed', required=False,
                                       widget=forms.TextInput(attrs={'class': 'vLargeTextField'}))
-    ba_after_url = forms.URLField(label='URL — po', required=False,
-                                  widget=forms.URLInput(attrs={'class': 'vLargeTextField'}))
+    ba_after_url = forms.CharField(validators=[validate_media_path], label='URL — po', required=False,
+                                  widget=forms.TextInput(attrs={'class': 'vLargeTextField'}))
     ba_after_label = forms.CharField(label='Etykieta — po', required=False,
                                      widget=forms.TextInput(attrs={'class': 'vLargeTextField'}))
 
@@ -103,6 +110,8 @@ class MediaBlockForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Populate friendly fields from JSON content
+        if 'content' in self.fields:
+            self.fields['content'].required = False
         if self.instance and self.instance.pk and self.instance.content:
             c = self.instance.content
             t = self.instance.type
@@ -181,6 +190,32 @@ class MediaBlockForm(forms.ModelForm):
             except json.JSONDecodeError:
                 raise forms.ValidationError('Oś czasu: niepoprawny format JSON')
 
+        required = {
+            'text': ['text_content'], 'photo': ['photo_url'], 'audio': ['audio_url'],
+            'video': ['video_url'], 'poem': ['poem_content'], 'map': ['map_lat', 'map_lng'],
+            'beforeAfter': ['ba_before_url', 'ba_after_url'],
+        }
+        for field in required.get(t, []):
+            if cleaned.get(field) in (None, '') and field not in self.errors:
+                self.add_error(field, 'Uzupełnij to pole.')
+        if t in ('gallery', 'timeline'):
+            field, key, required_keys = (
+                ('gallery_json', 'images', ('url',)) if t == 'gallery'
+                else ('timeline_json', 'events', ('year', 'title'))
+            )
+            entries = content[key]
+            if not isinstance(entries, list) or not entries or not all(
+                isinstance(row, dict) and all(isinstance(row.get(k), str) and row[k].strip()
+                                              for k in required_keys) for row in entries
+            ):
+                self.add_error(field, 'Podaj listę elementów z polami: ' + ', '.join(required_keys))
+            elif t == 'gallery':
+                for row in entries:
+                    try:
+                        validate_media_path(row['url'])
+                    except forms.ValidationError as exc:
+                        self.add_error(field, exc)
+                        break
         cleaned['content'] = content
         return cleaned
 
@@ -279,15 +314,26 @@ class MediaBlockAdmin(admin.ModelAdmin):
 # Point
 # ---------------------------------------------------------------------------
 
+class PointForm(forms.ModelForm):
+    lat = forms.FloatField(min_value=-90, max_value=90, label='Szerokość geo.')
+    lng = forms.FloatField(min_value=-180, max_value=180, label='Długość geo.')
+
+    class Meta:
+        model = Point
+        fields = '__all__'
+
+
 @admin.register(Point)
 class PointAdmin(admin.ModelAdmin):
+    form = PointForm
+    change_form_template = 'admin/content/point/change_form.html'
     list_display = ['title', 'category', 'lat', 'lng', 'duration', 'media_count', 'order']
     list_editable = ['order']
     list_filter = ['category']
     search_fields = ['title', 'description']
     inlines = [MediaBlockInline]
     fieldsets = (
-        (None, {'fields': ('title', 'category', 'description')}),
+        (None, {'fields': ('title', 'category', 'description', 'title_en', 'description_en')}),
         ('Lokalizacja', {'fields': (('lat', 'lng'),)}),
         ('Media', {'fields': ('audio_url', 'image_url')}),
         ('Inne', {'fields': (('duration', 'resource_count', 'order'),)}),
@@ -369,3 +415,15 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 admin.site.site_header = 'Wojaczek — Mapa Obecności'
 admin.site.site_title = 'Panel Admina'
 admin.site.index_title = 'Zarządzanie treścią'
+
+
+@admin.register(TrailCount)
+class TrailCountAdmin(admin.ModelAdmin):
+    list_display = ['date', 'point', 'event', 'count']
+    list_filter = ['date', 'event', 'point']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

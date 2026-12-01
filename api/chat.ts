@@ -1,3 +1,4 @@
+import { sendBudgetedMessage } from '../server/ai.js';
 import { paidServicesEnabled, paidServiceNotice } from '../src/services/testMode.js';
 export const config = { runtime: 'edge' };
 
@@ -41,7 +42,7 @@ export default async function handler(req: Request) {
   try {
     const { messages } = await req.json();
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await sendBudgetedMessage('chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { t, pointTitle } from '../../services/guide/settings';
 import { paidServicesEnabled } from '../../services/testMode';
 /// <reference types="vite/client" />
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -29,18 +30,16 @@ interface NavigationViewProps {
 const FallbackMap = ({ targetPoint, onClose, onOpen }: { targetPoint: Point; onClose: () => void; onOpen: () => void }) => (
   <div className="absolute inset-0 flex flex-col items-center justify-center bg-white p-8 text-center">
     <MapPin size={48} className="text-seal mb-6" />
-    <h2 className="text-2xl font-cormorant font-bold mb-4">{targetPoint.title}</h2>
-    <p className="text-sm opacity-60 mb-8">Otwórz trasę pieszą albo przejdź do opisu miejsca.</p>
+    <h2 className="text-2xl font-cormorant font-bold mb-4">{pointTitle(targetPoint)}</h2>
+    <p className="text-sm opacity-60 mb-8">{t("Otwórz trasę pieszą albo przejdź do opisu miejsca.", "Open walking directions or read about this stop.")}</p>
     <a
       href={`https://www.google.com/maps/dir/?api=1&destination=${targetPoint.lat},${targetPoint.lng}&travelmode=walking`}
       target="_blank"
       rel="noopener noreferrer"
       className="w-full py-4 bg-ink text-white label-ui no-radius mb-4 block text-center"
-    >
-      Otwórz w Google Maps
-    </a>
-    <button onClick={onOpen} className="w-full py-4 label-ui">Otwórz miejsce</button>
-    <button onClick={onClose} className="w-full py-4 btn-square no-radius label-ui">Zamknij</button>
+    >{t("Otwórz w Google Maps", "Open in Google Maps")}</a>
+    <button onClick={onOpen} className="w-full py-4 label-ui">{t("Otwórz miejsce", "Open place")}</button>
+    <button onClick={onClose} className="w-full py-4 btn-square no-radius label-ui">{t("Zamknij", "Close")}</button>
   </div>
 );
 
@@ -182,7 +181,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
   }, [targetPoint, onPointReached, handleLocationUpdate]);
 
   if (!MAPBOX_TOKEN) {
-    return <><p role="status" className="relative z-10 text-center">{weakSignal ? 'Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.' : ''}</p><FallbackMap onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
+    return <><p role="status" className="relative z-10 text-center">{weakSignal ? t("Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.", "Weak GPS signal. You can open the stop manually.") : ''}</p><FallbackMap onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
   }
 
   return (
@@ -212,7 +211,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
             <Navigation size={18} className="text-seal" />
           </div>
           <div className="flex-1">
-            <h3 className="font-bold text-sm">{targetPoint.title}</h3>
+            <h3 className="font-bold text-sm">{pointTitle(targetPoint)}</h3>
             <p className="label-ui text-[8px] opacity-50">
               {targetPoint.category} — Miejsce {points.findIndex(p => p.id === targetPoint.id) + 1} z {points.length}
             </p>

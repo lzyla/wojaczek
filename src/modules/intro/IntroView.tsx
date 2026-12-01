@@ -1,3 +1,4 @@
+import { t } from '../../services/guide/settings';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 
@@ -68,9 +69,9 @@ export const IntroView = ({ onStart }: IntroViewProps) => (
 
       {/* Years */}
       <motion.p
-        className="font-mono text-[10px] tracking-[0.3em] opacity-30 mt-3"
+        className="font-mono text-[10px] tracking-[0.3em] text-mist-dark mt-3"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.3 }}
+        animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.2 }}
       >
         1945 — 1971
@@ -101,7 +102,7 @@ export const IntroView = ({ onStart }: IntroViewProps) => (
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 0.4, duration: 0.15 }}
-      aria-label="Wejdź na szlak" onClick={onStart}
+      aria-label={t("Wejdź na szlak", "Enter the guide")} onClick={onStart}
       whileTap={{ scale: 0.9 }}
       className="mt-14 w-12 h-12 border border-ink/20 flex items-center justify-center hover:bg-ink hover:text-white transition-all duration-300"
     >

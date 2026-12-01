@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react';
+import { t, pointDescription, pointTitle } from '../../../services/guide/settings';
 import { TrailArchive } from '../../archive/ArchiveFigure';
 import { motion } from 'motion/react';
 import { X, Clock, Layers, Navigation } from 'lucide-react';
@@ -11,19 +13,20 @@ interface PlacePreviewProps {
 }
 
 export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) => {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
   const totalMedia = point.media?.length || 0;
 
   return (
-    <>
-      {/* Backdrop */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/15 z-[60]"
-        onClick={onClose}
-      />
-
+    <dialog ref={dialog} aria-label={pointTitle(point)} onCancel={event => {
+      event.preventDefault();
+      onClose();
+    }} onClick={event => { if (event.target === dialog.current) onClose(); }}
+      className="fixed inset-0 m-0 h-dvh max-h-dvh w-screen max-w-full bg-transparent backdrop:bg-black/15">
       {/* Card */}
       <motion.div
         initial={{ y: '100%' }}
@@ -40,7 +43,7 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
 
         {/* Close */}
         <button
-          onClick={onClose}
+          aria-label={t("Zamknij podgląd", "Close preview")} onClick={onClose}
           className="absolute top-4 right-4 w-8 h-8 bg-mist-light rounded-full flex items-center justify-center z-10 hover:bg-mist transition-colors"
         >
           <X size={14} />
@@ -50,7 +53,7 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
         <div className="aspect-[3/2] overflow-hidden mx-4 mt-2 rounded-xl">
           <img
             src={point.imageUrl}
-            alt={point.title}
+            alt={pointTitle(point)}
             className="w-full h-full object-cover object-center"
             referrerPolicy="no-referrer"
           />
@@ -60,7 +63,7 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
           {/* Title & category */}
           <div>
             <span className="label-ui text-seal text-[8px]">{point.category}</span>
-            <h2 className="text-3xl font-cormorant font-bold tracking-tighter leading-tight mt-1">{point.title}</h2>
+            <h2 className="text-3xl font-cormorant font-bold tracking-tighter leading-tight mt-1">{pointTitle(point)}</h2>
           </div>
 
           {/* Stats */}
@@ -71,12 +74,12 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
             </div>
             <div className="flex items-center gap-2">
               <Layers size={12} className="text-mist" />
-              <span className="label-ui text-[9px]">{point.resourceCount || totalMedia} zasobów</span>
+              <span className="label-ui text-[9px]">{point.resourceCount || totalMedia} {t('zasobów', 'items')}</span>
             </div>
           </div>
 
           {/* Description */}
-          <p className="text-sm leading-relaxed opacity-70">{point.description}</p>
+          <p className="text-sm leading-relaxed opacity-70">{pointDescription(point)}</p>
       <TrailArchive place={point.title} />
 
           {/* All media blocks - fully visible */}
@@ -94,13 +97,11 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
             whileTap={{ scale: 0.98 }}
             className="w-full py-4 bg-ink text-white label-ui no-radius flex items-center justify-center gap-3 hover:bg-ink/80 transition-colors"
           >
-            <Navigation size={14} />
-            Nawiguj do tego miejsca
-          </motion.button>
+            <Navigation size={14} />{t("Nawiguj do tego miejsca", "Walk to this stop")}</motion.button>
 
           <div className="h-4" />
         </div>
       </motion.div>
-    </>
+    </dialog>
   );
 };

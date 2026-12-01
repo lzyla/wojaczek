@@ -1,8 +1,9 @@
+import { institution, previousWalkLocation } from '../services/guide/settings';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { ViewId, Point } from '../types';
 import * as nav from '../services/navigation/navigationService';
 
-const VIEW_STORAGE_KEY = 'wojaczek_current_view';
+const VIEW_STORAGE_KEY = institution ? 'guide-view:' + institution : 'wojaczek_current_view';
 const STANDALONE_VIEWS = new Set<ViewId>([
   'intro',
   'list',
@@ -24,19 +25,22 @@ const STANDALONE_VIEWS = new Set<ViewId>([
 
 function getPersistedView(): ViewId {
   try {
-    if (new URLSearchParams(location.search).get('widok') === 'archiwum') return 'archive';
+    if (!institution && new URLSearchParams(location.search).get('widok') === 'archiwum') return 'archive';
     const stored = sessionStorage.getItem(VIEW_STORAGE_KEY);
-    if (stored && STANDALONE_VIEWS.has(stored as ViewId)) return stored as ViewId;
+    if (stored && (!institution || ['intro', 'list', 'trail', 'map'].includes(stored)) && STANDALONE_VIEWS.has(stored as ViewId)) return stored as ViewId;
   } catch {}
   return 'intro';
 }
 
-export function useNavigation() {
+export function useNavigation(points: Point[]) {
+  const resumePoint = points.find(point => point.id === previousWalkLocation?.pointId);
+  const resumeView = previousWalkLocation?.view;
   const [state, setState] = useState(() => ({
     ...nav.createInitialState(),
-    currentView: getPersistedView(),
+    currentView: resumePoint && resumeView && ['navigation', 'detail', 'ar'].includes(resumeView)
+      ? resumeView : getPersistedView(),
   }));
-  const [selectedPoint, setSelectedPoint] = useState<Point | null>(null);
+  const [selectedPoint, setSelectedPoint] = useState<Point | null>(resumePoint ?? null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Persist view to sessionStorage
