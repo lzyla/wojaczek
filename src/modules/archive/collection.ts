@@ -5,8 +5,8 @@ export interface ArchiveItem {
   source: string;
 }
 
-const institute = 'Instytut Mikołowski · materiały przekazał Marcin Bies';
-const museum = 'Materiały muzealne z Mikołowa · przekazał Marcin Bies';
+export const institute = 'Instytut Mikołowski · materiały przekazał Marcin Bies';
+export const museum = 'Materiały muzealne z Mikołowa · przekazał Marcin Bies';
 
 export const biographyImages: Record<string, ArchiveItem[]> = {
   dziecinstwo: [
@@ -32,5 +32,6 @@ export const poemDocuments: ArchiveItem[] = [
   { file: 'celnik', caption: 'Celnik · rękopis', alt: 'Odręczny zapis wiersza z podpisem u dołu karty', source: institute },
   { file: 'dotknac', caption: 'Dotknąć · rękopis', alt: 'Karta z odręcznymi wersami i tytułem u góry', source: institute },
   { file: 'ojczyzna', caption: 'Ojczyzna · rękopis', alt: 'Strona z ręcznie zapisanym wierszem i wyróżnionym tytułem', source: institute },
+  { file: 'kwestie-grudniowe', caption: 'Kwestie grudniowe · maszynopis', alt: 'Maszynopis z nazwiskiem poety w lewym rogu i trzema strofami pod tytułem', source: institute },
   { file: 'bylem-jestem', caption: 'Byłem, jestem · maszynopis', alt: 'Maszynowa wersja wiersza z tytułem pośrodku strony', source: institute },
 ];

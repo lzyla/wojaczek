@@ -1,5 +1,5 @@
 import { paidServicesEnabled, paidServiceNotice } from "./services/testMode";
-import { useState, useCallback, lazy, Suspense } from 'react';
+import { useState, useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useNavigation } from './hooks/useNavigation';
 import { useGeminiKey } from './hooks/useGeminiKey';
@@ -8,6 +8,8 @@ import { GridOverlay } from './components/GridOverlay';
 import { Header } from './components/Header';
 import { MenuOverlay } from './components/MenuOverlay';
 import { IntroView } from './modules/intro/IntroView';
+import type { CardId } from './modules/archive/tableCollection';
+const ArchiveTable = lazy(() => import('./modules/archive/ArchiveTable'));
 const ListView = lazy(() => import('./modules/explore/ListView').then(module => ({ default: module.ListView })));
 const MapViewPage = lazy(() => import('./modules/explore/MapViewPage').then(module => ({ default: module.MapViewPage })));
 const DetailView = lazy(() => import('./modules/explore/DetailView').then(module => ({ default: module.DetailView })));
@@ -35,19 +37,29 @@ export default function App() {
   const [isOnTrail, setIsOnTrail] = useState(false);
   const [initialPoemId, setInitialPoemId] = useState<string | undefined>();
 
+  const [archivePath, setArchivePath] = useState<CardId[]>(['edward-1961']);
+  const returnToArchive = useRef(false);
+
   const handlePointSelect = (p: Parameters<typeof selectPoint>[0]) => {
+    returnToArchive.current = false;
     reset();
     selectPoint(p);
   };
 
   // When user reaches a point during navigation → open detail
   const handlePointReached = useCallback((p: Parameters<typeof selectPoint>[0]) => {
+    returnToArchive.current = false;
     reset();
     selectPoint(p);
   }, [reset, selectPoint]);
 
   // After closing detail view during trail → navigate to next point
   const handleDetailClose = useCallback(() => {
+    if (returnToArchive.current) {
+      returnToArchive.current = false;
+      navigateTo('archive');
+      return;
+    }
     if (!isOnTrail || !selectedPoint) {
       navigateTo('list');
       return;
@@ -120,6 +132,11 @@ export default function App() {
               onBack={() => navigateTo('detail')}
             />
           )}
+          {view === 'archive' && <ArchiveTable path={archivePath} setPath={setArchivePath} onPlace={point => {
+            handlePointSelect(point);
+            returnToArchive.current = true;
+            setIsOnTrail(false);
+          }} />}
           {view === 'biography' && <BiographyView />}
           {view === 'timeline' && <TimelineView />}
           {view === 'poems' && <PoemsView initialPoemId={initialPoemId} />}

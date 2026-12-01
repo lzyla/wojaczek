@@ -68,6 +68,7 @@ export type ViewId =
   | 'detail'
   | 'ar'
   | 'mockups'
+  | 'archive'
   | 'biography'
   | 'reflections'
   | 'info'

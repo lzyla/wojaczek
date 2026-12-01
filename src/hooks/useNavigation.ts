@@ -14,6 +14,7 @@ const STANDALONE_VIEWS = new Set<ViewId>([
   'info',
   'poems',
   'gallery',
+  'archive',
   'timeline',
   'letters',
   'generate',
@@ -23,6 +24,7 @@ const STANDALONE_VIEWS = new Set<ViewId>([
 
 function getPersistedView(): ViewId {
   try {
+    if (new URLSearchParams(location.search).get('widok') === 'archiwum') return 'archive';
     const stored = sessionStorage.getItem(VIEW_STORAGE_KEY);
     if (stored && STANDALONE_VIEWS.has(stored as ViewId)) return stored as ViewId;
   } catch {}
@@ -40,6 +42,10 @@ export function useNavigation() {
   // Persist view to sessionStorage
   useEffect(() => {
     try {
+      const url = new URL(location.href);
+      if (state.currentView === 'archive') url.searchParams.set('widok', 'archiwum');
+      else if (url.searchParams.get('widok') === 'archiwum') url.searchParams.delete('widok');
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
       sessionStorage.setItem(VIEW_STORAGE_KEY, state.currentView);
     } catch {}
   }, [state.currentView]);
