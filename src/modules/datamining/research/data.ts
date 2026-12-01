@@ -12,13 +12,14 @@ export function groupsFor(poems: Profile[]) {
 }
 
 const cache = new Map<string, unknown>();
-export function useResearchFile<T>(name: string) {
+export function useResearchFile<T>(file: string, version = 1) {
+  const name = `/research/v${version}/${file}.json`;
   const [result, setResult] = useState<{name: string; value?: T; error?: boolean}>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (cache.has(name)) return;
     const controller = new AbortController();
-    fetch('/research/v1/' + name + '.json', { signal: controller.signal }).then(async r => {
+    fetch(name, { signal: controller.signal }).then(async r => {
       if (!r.ok) throw Error();
       const value = await r.json() as T;
       if (!controller.signal.aborted) {

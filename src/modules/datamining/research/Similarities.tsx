@@ -12,12 +12,12 @@ function Excerpt({ poem, open }: { poem: Profile; open: (id: string) => void }) 
   </section>;
 }
 
-export function Similarities({ all, poems, selected, groups, open }: {
-  all: Profile[]; poems: Profile[]; selected: string; groups: ReturnType<typeof groupsFor>; open: (id: string) => void;
+export function Similarities({ all, poems, selected, groups, open, initialOrder = false }: {
+  initialOrder?: boolean; all: Profile[]; poems: Profile[]; selected: string; groups: ReturnType<typeof groupsFor>; open: (id: string) => void;
 }) {
   const [scope, setScope] = useState('poems');
   const [space, setSpace] = useState<Space>('forms');
-  const [showOrder, setShowOrder] = useState(false);
+  const [showOrder, setShowOrder] = useState(initialOrder);
   const [mfw, setMfw] = useState(50);
   const [left, setLeft] = useState(selected);
   const [right, setRight] = useState('');
@@ -93,6 +93,13 @@ export function Similarities({ all, poems, selected, groups, open }: {
       {showOrder && (order ? <p>{t('Średnia odległość kolejnych utworów','Mean distance between neighbours')} · {format(order.observed)}
         <br/>{t('Średnia z 10 000 permutacji','Mean of 10,000 permutations')} · {format(order.expected)}
         <br/>{t('Liczba sąsiednich par','Adjacent pairs')} · {order.pairs}　p = {order.p.toFixed(4)}
+        <small className="block">{group.title} · {['Sezon (1969)','Inna bajka (1970)'].includes(group.title)
+          ? t('tom wydany za życia autora','volume published in the author’s lifetime')
+          : t('układ wydania pośmiertnego lub działu redakcyjnego','posthumous volume or editorial section order')}</small>
+        <svg className="research-chart" viewBox="0 0 250 65" role="img" aria-label={t('Histogram 10 000 losowych układów','Histogram of 10,000 random orders')}>
+          {order.bins.map((n,i)=><rect key={i} x={5+i*10} width="9" y={58-50*n/Math.max(...order.bins)} height={50*n/Math.max(...order.bins)} fill="#bcaaa0"/>)}
+          <line x1={5+240*(order.observed-order.min)/(order.max-order.min||1)} x2={5+240*(order.observed-order.min)/(order.max-order.min||1)} y1="3" y2="60" stroke="#812722" strokeWidth="2"/></svg>
+        <small>{t('Linia wskazuje rzeczywisty układ. Zakres osi','Line marks the observed order. Axis range')} · {format(order.min)}–{format(order.max)}</small>
         <small className="block">{t('Test jednostronny sprawdza, jak często losowa kolejność daje równie małą lub mniejszą odległość. Zachowujemy miejsca brakujących utworów. Ziarno 20261201.', 'One-sided test of how often random order gives an equal or smaller distance. Missing slots stay fixed. Seed 20261201.')}</small></p> : <p>{t('Za mało porównywalnych sąsiadów.','Insufficient comparable neighbours.')}</p>)}
     </section>}
     <p>{t('Leksyka używa częstości względnych i odległości 1 − cosinus po standaryzacji. Pozostałe profile używają średniej kwadratowej różnic w skali z (z pierwiastkiem). W tomach leksykę i POS ważymy liczbą słów, budowę wersów uśredniamy po utworach. Krótkie teksty mogą silnie zmieniać sąsiedztwo przy zmianie liczby cech.', 'Vocabulary uses relative frequencies and 1 − cosine after standardisation. The other spaces use root mean squared z-score differences. Volume vocabulary and POS are token-weighted; verse structure averages poems equally. Short texts may change neighbours when feature counts change.')}</p>

@@ -104,6 +104,7 @@ export function orderTest(matrix: Float32Array, n: number, edges: number[], draw
   const average = () => edges.reduce((s,i)=>s+matrix[order[i]*n+order[i+1]],0)/edges.length;
   const observed = average();
   let asClose = 0, sum = 0;
+  const nullValues = new Float64Array(draws);
   for (let k=0; k<draws; k++) {
     for (let i=n-1; i>0; i--) {
       seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
@@ -111,8 +112,13 @@ export function orderTest(matrix: Float32Array, n: number, edges: number[], draw
       [order[i],order[j]] = [order[j],order[i]];
     }
     const value = average();
+    nullValues[k] = value;
     sum += value;
     if (value <= observed + 1e-12) asClose++;
   }
-  return { observed, expected:sum/draws, p:(asClose+1)/(draws+1), pairs:edges.length };
+  const min = nullValues.reduce((m,v)=>Math.min(m,v),observed);
+  const max = nullValues.reduce((m,v)=>Math.max(m,v),observed);
+  const bins: number[] = Array(24).fill(0);
+  for (const v of nullValues) bins[Math.min(23,Math.floor(24*(v-min)/(max-min||1)))]++;
+  return { observed, min, max, bins, expected:sum/draws, p:(asClose+1)/(draws+1), pairs:edges.length };
 }
