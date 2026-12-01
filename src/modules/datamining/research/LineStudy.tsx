@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FeaturedChart } from './FeaturedChart';
 import { t } from '../../../services/guide/settings';
 import { ordered, repetitions, rhymes, type SearchTerm, type Line, type Profile } from './measures';
+
+import { SequenceProfile } from './SequenceProfile';
 
 export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: Line[]; term?: SearchTerm; mode:string }) {
   const locations = useMemo(() => term ? lines.flatMap((l,i) =>
@@ -10,6 +12,7 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
   const [unit, setUnit] = useState<'form' | 'lemma'>('form');
   const [size, setSize] = useState(1);
   const [phrase, setPhrase] = useState('');
+  const evidenceHeading=useRef<HTMLHeadingElement>(null);
   const [pos, setPos] = useState('');
   const [onlyCuts, setOnlyCuts] = useState(false);
   const repeated = useMemo(() => repetitions(lines, unit, size), [lines, unit, size]);
@@ -19,13 +22,15 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
   const focusLine = (i: number) => {
     setLineId(i);
     requestAnimationFrame(() => {
-      const heading=document.getElementById('evidence-line');
+      const heading=evidenceHeading.current;
       heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});
     });
   };
   const button = (i: number) => <button className="verse-link" onClick={() => focusLine(i)}>
     {t('Wers', 'Line')} {i + 1}</button>;
   const active = lines[lineId];
+  const lineLabel=(i:number)=>t('Wers','Line')+' '+(i+1);
+  const openLine=<button className="verse-link" onClick={()=>focusLine(lineId)}>{t('Sprawdź wers w tekście','Inspect the source line')}</button>;
   const types = Object.keys(poem.forms).length;
   return <section className="line-study">
     {term && <section><h3>{t('Wystąpienia w wersach','Occurrences by line')} · {term.term}</h3>
@@ -38,16 +43,14 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
       <div><strong>{Object.values(poem.forms).filter(n => n === 1).length}</strong>{t('formy jednokrotne', 'hapaxes')}</div>
     </div>
     {mode === 'morph' && <>
-      <label>{t('Część mowy', 'Part of speech')}<select value={pos} onChange={e => setPos(e.target.value)}>
+      <label>{t('Miara w profilu wersu', 'Line profile measure')}<select value={pos} onChange={e => setPos(e.target.value)}>
         <option value="">{t('Wszystkie słowa', 'All words')}</option>
+        <option value="syllables">{t('Sylaby w wersie (szacunek)','Syllables per line (estimate)')}</option>
         {ordered(poem.pos).map(([tag, n]) => <option value={tag} key={tag}>{tag} · {n}</option>)}
       </select></label>
-      <p>{t('Rozkład oznaczeń w wersach. Wybierz wers, aby sprawdzić lemat i cechy każdego tokenu.', 'Tag distribution by line. Select a line to inspect each token’s lemma and features.')}</p>
-      <div className="verse-strip">{lines.map((l, i) => {
-        const n = l.tokens.filter(x => x.word && (!pos || x.pos === pos)).length;
-        return <button key={i} onClick={() => focusLine(i)} aria-label={t('Wers', 'Line') + ' ' + (i+1) + ' · ' + n}
-          className={lineId === i ? 'current' : ''} style={{ borderBottomWidth: Math.min(12, 1 + n) }}>{i + 1}</button>;
-      })}</div>
+      <SequenceProfile featureId="poem" title={t('Profil wersu','Line profile')} unit={pos==='syllables'?t('sylaby (szacunek)','estimated syllables'):t('słowa','words')}
+        values={lines.map(l=>pos==='syllables'?l.syllables:l.tokens.filter(x=>x.word&&(!pos||x.pos===pos)).length)}
+        label={lineLabel} selected={lineId} onSelect={setLineId}><q>{active.text}</q>{openLine}</SequenceProfile>
       <p>{t('Słowa nierozpoznane przez Morfeusza', 'Words unrecognised by Morfeusz')} · {lines.reduce((n, l) => n + l.tokens.filter(x => x.unknown).length, 0)} / {poem.tokens}</p>
     </>}
     {mode === 'repeat' && <>
@@ -61,9 +64,10 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
         <label>{t('Powtarzana sekwencja', 'Repeated sequence')}<select value={selected[0]} onChange={e => setPhrase(e.target.value)}>
           {repeated.map(([key, hits]) => <option key={key} value={key}>{key} · {hits.length}</option>)}</select></label>
         <p>{t('Wystąpienia', 'Occurrences')} · {selected[1].length}　{t('Różne wersy', 'Distinct lines')} · {new Set(selected[1]).size} / {lines.length}</p>
-        <div className="verse-strip">{lines.map((_, i) => <button key={i} aria-pressed={selected[1].includes(i)} onClick={() => focusLine(i)}>{i+1}</button>)}</div>
+        <SequenceProfile featureId="repeat" title={t('Rozmieszczenie powtórzeń','Repetition pattern')} unit={t('wystąpienia','occurrences')}
+          values={lines.map((_,i)=>selected[1].filter(n=>n===i).length)} label={lineLabel} selected={lineId} onSelect={setLineId}><q>{active.text}</q>{openLine}</SequenceProfile>
         <ul>{[...new Set(selected[1])].map(i => <li key={i}>{button(i)} <span lang="pl">{lines[i].text}</span></li>)}</ul>
-      </> : <p>{t('Brak powtarzających się sekwencji tej długości.', 'No repeated sequences of this length.')}</p>}
+      </> : <FeaturedChart id="repeat" title={t('Rozmieszczenie powtórzeń','Repetition pattern')}><p>{t('Brak powtarzających się sekwencji tej długości.', 'No repeated sequences of this length.')}</p></FeaturedChart>}
     </>}
     {mode === 'rhyme' && <>
       <p>{t('Pary spełniające próg w oknie czterech wersów', 'Pairs above the threshold within four lines')} · {rhyme.matches.length} / {rhyme.eligible}
@@ -90,6 +94,12 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
     </>}
     {mode === 'boundary' && <>
       <p>{t('Granice z przecinającą je zależnością parsera', 'Boundaries crossed by a selected parser dependency')} · {lines.filter(l => l.crossings.length).length} / {Math.max(0,lines.length-1)}</p>
+      {lines.length===1 && <FeaturedChart id="boundary" title={t('Mapa granic wersów','Line boundary map')}><p>{t('Ten tekst ma tylko jeden wers.','This text has just one line.')}</p></FeaturedChart>}
+      {lines.length>1 && <SequenceProfile featureId="boundary" title={t('Mapa granic wersów','Line boundary map')} unit={t('relacje składniowe','syntactic links')}
+        values={lines.slice(0,-1).map(l=>l.crossings.length)} selected={lineId} onSelect={setLineId} label={i=>lineLabel(i)+' → '+(i+2)}>
+        <q>{lines[Math.min(lineId,lines.length-2)].text}<br/>{lines[Math.min(lineId+1,lines.length-1)].text}</q>
+        <button className="verse-link" onClick={()=>focusLine(Math.min(lineId,lines.length-2))}>{t('Sprawdź granicę w tekście','Inspect the boundary in the text')}</button>
+      </SequenceProfile>}
       <label className="study-check"><input type="checkbox" checked={onlyCuts} onChange={e => setOnlyCuts(e.target.checked)}/>{t('Tylko kandydaci na przerzutnię', 'Only enjambment candidates')}</label>
       <ul>{lines.slice(0,-1).map((l,i) => (!onlyCuts || l.crossings.length > 0) && <li key={i}>
         {button(i)} → {button(i+1)}　{t('znak końcowy','end mark')} <b>{l.ending}</b>
@@ -98,7 +108,7 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
       </li>)}</ul>
     </>}
     <section className="study-evidence" aria-label={t('Dowód w tekście', 'Text evidence')}>
-      <h3 id="evidence-line" tabIndex={-1}>{t('Wers źródłowy', 'Source line')} {lineId+1}</h3>
+      <h3 className="source-line-heading" ref={evidenceHeading} tabIndex={-1}>{t('Wers źródłowy', 'Source line')} {lineId+1}</h3>
       <label>{t('Wybierz wers', 'Choose line')}<select value={lineId} onChange={e => setLineId(Number(e.target.value))}>
         {lines.map((l,i) => <option key={i} value={i}>{i+1}. {l.text}</option>)}</select></label>
       <blockquote lang="pl">{active.text}</blockquote>

@@ -11,7 +11,8 @@ import { ArrowLeft, BookOpen, LibraryBig } from 'lucide-react';
 import { methods } from './catalog';
 import { MethodLibrary } from './MethodLibrary';
 import type { AnalysisMode, CorpusAnalysis } from '../types';
-import { FeaturedVisuals, featuredExample, type FeaturedId } from './FeaturedVisuals';
+import { FeaturedVisuals, featuredExample, type FeaturedId, type MoreVisualId } from './FeaturedVisuals';
+import { SequenceProfile } from './SequenceProfile';
 import { FeaturedContext } from './FeaturedChart';
 import './research.css';
 
@@ -37,6 +38,7 @@ function PoemStudy({ poem, read, term, mode }: { poem: Profile; term?: SearchTer
 
 function Dispersion({ poems, inspect }: { poems: Profile[]; inspect: (id: string, term: SearchTerm) => void }) {
   const [unit, setUnit] = useState<'forms' | 'lemmas'>('lemmas');
+  const [position,setPosition]=useState(0);
   const [term, setTerm] = useState('ciało');
   const key = term.trim().normalize('NFC').toLowerCase();
   const hits = poems.map(p => Object.hasOwn(p[unit], key) ? p[unit][key] : 0);
@@ -50,8 +52,10 @@ function Dispersion({ poems, inspect }: { poems: Profile[]; inspect: (id: string
       <div><strong>{hits.filter(Boolean).length}/{poems.length}</strong>{t('teksty ze słowem','texts containing word')}</div>
       <div><strong>{(1000*sum/Math.max(1,tokens)).toFixed(2)}</strong>{t('na 1000 słów łącznie','per 1000 pooled words')}</div>
       <div><strong>{(1000*macro).toFixed(2)}</strong>{t('na 1000 słów, średnia utworowa','per 1000 words, poem mean')}</div></div>
-    <p>{t('Każde pole to jeden dostępny tekst w kolejności spisu. Liczba oznacza wystąpienia.', 'One cell per available text in catalogue order. The number gives occurrences.')}</p>
-    <div className="verse-strip">{poems.map((p,i)=><button key={p.id} title={p.title} aria-label={p.title+' · '+hits[i]} aria-pressed={hits[i]>0} onClick={()=>inspect(p.id, {term:key, unit:unit === 'forms' ? 'form' : 'lemma'})}>{hits[i]}</button>)}</div>
+    <SequenceProfile featureId="dispersion" title={t('Rozproszenie słowa w tekstach','Word dispersion across texts')} unit={t('wystąpienia','occurrences')}
+      values={hits} selected={position} onSelect={setPosition} label={i=>(i+1)+'. '+poems[i].title}>
+      <button className="verse-link" onClick={()=>inspect(poems[Math.min(position,poems.length-1)].id,{term:key,unit:unit==='forms'?'form':'lemma'})}>{t('Sprawdź wybrany tekst','Inspect selected text')}</button>
+    </SequenceProfile>
     <ul>{poems.filter((_,i)=>hits[i]>0).map(p=><li key={p.id}><button className="verse-link" onClick={()=>inspect(p.id, {term:key, unit:unit === 'forms' ? 'form' : 'lemma'})}>{p.title}</button> · {p[unit][key]}</li>)}</ul>
   </>;
 }
@@ -107,6 +111,10 @@ function Workspace({ index, initial, read }: { index: ResearchIndex; initial?: s
     if(id==='fractal') setMode('corpus');
     setMethod(id==='fractal' ? 'archive-fractal' : id);setEvidence(undefined);setPicksOpen(false);setFeatured(id);setChartRun(n=>n+1);
   };
+  const browseVisual=(id:MoreVisualId)=>{
+    origin.current={method,group:groupId,poem:poemId,mode};
+    setMethod(id);setEvidence(undefined);setPicksOpen(false);setFeatured(id);setChartRun(n=>n+1);
+  };
   const backToPicks=()=>{
     if(origin.current){
       const previous=origin.current;
@@ -114,7 +122,7 @@ function Workspace({ index, initial, read }: { index: ResearchIndex; initial?: s
     }
     exitFeature();setPicksOpen(true);setEvidence(undefined);
     requestAnimationFrame(()=>{
-      const toggle=document.getElementById('visual-picks-toggle');
+      const toggle=document.getElementById('visual-method-'+featured)??document.getElementById('visual-picks-toggle');
       toggle?.focus({preventScroll:true});toggle?.scrollIntoView({block:'start'});
     });
   };
@@ -123,7 +131,7 @@ function Workspace({ index, initial, read }: { index: ResearchIndex; initial?: s
   useEffect(()=>{
     try {sessionStorage.setItem(memoryKey,JSON.stringify({method,group:groupId,poem:activeId,mode}));} catch {}
   },[method,groupId,activeId,mode]);
-  return <><FeaturedVisuals open={picksOpen} toggle={()=>setPicksOpen(v=>!v)} choose={openFeature}/>
+  return <><FeaturedVisuals open={picksOpen} toggle={()=>setPicksOpen(v=>!v)} choose={openFeature} browse={browseVisual}/>
     <div className="explorer-layout">
     <MethodLibrary current={current} choose={choose}/>
     <div className="explorer-work" ref={resultRef} tabIndex={-1}>

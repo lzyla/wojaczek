@@ -137,7 +137,7 @@
 .pick-words .pick-art {display:flex;height:4.05rem;align-items:end}
 .pick-words .pick-art svg {width:100%;max-width:145px;height:100%}
 .pick-art {margin-bottom:.55rem}
-.featured-chart,#evidence-line {scroll-margin-top:8.7rem}
+.featured-chart,.source-line-heading {scroll-margin-top:8.7rem}
 .featured-chart {outline:none}
 .back-to-picks {display:inline-flex;align-items:center;gap:.4rem;min-height:44px;color:var(--red);font-size:.8rem}
 .rhyme-lines {display:grid;grid-template-columns:66px minmax(0,1fr);align-items:start;border-left:1px solid var(--rule)}
@@ -149,8 +149,44 @@
   .pick-rhyme {grid-column:auto}
   .visual-pick {min-height:7.8rem}
 }
-@media(min-width:800px){.featured-chart,#evidence-line{scroll-margin-top:4.8rem}}
+@media(min-width:800px){.featured-chart,.source-line-heading{scroll-margin-top:4.8rem}}
 .pick-fractal {grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:.8rem;background:#ede9ee;border-color:#d6cdd6;padding:.25rem .75rem;min-height:3.75rem}
 .pick-fractal>svg:first-child {width:4.2rem;height:3.6rem;flex:none}
 .fractal-tree {display:block;width:min(100%,23rem);margin-inline:auto;background:#faf6ef;border-radius:.45rem;cursor:crosshair;touch-action:pan-y}
 @media(min-width:660px){.visual-pick-grid:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}.pick-fractal{grid-column:auto;flex-direction:column;align-items:start;justify-content:space-between;padding:.7rem}.pick-fractal>svg:first-child{width:100%;height:4.05rem}}
+
+.sequence-profile,.parallel-bars,.neighbor-plot,.variant-map {margin:.85rem 0 1.15rem;border:1px solid #dcd1c4;border-radius:.5rem;padding:.7rem;background:#fbf8f2;min-width:0}
+.poetry-research :is(.sequence-profile,.parallel-bars,.neighbor-plot,.variant-map) figcaption {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem .7rem;margin-bottom:.6rem;font-size:.78rem;color:#61584f}
+.poetry-research :is(.sequence-profile,.parallel-bars,.neighbor-plot,.variant-map) figcaption strong {font:600 1.2rem/1.1 var(--font-cormorant),Georgia,serif;color:#342b25}
+.sequence-profile>svg {width:100%;max-height:12rem;display:block;cursor:crosshair;touch-action:pan-y}
+.sequence-controls {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-top:.3rem;border-top:1px solid #dfd6cb}
+.sequence-controls button {height:44px;display:grid;place-items:center;color:#762b37}
+.sequence-controls output {font-size:.82rem;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.sequence-profile>q {display:block;border-left:2px solid #aebeb6;padding-left:.6rem;margin:.5rem 0;font:1.04rem/1.4 Georgia,serif}
+.sequence-profile .verse-link {min-height:44px}
+.parallel-bars button,.neighbor-plot button {position:relative;display:grid;width:100%;min-height:44px;align-items:center;text-align:left;border-bottom:1px solid #e1d8ce;font-size:.82rem;gap:.3rem .6rem;padding:.45rem 0}
+.parallel-bars button {grid-template-columns:1fr auto;padding-bottom:.65rem}
+.parallel-bars button>i {position:absolute;bottom:.18rem;height:3px;background:#819c94;border-radius:4px}
+.parallel-bars button[aria-pressed=true]>i {background:#80343d}
+.neighbor-plot button {grid-template-columns:minmax(0,1fr) minmax(4rem,42%);padding-bottom:.25rem}
+.neighbor-plot small {grid-column:2;font-variant-numeric:tabular-nums;text-align:right}
+.neighbor-axis {margin-left:58%;display:flex;justify-content:space-between;font-size:.65rem;color:#645851}
+.neighbor-track {height:1px;background:#d1c4b8;position:relative;margin:0 4px}
+.neighbor-link {position:absolute;top:-1px;height:3px;background:#b49e88}
+.neighbor-track :is(.direct-dot,.relative-dot){position:absolute;top:50%;transform:translate(-50%,-50%)}
+.direct-dot,.relative-dot {display:inline-block;width:8px;height:8px;border-radius:50%;background:#76303c}
+.relative-dot {border:2px solid #346d65;background:#fbf8f2;border-radius:0}
+.variant-map>div {display:grid;gap:.4rem}
+.variant-map button {background:#fffaf4;border:1px solid #d6cbbe;text-align:left;min-height:44px;padding:.4rem .6rem;overflow-wrap:anywhere}
+.variant-map button[aria-pressed=true]{border-left:4px solid #762b37;background:#f4eee6}
+.variant-map button>span,.variant-map small {display:block}
+.variant-map del {color:#78343c;background:#f2dedc}
+.variant-map ins {color:#22584e;background:#dcece4}
+.visual-directory {margin-top:.45rem;border-bottom:1px solid #d5c9bc}
+.poetry-research .visual-directory summary {min-height:44px;padding:.7rem 0;text-decoration:none;color:#78313a;font-weight:600}
+.visual-directory summary span {font-weight:400;color:#695a50}
+.visual-directory>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:0 .9rem}
+.visual-directory button {min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:.45rem;text-align:left;border-top:1px solid #ddd4c6;font-size:.84rem}
+.visual-directory button svg {flex:none}
+.visual-directory button {scroll-margin-top:5rem}
+.visual-directory summary {scroll-margin-top:4.4rem}

@@ -32,3 +32,10 @@ const previews={
   keywords:{points:hits.map(r=>[Math.round(100*r.effect/maxEffect),Math.round(100*logQ(r.q)/maxQ)])},
 };
 writeFileSync(dir+'featured-previews.json', JSON.stringify(previews)+'\n');
+
+const stanzaCounts=new Map<number,number>();
+for(const {id} of archive.poemIndex){
+  const count=read('public/analyses/poems/'+id+'.json').metrics?.strophic?.stanzaCount;
+  if(Number.isInteger(count) && count>0)stanzaCounts.set(count,(stanzaCounts.get(count)??0)+1);
+}
+writeFileSync(dir+'archive-stanzas.json',JSON.stringify([...stanzaCounts].sort(([a],[b])=>a-b))+'\n');
