@@ -150,3 +150,7 @@
   .visual-pick {min-height:7.8rem}
 }
 @media(min-width:800px){.featured-chart,#evidence-line{scroll-margin-top:4.8rem}}
+.pick-fractal {grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:.8rem;background:#ede9ee;border-color:#d6cdd6;padding:.25rem .75rem;min-height:3.75rem}
+.pick-fractal>svg:first-child {width:4.2rem;height:3.6rem;flex:none}
+.fractal-tree {display:block;width:min(100%,23rem);margin-inline:auto;background:#faf6ef;border-radius:.45rem;cursor:crosshair;touch-action:pan-y}
+@media(min-width:660px){.visual-pick-grid:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}.pick-fractal{grid-column:auto;flex-direction:column;align-items:start;justify-content:space-between;padding:.7rem}.pick-fractal>svg:first-child{width:100%;height:4.05rem}}

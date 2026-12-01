@@ -4,7 +4,7 @@ Nowy widok pobiera [indeks pomiarów](/public/research/v1/index.json) i na żąd
 
 ## Wizualizacje na telefonie
 
-Eksplorator projektujemy w pierwszej kolejności na telefon. U góry sekcja **Polecane wizualizacje** otwiera od razu konkretny wykres. Mapa rymów prowadzi do końcówek wersów „Pewników”, macierz do 45 tekstów „Sezonu”, a wykres słów kluczowych do porównania całego korpusu z trzema tomami odniesienia. Miniatury pochodzą z tych samych pomiarów. Po zmianie danych odśwież je poleceniem `node scripts/comparative/featured.mts`. Przycisk powrotu przy wykresie przywraca półkę z przykładami i poprzedni wybór tomu, wiersza oraz metody.
+Eksplorator projektujemy w pierwszej kolejności na telefon. U góry sekcja **Polecane wizualizacje** otwiera od razu konkretny wykres. Mapa rymów prowadzi do końcówek wersów „Pewników”, macierz do 45 tekstów „Sezonu”, a wykres słów kluczowych do porównania całego korpusu z trzema tomami odniesienia. Drzewo fraktalne otwiera 244 teksty z archiwalnym pomiarem, w tym posłowie. Bezpośredni adres to `/?widok=badania&analiza=fraktale`. Po dotknięciu gałęzi można przejść do wykresu skalowania DFA wybranego tekstu. Miniatury pochodzą z tych samych pomiarów. Po zmianie danych odśwież je poleceniem `node scripts/comparative/featured.mts`. Przycisk powrotu przy wykresie przywraca półkę z przykładami i poprzedni wybór tomu, wiersza oraz metody.
 
 ## Odtworzenie danych
 

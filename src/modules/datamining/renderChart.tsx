@@ -12,7 +12,8 @@ import { GaugeChart } from './components/charts/GaugeChart';
 import { BubbleChart } from './components/charts/BubbleChart';
 import { ForceGraph } from './components/charts/ForceGraph';
 import { HeatmapChart } from './components/charts/HeatmapChart';
-import { FractalTree } from './components/p5/FractalTree';
+import { FeaturedChart } from './research/FeaturedChart';
+import { FractalTree, ScalingPlot } from './components/charts/FractalStudy';
 
 /* ── helpers ────────────────────────────────────────────────────── */
 
@@ -728,32 +729,11 @@ export function renderChart(
       /* ─── 40. fractal ──────────────────────────────────── */
       case 'fractal': {
         const fr = (poem as any).fractal;
-        if (!fr) return <Pending msg="Za mało wersów do analizy fraktalnej (min. 15)" />;
-        const h = fr.hurstExponent;
-        const alpha = fr.dfaAlpha;
-        const interpretation = h > 0.75
-          ? 'Silna persystencja — po długim zdaniu zazwyczaj następuje kolejne długie. Wiersz ma płynną, narracyjną strukturę z wyraźnymi wzorcami rytmicznymi.'
-          : h > 0.6
-          ? 'Umiarkowana persystencja — zdania tworzą grupki o podobnej długości, ale zdarzają się skoki. Struktura jest częściowo uporządkowana.'
-          : h > 0.45
-          ? 'Brak wyraźnych wzorców — długości zdań zmieniają się nieprzewidywalnie. Styl bliski losowości, bez dominującego rytmu.'
-          : 'Antypersystencja — po długim zdaniu prawie zawsze następuje krótkie. Styl telegraficzny, poszarpany, oparty na kontrastach długości.';
-        return (
-          <>
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="border border-ink/10 p-5 text-center">
-                <div className="text-3xl font-bold" style={{ color: '#c23030' }}>{h ?? '—'}</div>
-                <div className="text-[9px] uppercase tracking-widest opacity-40 mt-1">Wykładnik Hursta</div>
-              </div>
-              <div className="border border-ink/10 p-5 text-center">
-                <div className="text-3xl font-bold">{alpha ?? '—'}</div>
-                <div className="text-[9px] uppercase tracking-widest opacity-40 mt-1">DFA α</div>
-              </div>
-            </div>
-            <ScaleChart value={h || 0.5} min={0} max={1} leftLabel="Telegraficzny" rightLabel="Narracyjny" />
-            <p className="text-[12px] opacity-50 mt-4 leading-relaxed">{interpretation}</p>
-          </>
-        );
+        if (!fr) return <Pending msg={t('Brak archiwalnego pomiaru dla tego tekstu.','No archived measurement for this text.')} />;
+        return <FeaturedChart id="fractal" title={t('Pomiar tekstu','Text measurement')+' · '+poem.title}><p>H = {fr.hurstExponent ?? '—'} · DFA α = {fr.dfaAlpha ?? '—'}</p>
+          <ScalingPlot points={fr.dfaScaling}/>
+          <p>{t('Liczba obserwacji w pomiarze','Observations in the measurement')} · {fr.seriesLength ?? '—'}</p>
+          <p>{t('Przy krótkich tekstach oszacowanie silnie zależy od dostępnych skal.','For short texts the estimate is sensitive to the available scales.')}</p></FeaturedChart>;
       }
 
       default:
@@ -1254,132 +1234,17 @@ export function renderChart(
       /* ─── 40. fractal ──────────────────────────────────── */
       case 'fractal': {
         const fr = (corpus as any).fractal;
-        if (!fr) return <Pending msg="Brak danych fraktalnych" />;
-        const h = fr.corpusHurst;
-        const avgH = fr.avgHurst;
-        const interpretation = h > 0.7
-          ? 'Cała twórczość Wojaczka wykazuje silną persystencję — zdania organizują się w spójne, powtarzalne wzorce. Struktura jest daleka od chaosu.'
-          : h > 0.55
-          ? 'Twórczość Wojaczka wykazuje umiarkowaną persystencję — istnieją wzorce rytmiczne, ale nie dominują. Styl balansuje między porządkiem a swobodą.'
-          : 'Twórczość Wojaczka jest bliższa losowości — brak dominujących wzorców długości zdań. Każde zdanie jest niezależne od poprzedniego.';
-        // Top 10 most fractal poems
-        const topPoems = (fr.poemFractals || []).slice(0, 10).map((p: any) => ({
-          label: p.title, value: p.hurst,
-        }));
-        return (
-          <>
-            <div className="grid grid-cols-3 gap-3 mb-4">
-              <div className="border border-ink/10 p-5 text-center">
-                <div className="text-3xl font-bold" style={{ color: '#c23030' }}>{h ?? '—'}</div>
-                <div className="text-[9px] uppercase tracking-widest opacity-40 mt-1">Hurst (korpus)</div>
-              </div>
-              <div className="border border-ink/10 p-5 text-center">
-                <div className="text-3xl font-bold">{fr.corpusDfaAlpha ?? '—'}</div>
-                <div className="text-[9px] uppercase tracking-widest opacity-40 mt-1">DFA α</div>
-              </div>
-              <div className="border border-ink/10 p-5 text-center">
-                <div className="text-3xl font-bold">{avgH ?? '—'}</div>
-                <div className="text-[9px] uppercase tracking-widest opacity-40 mt-1">Śr. per wiersz</div>
-              </div>
-            </div>
-            <ScaleChart value={h || 0.5} min={0} max={1} leftLabel="Telegraficzny" rightLabel="Narracyjny" />
-            <p className="text-[12px] opacity-50 mt-4 leading-relaxed">{interpretation}</p>
-            {fr.poemFractals?.length > 0 && (
-              <>
-                <p className="text-[10px] uppercase tracking-widest opacity-30 mt-6 mb-2">Wiersze o najsilniejszej strukturze fraktalnej</p>
-                <BarChart data={(fr.poemFractals as any[]).slice(0, 15).map((p: any) => ({ label: p.title, value: p.hurst }))} colorful />
-                <div className="mt-3 space-y-1">
-                  {(fr.poemFractals as any[]).slice(0, 20).map((p: any, i: number) => (
-                    <button
-                      key={p.id}
-                      onClick={() => onNavigateToPoem?.(p.id)}
-                      className="w-full flex items-center justify-between py-2 px-1 border-b border-ink/5 text-[12px] hover:bg-ink/3 transition-colors text-left"
-                    >
-                      <span className="hover:opacity-100" style={{ color: '#c23030' }}>{i + 1}. {p.title} →</span>
-                      <span className="font-mono opacity-40">H = {p.hurst}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            <p className="text-[11px] opacity-40 mt-4">Przeanalizowano {fr.totalAnalyzed} z 310 wierszy (min. 8 wersów).</p>
-            {/* Fractal Tree at the bottom */}
-            {fr.poemFractals?.length > 0 && (
-              <>
-                <p className="text-[10px] uppercase tracking-widest opacity-30 mt-8 mb-2">Drzewo fraktalne twórczości</p>
-                <div style={{ marginTop: '-30%' }}>
-                <FractalTree
-                  poems={(fr.poemFractals as any[]).map((p: any) => ({
-                    id: p.id,
-                    title: p.title,
-                    hurst: p.hurst,
-                    alpha: p.alpha,
-                    lines: p.lines,
-                    emotion: p.emotion,
-                    intensity: p.intensity,
-                    wordCount: p.wordCount,
-                  }))}
-                  corpusHurst={h || 0.5}
-                />
-                </div>
-                <div className="mt-4 space-y-3 border-t border-ink/10 pt-4">
-                  <p className="text-[10px] uppercase tracking-widest opacity-30">Jak czytać drzewo fraktalne</p>
-
-                  <p className="text-[12px] opacity-50 leading-relaxed">
-                    Drzewo fraktalne to wizualny portret całej twórczości Wojaczka — 244 wierszy przedstawionych jako gałęzie wyrastające z jednego centrum. Każdy wiersz to osobna gałąź. Razem tworzą organiczną strukturę, która ujawnia wzorce niewidoczne w pojedynczych tekstach.
-                  </p>
-
-                  <div className="space-y-2 text-[11px]">
-                    <div className="flex gap-3 items-start">
-                      <div className="w-12 h-[2px] bg-[#333] mt-2 shrink-0" />
-                      <div><span className="font-medium opacity-70">Długość gałęzi</span> <span className="opacity-40">— proporcjonalna do objętości wiersza (liczba słów). Dłuższa gałąź = dłuższy wiersz.</span></div>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="w-8 shrink-0 mt-1 flex gap-0.5">
-                        <div className="w-[2px] h-4 bg-[#333] rotate-[-20deg]" />
-                        <div className="w-[2px] h-3 bg-[#333] rotate-[-10deg]" />
-                        <div className="w-[2px] h-3 bg-[#333] rotate-[10deg]" />
-                      </div>
-                      <div><span className="font-medium opacity-70">Rozgałęzienia na końcu</span> <span className="opacity-40">— im wyższy wykładnik Hursta (persystencja rytmu), tym więcej sub-gałęzi. Wiersz o silnej strukturze fraktalnej ma bogatsze rozgałęzienia.</span></div>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="w-4 h-4 rounded-full shrink-0 mt-0.5" style={{ background: 'linear-gradient(135deg, #cc3333, #2255aa, #228877, #6644aa, #ddaa33)' }} />
-                      <div><span className="font-medium opacity-70">Kolor gałęzi</span> <span className="opacity-40">— emocja dominująca wiersza, mapowana na paletę kolorów Goethego:</span></div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 ml-7 text-[10px]">
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#cc3333'}} /><span className="opacity-50">gniew — czerwony</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#2255aa'}} /><span className="opacity-50">smutek — niebieski</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#228877'}} /><span className="opacity-50">rezygnacja — teal</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#aa3377'}} /><span className="opacity-50">ironia — magenta</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#ddaa33'}} /><span className="opacity-50">czułość — żółty</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#6644aa'}} /><span className="opacity-50">rozpacz — fiolet</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#3366aa'}} /><span className="opacity-50">melancholia — błękit</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#4477bb'}} /><span className="opacity-50">tęsknota — jasny błękit</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#dd7722'}} /><span className="opacity-50">bunt — pomarańczowy</span></div>
-                    <div className="flex items-center gap-2"><div className="w-3 h-1 rounded" style={{background:'#886633'}} /><span className="opacity-50">obrzydzenie — brunatny</span></div>
-                  </div>
-
-                  <div className="space-y-2 text-[11px] mt-2">
-                    <div className="flex gap-3 items-start">
-                      <div className="w-3 h-3 rounded-full bg-[#333] shrink-0 mt-0.5 opacity-30" />
-                      <div><span className="font-medium opacity-70">Grubość gałęzi</span> <span className="opacity-40">— proporcjonalna do objętości wiersza. Grubsza = więcej słów.</span></div>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="w-3 h-3 rounded-full border border-[#ccc] shrink-0 mt-0.5" />
-                      <div><span className="font-medium opacity-70">Kręgi referencyjne</span> <span className="opacity-40">— okręgi pomagają ocenić względną długość gałęzi. Nie mają jednostek — służą porównaniu.</span></div>
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] opacity-40 leading-relaxed mt-2">
-                    Najedź kursorem na końcówkę gałęzi, żeby zobaczyć tytuł wiersza, wykładnik Hursta i emocję dominującą. Wiersze pogrupowane są kolorystycznie — sąsiednie gałęzie w tym samym kolorze to wiersze o podobnym profilu emocjonalnym.
-                  </p>
-                </div>
-              </>
-            )}
-          </>
-        );
+        if (!fr) return <Pending msg={t('Brak danych fraktalnych.','No fractal data.')} />;
+        return <>
+          <FractalTree poems={fr.poemFractals ?? []} onSelectPoem={onSelectPoem}/>
+          <p>{t('Teksty z pomiarem w serii archiwalnej (w tym posłowie)','Measured texts in the archive series (including the afterword)')} · {fr.totalAnalyzed} / {corpus.poemIndex.length}</p>
+          <h3>{t('Skalowanie w korpusie','Corpus scaling')}</h3>
+          <p>H = {fr.corpusHurst ?? '—'} · DFA α = {fr.corpusDfaAlpha ?? '—'} · {t('średnia H dla tekstów','mean H across texts')} = {fr.avgHurst ?? '—'}</p>
+          <ScalingPlot points={fr.corpusDfaScaling}/>
+          <details><summary>{t('Najwyższe wartości H','Highest H estimates')}</summary>
+          <BarChart data={(fr.poemFractals ?? []).slice(0,15).map((p:{title:string;hurst:number})=>({label:p.title,value:p.hurst}))} colorful/>
+          {(fr.poemFractals ?? []).slice(0,20).map((p:{id:string;title:string;hurst:number})=><button key={p.id} className="verse-link block" onClick={()=>onNavigateToPoem?.(p.id)}>{p.title} · H = {p.hurst}</button>)}</details>
+        </>;
       }
 
       default:

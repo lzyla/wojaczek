@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { rhymes, vectorSpace, type Line, type ResearchIndex } from '../../src/modules/datamining/research/measures.ts';
 
+import { treeGeometry } from '../../src/modules/datamining/research/fractalGeometry.ts';
+
 const dir = 'src/modules/datamining/research/';
 const read = (file:string) => JSON.parse(readFileSync(file, 'utf8'));
 const index:ResearchIndex = read('public/research/v1/index.json');
@@ -19,7 +21,10 @@ const hits=ranking.results.slice(0,150);
 const logQ=(q:number)=>-Math.log10(Math.max(q,1e-300));
 const maxQ=Math.max(1,...hits.map(r=>logQ(r.q)));
 const maxEffect=Math.max(1,...hits.map(r=>Math.abs(r.effect)));
+const archive=read('public/analyses/corpus.json');
+const branches=treeGeometry(archive.fractal.poemFractals);
 const previews={
+  fractal:{count:branches.length, paths:branches.filter((_,i)=>i%8===0).map(b=>[b.path,b.color])},
   rhyme:{poemId,group:poemVolume.title,title:index.poems.find(p=>p.id===poemId)!.title,
     ends:lines.slice(0,4).map(l=>l.wordEnd),arcs:pairings.filter(p=>p.j<4).map(p=>[p.i,p.j])},
   matrix:{group:volume.title,size:members.length,
