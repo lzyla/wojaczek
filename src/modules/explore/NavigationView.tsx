@@ -1,5 +1,4 @@
 import { t, pointTitle } from '../../services/guide/settings';
-import { paidServicesEnabled } from '../../services/testMode';
 /// <reference types="vite/client" />
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'motion/react';
@@ -9,7 +8,7 @@ import { Navigation, MapPin, X, Locate } from 'lucide-react';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
 
-const MAPBOX_TOKEN = paidServicesEnabled ? import.meta.env.VITE_MAPBOX_TOKEN : '';
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 const PROXIMITY_THRESHOLD_METERS = 50;
 
@@ -27,7 +26,7 @@ interface NavigationViewProps {
   onPointReached: (point: Point) => void;
 }
 
-const FallbackMap = ({ targetPoint, onClose, onOpen }: { targetPoint: Point; onClose: () => void; onOpen: () => void }) => (
+const FallbackMap = ({ targetPoint, onClose, onOpen, onShow3d }: { onShow3d?: () => void; targetPoint: Point; onClose: () => void; onOpen: () => void }) => (
   <div className="absolute inset-0 flex flex-col items-center justify-center bg-white p-8 text-center">
     <MapPin size={48} className="text-seal mb-6" />
     <h2 className="text-2xl font-cormorant font-bold mb-4">{pointTitle(targetPoint)}</h2>
@@ -38,6 +37,7 @@ const FallbackMap = ({ targetPoint, onClose, onOpen }: { targetPoint: Point; onC
       rel="noopener noreferrer"
       className="w-full py-4 bg-ink text-white label-ui no-radius mb-4 block text-center"
     >{t("Otwórz w Google Maps", "Open in Google Maps")}</a>
+    {onShow3d && <button onClick={onShow3d} className="w-full py-4 btn-square label-ui">{t('Otwórz mapę 3D', 'Open 3D map')}</button>}
     <button onClick={onOpen} className="w-full py-4 label-ui">{t("Otwórz miejsce", "Open place")}</button>
     <button onClick={onClose} className="w-full py-4 btn-square no-radius label-ui">{t("Zamknij", "Close")}</button>
   </div>
@@ -53,21 +53,30 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
   const [locationError, setLocationError] = useState(false);
   const { points } = useData();
 
+  const [show3d, setShow3d] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
+
   // Initialize map
   useEffect(() => {
-    if (!mapContainer.current || !MAPBOX_TOKEN) return;
+    if (!mapContainer.current || !MAPBOX_TOKEN || !show3d || mapFailed) return;
 
     mapboxgl.accessToken = MAPBOX_TOKEN;
 
-    map.current = new mapboxgl.Map({
+    try {
+      map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/satellite-streets-v12',
       center: [targetPoint.lng, targetPoint.lat],
       zoom: 15.5,
       pitch: 60,
       bearing: -20,
-      attributionControl: false,
-    });
+      attributionControl: true,
+      });
+    } catch {
+      setMapFailed(true);
+      return;
+    }
+    map.current.on('error', () => { if (!map.current?.isStyleLoaded()) setMapFailed(true); });
 
     map.current.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
@@ -133,8 +142,8 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
       new mapboxgl.Marker(el).setLngLat([p.lng, p.lat]).addTo(map.current!);
     });
 
-    return () => { map.current?.remove(); };
-  }, [targetPoint.id]);
+    return () => { map.current?.remove(); map.current = null; userMarker.current = null; };
+  }, [targetPoint.id, show3d, mapFailed]);
 
   // Handle location update
   const handleLocationUpdate = useCallback((lat: number, lng: number) => {
@@ -180,8 +189,8 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
     return () => navigator.geolocation.clearWatch(watchId);
   }, [targetPoint, onPointReached, handleLocationUpdate]);
 
-  if (!MAPBOX_TOKEN) {
-    return <><p role="status" className="relative z-10 text-center">{weakSignal ? t("Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.", "Weak GPS signal. You can open the stop manually.") : ''}</p><FallbackMap onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
+  if (!MAPBOX_TOKEN || !show3d || mapFailed) {
+    return <><p role="status" className="relative z-10 text-center">{weakSignal ? t("Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.", "Weak GPS signal. You can open the stop manually.") : ''}</p><FallbackMap onShow3d={MAPBOX_TOKEN && !mapFailed && navigator.onLine ? () => setShow3d(true) : undefined} onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
   }
 
   return (

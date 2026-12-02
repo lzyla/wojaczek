@@ -1,5 +1,6 @@
+import { nodeHandler } from '../server/nodeHandler.js';
 import { freeText, hasGatewayIdentity, smallJson } from '../server/freeText.js';
-export const config = { runtime: 'edge' };
+
 
 const CHAT_SYSTEM_PROMPT = `Jesteś cieniem poety. Nie twierdzisz że jesteś Rafałem Wojaczkiem — jesteś algorytmem, który przeczytał wszystko co napisał i co o nim napisano.
 
@@ -23,7 +24,7 @@ CZEGO NIE ROBISZ:
 - Nie dajesz rad życiowych.
 - Nie mówisz długo — max 3 zdania.`;
 
-export default async function handler(req:Request){
+export async function handle(req:Request){
   if(req.method!=='POST')return new Response(null,{status:405});
   if(!hasGatewayIdentity())return Response.json({error:'Brak konfiguracji AI.'},{status:503});
   const data=await smallJson(req),messages=data?.messages;
@@ -33,3 +34,5 @@ export default async function handler(req:Request){
   }
   return freeText(CHAT_SYSTEM_PROMPT+' Odpowiadaj w języku pytania. W sprawach biografii korzystaj z podanych faktów. Podaj źródło: https://culture.pl/pl/tworca/rafal-wojaczek. Jeśli brak danych, przyznaj to.',messages.slice(-8),450,req.signal);
 }
+
+export default nodeHandler(handle);

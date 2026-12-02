@@ -5,10 +5,11 @@ import {defineConfig, loadEnv} from 'vite';
 import {apiPlugin} from './vite-api-plugin';
 
 export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
+  const env = loadEnv(mode, '.', 'AI_GATEWAY_API_KEY');
+  if (env.AI_GATEWAY_API_KEY) process.env.AI_GATEWAY_API_KEY ??= env.AI_GATEWAY_API_KEY;
   return {
     envPrefix: ['VITE_GUIDE_', 'VITE_API_URL', 'VITE_TRAIL_ANALYTICS', 'VITE_MAPBOX_TOKEN'],
-    plugins: [react(), tailwindcss(), apiPlugin(env.ANTHROPIC_API_KEY)],
+    plugins: [react(), tailwindcss(), apiPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

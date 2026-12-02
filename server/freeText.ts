@@ -30,7 +30,7 @@ export async function freeText(system:string,messages:Message[],maxTokens:number
     const token=process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
     stage='request';
     const result=await fetch(gateway+'/chat/completions',{
-      method:'POST',redirect:'error',signal,
+      method:'POST',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(48000)]),
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
       body:JSON.stringify({model,stream:true,max_tokens:maxTokens,reasoning_effort:'none',
         messages:[{role:'system',content:system},...messages]}),
@@ -40,7 +40,11 @@ export async function freeText(system:string,messages:Message[],maxTokens:number
       return result.status===429?Response.json({error:'Model osiągnął limit zapytań. Spróbuj ponownie później.'},{status:429}):unavailable('gateway-'+result.status);
     }
     return new Response(result.body,{headers:{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store'}});
-  }catch{return unavailable(stage);}
+  }catch(error){
+    const code=error instanceof Error ? error.name : 'Error';
+    console.warn('AI Gateway failure', stage, code);
+    return unavailable(stage+'-'+code.replace(/[^a-zA-Z]/g,''));
+  }
 }
 
 export async function smallJson(req:Request):Promise<Record<string,unknown>|null>{

@@ -29,7 +29,7 @@ const WEATHER_DESCRIPTIONS: Record<number, string> = {
 async function fetchWeather(lat: number, lng: number): Promise<WeatherData | null> {
   try {
     const resp = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,wind_speed_10m,is_day&timezone=auto`
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,wind_speed_10m,is_day&timezone=auto`, { signal: AbortSignal.timeout(3500) }
     );
     if (!resp.ok) return null;
     const data = await resp.json();
@@ -179,15 +179,15 @@ export async function gatherPoemContext(): Promise<PoemContext> {
       }
 
       if (nearest && nearest.distance < 500) {
-        locationStr = `Użytkownik stoi ${nearest.distance}m od: ${nearest.title} w Mikołowie`;
+        locationStr = `Okolice miejsca: ${nearest.title} w Mikołowie`;
       } else if (nearest && nearest.distance < 5000) {
-        locationStr = `Użytkownik jest w Mikołowie, ${nearest.distance}m od: ${nearest.title}`;
+        locationStr = `Mikołów`;
       } else {
-        locationStr = `Użytkownik jest daleko od Mikołowa (${coords.lat.toFixed(2)}°N, ${coords.lng.toFixed(2)}°E)`;
+        locationStr = `Poza Mikołowem`;
       }
 
       // Fetch weather for user's location
-      const w = await fetchWeather(coords.lat, coords.lng);
+      const w = await fetchWeather(Number(coords.lat.toFixed(2)), Number(coords.lng.toFixed(2)));
       if (w) {
         const desc = WEATHER_DESCRIPTIONS[w.weatherCode] || 'nieokreślona pogoda';
         weatherStr = `${desc}, ${w.temperature}°C, wiatr ${w.windSpeed} km/h` +
