@@ -3,6 +3,7 @@ import { FeaturedChart } from './FeaturedChart';
 import { t } from '../../../services/guide/settings';
 import { ordered, repetitions, rhymes, type SearchTerm, type Line, type Profile } from './measures';
 
+import { RhymeLoom } from './RhymeLoom';
 import { SequenceProfile } from './SequenceProfile';
 
 export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: Line[]; term?: SearchTerm; mode:string }) {
@@ -74,17 +75,7 @@ export function LineStudy({ poem, lines, term, mode }: { poem: Profile; lines: L
         {rhyme.eligible > 0 && ' (' + (100*rhyme.matches.length/rhyme.eligible).toFixed(1) + '%)'}</p>
       {rhyme.matches.length>0 && <FeaturedChart id="rhyme" title={t('Mapa rymów','Rhyme map')+' · '+poem.title}>
         <details open><summary>{t('Mapa końcówek rymowych', 'Map of rhyming line ends')}</summary>
-          <div className="rhyme-map"><div className="rhyme-lines">
-            <svg width="66" height={lines.length*44} role="img" aria-label={t('Połączenia między rymującymi się wersami', 'Connections between rhyming lines')}>
-              {rhyme.matches.map(m=>{
-                const top=m.i*44+22, bottom=m.j*44+22, bend=54-(m.j-m.i)*13;
-                return <path key={m.i+'-'+m.j} d={`M54 ${top} C${bend} ${top}, ${bend} ${bottom}, 54 ${bottom}`}
-                  fill="none" stroke="#942e33" strokeWidth={m.similarity*2}/>;
-              })}
-            </svg>
-            <div>{lines.map((l,i)=><button key={i} onClick={()=>focusLine(i)} aria-label={t('Przejdź do wersu','Go to line')+' '+(i+1)+' · '+(l.wordEnd??'—')}>
-              <small>{i+1}</small>{l.wordEnd??'—'}</button>)}</div>
-          </div></div>
+          <RhymeLoom lines={lines} matches={rhyme.matches} open={focusLine}/>
         </details></FeaturedChart>}
       <ul>{rhyme.matches.map(m => <li key={m.i + '-' + m.j}>
         <strong>{lines[m.i].wordEnd} ↔ {lines[m.j].wordEnd}</strong>　{button(m.i)} {button(m.j)}

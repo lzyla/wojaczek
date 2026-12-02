@@ -8,6 +8,9 @@ Eksplorator projektujemy w pierwszej kolejności na telefon. U góry sekcja **Po
 
 Pod kartami lista **Więcej wykresów** prowadzi do profili wersowych, porównania próbek, wariantów i map międzytekstowych. Na wykresach przebiegu dotyk lub strzałki zmieniają pozycję. Znak × oznacza brak pomiaru. Rozkład strof archiwalnych odtwarza ten sam generator z plików `public/analyses/poems`.
 
+Drzewo fraktalne, połączenia rymowe, macierz odległości, wykres słów kluczowych i profile kolejnych obserwacji korzystają z p5.js w trybie instancji. Przeciąganie w poziomie przesuwa wskazanie w profilach i w macierzy. W profilu wersu można też uruchomić przebieg co 1,25 sekundy, a na drzewie powiększyć okolicę wybranej gałęzi. Szkic zachowuje instancję podczas zmiany wyboru. Informacje o bieżącym wyniku i kontrolki wyboru są dostępne również poza płótnem.
+
+
 
 ## Odtworzenie danych
 

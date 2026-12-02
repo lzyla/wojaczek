@@ -24,7 +24,7 @@ const maxEffect=Math.max(1,...hits.map(r=>Math.abs(r.effect)));
 const archive=read('public/analyses/corpus.json');
 const branches=treeGeometry(archive.fractal.poemFractals);
 const previews={
-  fractal:{count:branches.length, paths:branches.filter((_,i)=>i%8===0).map(b=>[b.path,b.color])},
+  fractal:{count:branches.length, paths:branches.filter((_,i)=>i%3===0).map(b=>[b.path,b.color])},
   rhyme:{poemId,group:poemVolume.title,title:index.poems.find(p=>p.id===poemId)!.title,
     ends:lines.slice(0,4).map(l=>l.wordEnd),arcs:pairings.filter(p=>p.j<4).map(p=>[p.i,p.j])},
   matrix:{group:volume.title,size:members.length,

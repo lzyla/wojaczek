@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { PlotCanvas } from '../components/p5/PlotCanvas';
+import type p5 from 'p5';
 import { FeaturedChart } from './FeaturedChart';
 import { t } from '../../../services/guide/settings';
 import { count, dispersion, keyness, type CountDoc, type Representation } from './keyness';
@@ -27,18 +29,45 @@ function Ranking({poems,inspect,reference,referenceVersion,corpusVersion}:Props 
   const xmax=Math.max(1,...plotted.map(r=>Math.abs(r.effect)));
   const significance=(q:number)=>-Math.log10(Math.max(q,1e-300));
   const ymax=Math.max(1,...plotted.map(r=>significance(r.q)));
-  const points=plotted.map(r=>({row:r,x:150+140*r.effect/xmax,y:105-95*significance(r.q)/ymax}));
-  function pickPoint(event:React.MouseEvent<SVGSVGElement>) {
-    const screen=event.currentTarget.getScreenCTM();
-    if(!screen)return;
-    let distance=22;
-    let nearest:string|undefined;
+  const points=plotted.map(row=>({row,x:row.effect/xmax,y:significance(row.q)/ymax}));
+  const plotX=(v:number,w:number)=>w/2+v*(w/2-24);
+  const plotY=(v:number,h:number)=>h-31-v*(h-58);
+  function pickPoint(x:number,y:number,w:number,h:number){
+    let distance=22,nearest='';
     for(const point of points){
-      const p=new DOMPoint(point.x,point.y).matrixTransform(screen);
-      const delta=Math.hypot(event.clientX-p.x,event.clientY-p.y);
+      const delta=Math.hypot(x-plotX(point.x,w),y-plotY(point.y,h));
       if(delta<distance){distance=delta;nearest=point.row.word;}
     }
     if(nearest)setWord(nearest);
+  }
+  function paint(p:p5){
+    const w=p.width,h=p.height;
+    p.background('#f5efe4');p.textFont('Georgia');p.textSize(13);
+    for(const tick of [0,.5,1]){
+      const y=plotY(tick,h);p.stroke('#d5caba');p.strokeWeight(.7);p.line(12,y,w-12,y);
+    }
+    p.stroke('#9f9282');p.line(w/2,16,w/2,h-24);
+    p.noStroke();
+    for(const pt of points){
+      p.fill(pt.x>0?'#ab526daa':'#347570aa');
+      p.circle(plotX(pt.x,w),plotY(pt.y,h),5.5);
+    }
+    const selectedPoint=points.find(pt=>pt.row.word===term);
+    const labels=[...(selectedPoint?[selectedPoint]:[]),...points.slice(0,6)];
+    const drawn:{x:number;y:number;width:number}[]=[];
+    for(const pt of labels){
+      const x=plotX(pt.x,w),y=plotY(pt.y,h),tw=p.textWidth(pt.row.word)+8;
+      const left=Math.max(2,Math.min(w-tw-2,x-tw/2)),top=y-21;
+      if(drawn.some(box=>left<box.x+box.width+3&&left+tw>box.x-3&&Math.abs(top-box.y)<17))continue;
+      drawn.push({x:left,y:top,width:tw});
+      p.noStroke();p.fill(pt===selectedPoint?'#713344':'#f5efe4ee');p.rect(left,top,tw,15,2);
+      p.fill(pt===selectedPoint?'#fff5df':'#37413e');p.textAlign(p.CENTER,p.CENTER);p.text(pt.row.word,left+tw/2,top+7);
+      if(pt===selectedPoint){p.noFill();p.stroke('#703541');p.strokeWeight(1.3);p.circle(x,y,11);}
+    }
+    p.textFont('monospace');p.textSize(10);p.fill('#665955');p.noStroke();
+    p.textAlign(p.LEFT);p.text('−'+xmax.toFixed(1),10,h-10);
+    p.textAlign(p.CENTER);p.text('0',w/2,h-10);
+    p.textAlign(p.RIGHT);p.text('+'+xmax.toFixed(1),w-10,h-10);
   }
   function download() {
     const data={analysis_id:'keyness',analysis_version:'1.0.0',corpus_version:corpusVersion,unit:docs?'poem':'token',
@@ -56,8 +85,7 @@ function Ranking({poems,inspect,reference,referenceVersion,corpusVersion}:Props 
     <label>{t('Jednostka porównania','Comparison unit')}<select value={docs?'docs':'words'} onChange={e=>setDocs(e.target.value==='docs')}><option value="words">{t('Wystąpienia słów','Word occurrences')}</option><option value="docs">{t('Utwory zawierające słowo','Poems containing the word')}</option></select></label></div>
     <p>{t('Utwory','Poems')} · {poems.length} / {ref.length}　{t('Słowa','Words')} · {poems.reduce((s,p)=>s+p.tokens,0)} / {ref.reduce((s,p)=>s+p.tokens,0)}</p>
     <FeaturedChart id="keywords" title={t('Słowa kluczowe','Key words')}>
-    <figure><svg className="research-chart" viewBox="0 0 300 115" onClick={pickPoint} aria-label={t('Wykres kluczowości','Keyness plot')} role="img">
-      <path d="M150 4V108M6 108H294" fill="none" stroke="#aaa"/>{points.map(({row:r,x,y})=><circle key={r.word} cx={x} cy={y} r={term===r.word?4:2.5} fill={r.effect>0?'#802d2a':'#285e75'}><title>{r.word}</title></circle>)}</svg>
+    <figure><PlotCanvas label={t('Wykres kluczowości','Keyness plot')} ratio={1.85} paint={paint} pick={pickPoint}/>
       <figcaption>{t('Do 150 słów o najmniejszym p. Oś X: log₂ ilorazu częstości. Oś Y: −log₁₀(q). Wybierz punkt lub słowo z tabeli.','Up to 150 lowest-p words. X: log₂ frequency ratio. Y: −log₁₀(q). Select a point or a table entry.')}</figcaption></figure>
     {selected && <p className="plot-readout" aria-live="polite"><strong>{term}</strong> · {t('wystąpienia u Wojaczka / w odniesieniu','occurrences in Wojaczek / reference')} · {selected.targetCount} / {selected.referenceCount}</p>}
     </FeaturedChart>
