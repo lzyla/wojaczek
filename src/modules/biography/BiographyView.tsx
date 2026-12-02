@@ -1,5 +1,4 @@
 import { t } from '../../services/guide/settings';
-import { paidServicesEnabled, paidServiceNotice } from "../../services/testMode";
 import { useState, useRef } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { BookOpen, Clock, Headphones, MessageCircle, Library } from 'lucide-react';
@@ -91,7 +90,7 @@ export const BiographyView = () => {
           {mode === 'read' && <ReadMode />}
           {mode === 'timeline' && <TimelineMode />}
           {mode === 'listen' && <ListenMode />}
-          {mode === 'chat' && (paidServicesEnabled ? <PoetChat embedded /> : <p role="status">{t(paidServiceNotice, 'This feature is turned off during testing.')}</p>)}
+          {mode === 'chat' && <PoetChat embedded />}
           {mode === 'library' && <BibliotekaMode />}
         </motion.div>
       </AnimatePresence>

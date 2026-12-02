@@ -17,15 +17,15 @@ Repozytorium zawiera trzy niezależne warstwy:
 | Warstwa | Lokalizacja | Rola | Docelowa platforma |
 | --- | --- | --- | --- |
 | Frontend | `/` | aplikacja SPA, assety statyczne, logika UI | Vercel lub inny hosting statyczny |
-| Funkcje AI | `/api` | chat i generowanie wierszy przez Anthropic | Vercel |
+| Funkcje AI | `/api` | czat, wiersze i refleksje przez Vercel AI Gateway | Vercel |
 | Backend CMS/API | `/backend` | panel admina, REST API, dane edytowalne | Railway |
 
 Najważniejsze zależności:
 
 - frontend może działać bez backendu Django, bo ma fallback do danych lokalnych,
-- endpointy `/api/chat` i `/api/generate-poem` są przygotowane pod Vercel Functions,
+- endpointy `/api/chat`, `/api/reflection` i `/api/generate-poem` są przygotowane pod Vercel Functions,
 - backend Django udostępnia edytowalne treści pod `/api/*` oraz panel `/admin/`,
-- część funkcji AI po stronie klienta korzysta z kluczy build-time lub z integracji `AI Studio`.
+- funkcje tekstowe uwierzytelniają się po stronie serwera przez tożsamość projektu Vercel (OIDC).
 
 ## 3. Obsługiwane warianty wdrożenia
 
@@ -196,8 +196,8 @@ Po wdrożeniu należy sprawdzić:
 1. Czy otwiera się strona główna i nawigacja po widokach.
 2. Czy endpoint `GET https://<backend-domain>/api/settings/` zwraca `200`.
 3. Czy lista miejsc, wierszy i galerii ładuje się z backendu po ustawieniu `VITE_API_URL`.
-4. Czy biografia pokazuje komunikat o wyłączeniu czatu.
-5. Czy POST do obu płatnych endpointów zwraca 503.
+4. Czy w zakładce „Czat” w życiorysie pojawia się odpowiedź.
+5. Czy generator kończy wiersz i czy przycisk w opisie miejsca wyświetla refleksję.
 6. Czy pliki audio z `public/audio` odtwarzają się poprawnie.
 7. Czy nawigacja otwiera trasę pieszą i pozwala przejść do miejsca.
 8. Czy panel `/admin/` pozwala zalogować administratora.
@@ -222,9 +222,9 @@ Ustawienie `AWS_STORAGE_BUCKET_NAME` włącza magazyn zgodny z S3. Poświadczeni
 
 ### 9.3. Klucze po stronie klienta
 
-Wersja testowa korzysta z nagrań i syntezy systemowej. Serwerowy kod integracji rezerwuje budżet przed każdym wywołaniem modelu. Django ustala dzienny limit wywołań `AI_DAILY_REQUEST_LIMIT` i budżet `AI_DAILY_UNIT_BUDGET`. Oba mają domyślną wartość zero. Rezerwacja obejmuje liczbę bajtów UTF-8 wysyłanego JSON oraz maksymalną liczbę tokenów odpowiedzi. Jest to limit aplikacyjny. Rozliczenie pieniężne i limit wydatków ustala się u dostawcy. Nieudana próba po uzyskaniu rezerwacji zużywa tę rezerwację.
+Na Vercelu funkcje Node korzystają z OIDC projektu. Przy pracy lokalnej można ustawić serwerowy `AI_GATEWAY_API_KEY` w pliku `.env.local` i uruchomić `npm run dev`. Serwer wybiera model `nvidia/nemotron-3.5-lightning-free` i sprawdza jego stawki wejściowe oraz wyjściowe w katalogu dostawcy. Wynik potwierdzający zerowe ceny zachowuje przez minutę. Brak ceny, cena dodatnia lub niedostępność modelu powodują przerwanie wywołania. Limit odpowiedzi wynosi 450 tokenów dla czatu, 700 dla wiersza i 350 dla refleksji.
 
-Serwer funkcji i Django wymagają wspólnego sekretu `AI_RESERVATION_TOKEN`. Serwer funkcji pobiera adres HTTPS `/api/ai-reservations/` ze zmiennej `AI_RESERVATION_URL`. Te zmienne są wyłącznie serwerowe. Brak rezerwacji blokuje wywołanie modelu. Czat otrzymuje fakty biograficzne z odsyłaczem do źródła i instrukcję wskazania brakujących podstaw. Odbiór jakości odpowiedzi wymaga osobnego testu modelu przed uruchomieniem płatnej usługi.
+Galeria ładuje istniejące zdjęcia. Narracja korzysta z plików audio i syntezy systemowej. Przycisk „Otwórz mapę 3D” ładuje otwarty styl i dane budynków OpenFreeMap w MapLibre GL oraz wysokości terenu z publicznych kafli Mapzen. Usługi te są dostępne bez klucza.
 
 ### 9.4. Dodatkowa instytucja
 
@@ -252,9 +252,9 @@ Minimalny zakres prac przed publicznym uruchomieniem:
 
 1. przenieść bazę z SQLite do PostgreSQL,
 2. przenieść media do zewnętrznego storage,
-3. przenieść Gemini i ElevenLabs za backend,
+3. sprawdzić dostępność modelu i aktualny cennik AI Gateway,
 4. sprawdzić zapis i odtworzenie pakietu offline na docelowych telefonach,
-5. ograniczyć domenowo klucze Mapbox i innych usług klienckich,
+5. sprawdzić dostęp do kafli mapy 3D na docelowych telefonach,
 6. dodać monitoring błędów i logowanie aplikacyjne.
 
 ## 11. Podsumowanie

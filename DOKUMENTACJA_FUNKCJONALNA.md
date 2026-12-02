@@ -5,7 +5,7 @@ Podstawa opracowania: analiza aktualnego kodu aplikacji frontendowej, endpointó
 
 ## Zakres wersji testowej
 
-Czat, generowanie wierszy, płatna synteza mowy i mapa Mapbox 3D są wyłączone w wydaniu testowym. Sekcje 6.4, 7.8.4 i 7.12 opisują działanie referencyjne na przyszłość. Dziś użytkownik może odtwarzać nagrania, słuchać biografii dzięki syntezie systemowej i otwierać trasę pieszą w Google Maps.
+Czat, generator wierszy i refleksje o miejscach korzystają z modelu tekstowego przez serwer. Galeria pokazuje zdjęcia z kolekcji aplikacji. Nagrania i synteza systemowa obsługują czytanie, a użytkownik może otworzyć trasę pieszą lub mapę 3D z budynkami i rzeźbą terenu.
 
 W menu znajduje się również Stół archiwisty. Zawiera 15 kart ze zdjęciami i dokumentami, źródłami, powiększeniem oraz przejściami do powiązanych materiałów. Na mapie można wybrać znacznik klawiaturą i otworzyć jego kartę przyciskiem Enter. Escape z karty przywraca fokus na znacznik.
 
@@ -285,7 +285,7 @@ Reguły:
 Wymagania użytkowe:
 
 - dostęp do lokalizacji urządzenia,
-- dla pełnej wersji nawigacji wymagana konfiguracja Mapbox.
+- mapa 3D wymaga połączenia z serwerem kafli i obsługi WebGL.
 
 ### 7.7. Tryb AR
 
@@ -473,7 +473,7 @@ Reguły:
 - licznik zapisywany jest lokalnie w przeglądarce i resetuje się każdego dnia,
 - moduł próbuje wzbogacić prompt o kontekst chwili: czas, porę roku, lokalizację użytkownika, pogodę i motyw intelektualny,
 - jeśli pobranie kontekstu się nie uda, generacja nadal działa,
-- jeśli dostępny jest klucz ElevenLabs, powstaje plik audio,
+- wygenerowany wiersz można odsłuchać syntezą mowy telefonu,
 - w przeciwnym razie aplikacja korzysta z systemowej syntezy mowy przeglądarki.
 
 Wymagania użytkowe:
@@ -581,15 +581,15 @@ W wydaniu produkcyjnym przewodnika po Mikołowie przycisk „Pobierz trasę offl
 
 ### 10.1. Usługi treści i modeli
 
-- Anthropic: czat i generator wierszy,
-- ElevenLabs: generowanie czytania audio wygenerowanych wierszy,
+- Vercel AI Gateway obsługuje czat, generator i refleksje o miejscach,
+- Web Speech API obsługuje czytanie wygenerowanych wierszy,
 - systemowa synteza mowy przeglądarki: fallback audio,
 - Open-Meteo: pogoda do kontekstu generatora.
 
 ### 10.2. Mapy i geolokalizacja
 
 - Leaflet: mapa punktów i ścieżki,
-- Mapbox: nawigacja 3D w terenie,
+- OpenFreeMap i MapLibre GL obsługują nawigację 3D,
 - Google Maps: fallback linku zewnętrznego do prowadzenia pieszo.
 
 ## 11. API i warstwa danych
@@ -620,7 +620,7 @@ Z punktu widzenia bieżącego użytkownika końcowego najważniejsze i w pełni 
 - życiorys,
 - wiersze,
 - eksploracja,
-- komunikat o czasowym wyłączeniu maszyny do wierszy,
+- generator wierszy z odczytem głosowym,
 - strona „O aplikacji”.
 
 Dodatkowo w bazie kodu istnieją funkcje, które wyglądają na przygotowane do dalszego rozwoju lub testów:

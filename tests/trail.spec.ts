@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import chat from '../api/chat';
-import poem from '../api/generate-poem';
+import { handle as chat } from '../api/chat';
+import { handle as poem } from '../api/generate-poem';
 
 test('paid endpoints reject requests even when a key is configured', async () => {
   const previous = process.env.ANTHROPIC_API_KEY;

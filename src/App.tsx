@@ -1,10 +1,8 @@
 import { guideTitle, institution, previousWalkLocation, switchLanguage, t } from './services/guide/settings';
 import { recordTrailEvent } from './services/guide/analytics';
-import { paidServicesEnabled, paidServiceNotice } from "./services/testMode";
 import { useState, useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useNavigation } from './hooks/useNavigation';
-import { useGeminiKey } from './hooks/useGeminiKey';
 import { useAiReflection } from './hooks/useAiReflection';
 import { GridOverlay } from './components/GridOverlay';
 import { Header } from './components/Header';
@@ -33,8 +31,7 @@ import { useData } from './services/data/dataService';
 export default function App() {
   const { points, fromCms } = useData();
   const { view, selectedPoint, scrollRef, navigateTo, selectPoint, setPoint } = useNavigation(points);
-  const { hasKey, openKeyDialog, checkAndPromptKey, markKeyMissing } = useGeminiKey();
-  const { aiReflection, aiImage, isGenerating, generate, reset } = useAiReflection(checkAndPromptKey, markKeyMissing);
+  const { aiReflection, error, isGenerating, generate, reset } = useAiReflection();
   const menuDialog = useRef<HTMLDialogElement>(null);
   const [isOnTrail, setIsOnTrail] = useState(Boolean(previousWalkLocation?.onTrail && selectedPoint));
   const [researchId, setResearchId] = useState<string>();
@@ -131,7 +128,7 @@ export default function App() {
             <p>{institution}</p><h1 className="text-4xl">{guideTitle}</h1>
             <button className="btn-square px-5 py-3" onClick={() => navigateTo('trail')}>{t('Ścieżka', 'Walking trail')}</button>
           </section>}
-          {view === 'list' && !institution && <ListView onSelectPoint={handlePointSelect} onShowMockups={() => navigateTo('mockups')} onNavigate={navigateTo} />}
+          {view === 'list' && !institution && <ListView onSelectPoint={handlePointSelect} onShowMockups={() => navigateTo('gallery')} onNavigate={navigateTo} />}
           {view === 'trail' && <TrailView onStart={handleStartTrail} />}
           {view === 'navigation' && selectedPoint && (
             <NavigationView
@@ -145,12 +142,10 @@ export default function App() {
             <DetailView
               point={selectedPoint}
               aiReflection={aiReflection}
-              aiImage={aiImage}
+              reflectionError={error}
               isGenerating={isGenerating}
-              hasGeminiKey={hasKey}
               onBack={handleDetailClose}
               onGenerate={() => generate(selectedPoint)}
-              onOpenKeyDialog={openKeyDialog}
               onSelectPoint={handlePointSelect}
               onOpenAr={() => navigateTo('ar')}
             />
@@ -172,9 +167,9 @@ export default function App() {
           {view === 'letters' && <LettersView />}
           {view === 'gallery' && <GalleryView />}
           {view === 'reflections' && <ReflectionsView />}
-          {view === 'mockups' && <p>{paidServiceNotice}</p>}
+          {view === 'mockups' && <GalleryView />}
           {view === 'info' && <InfoView />}
-          {view === 'generate' && (paidServicesEnabled ? <GeneratePage /> : <p role="status">{t(paidServiceNotice, 'This feature is turned off during testing.')}</p>)}
+          {view === 'generate' && <GeneratePage />}
           {view === 'interpretations' && <InterpretationsPage />}
           {view === 'datamining' && <DataMiningPage initialResearchId={researchId} onNavigateToPoem={(poemId) => { setInitialPoemId(poemId); navigateTo('poems'); }} />}
         </AnimatePresence>

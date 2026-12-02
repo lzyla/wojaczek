@@ -10,12 +10,10 @@ import type { Point } from '../../types';
 interface DetailViewProps {
   point: Point;
   aiReflection: string | null;
-  aiImage: string | null;
+  reflectionError:string;
   isGenerating: boolean;
-  hasGeminiKey: boolean;
   onBack: () => void;
   onGenerate: () => void;
-  onOpenKeyDialog: () => void;
   onSelectPoint: (point: Point) => void;
   onOpenAr: () => void;
 }
@@ -23,7 +21,7 @@ interface DetailViewProps {
 export const DetailView = ({
   point,
   onBack,
-  onSelectPoint,
+  onSelectPoint, aiReflection, reflectionError, isGenerating, onGenerate,
   onOpenAr,
 }: DetailViewProps) => {
   const { points } = useData();
@@ -89,6 +87,12 @@ export const DetailView = ({
       </div>
     )}
 
+    <section className="space-y-3">
+      <h3>{t('Refleksja o miejscu','Reflection on this stop')}</h3>
+      {aiReflection&&<p>{aiReflection}</p>}
+      {reflectionError&&<p role="alert">{reflectionError}</p>}
+      {!aiReflection&&<button className="min-h-11 underline" disabled={isGenerating} onClick={onGenerate}>{isGenerating?t('Tworzenie…','Writing…'):t('Wygeneruj refleksję AI','Generate an AI reflection')}</button>}
+    </section>
     {/* Narrator / Audio Player */}
     {narration && <MediaBlockRenderer block={narration} />}
 
