@@ -1,3 +1,4 @@
+import { readTextStream } from '../../lib/readTextStream';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronUp, ChevronDown, Send } from 'lucide-react';
@@ -18,6 +19,7 @@ export const PoetChat = ({ embedded = false }: PoetChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [failure,setFailure]=useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -40,6 +42,7 @@ export const PoetChat = ({ embedded = false }: PoetChatProps) => {
     const newMessages: Message[] = [...messages, { role: 'user', content: text }];
     setMessages(newMessages);
     setInput('');
+    setFailure('');
     setIsLoading(true);
 
     try {
@@ -47,65 +50,19 @@ export const PoetChat = ({ embedded = false }: PoetChatProps) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: newMessages.map((m) => ({
+          messages: newMessages.slice(-8).map((m) => ({
             role: m.role,
             content: m.content,
           })),
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('API error');
-      }
-
-      // Read SSE stream
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No reader');
-
-      const decoder = new TextDecoder();
-      let fullText = '';
-      let sseBuffer = '';
-
-      // Add placeholder assistant message
-      setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        sseBuffer += decoder.decode(value, { stream: true });
-        const events = sseBuffer.split('\n\n');
-        sseBuffer = events.pop() || '';
-
-        for (const event of events) {
-          for (const line of event.split('\n')) {
-            if (!line.startsWith('data: ')) continue;
-            const data = line.slice(6).trim();
-            if (data === '[DONE]') continue;
-            try {
-              const parsed = JSON.parse(data);
-              if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
-                fullText += parsed.delta.text;
-                setMessages((prev) => {
-                  const updated = [...prev];
-                  updated[updated.length - 1] = {
-                    role: 'assistant',
-                    content: fullText,
-                  };
-                  return updated;
-                });
-              }
-            } catch {
-              /* incomplete JSON chunk */
-            }
-          }
-        }
-      }
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', content: '...' },
-      ]);
+      setMessages([...newMessages,{role:'assistant',content:''}]);
+      await readTextStream(response,content=>setMessages([...newMessages,{role:'assistant',content}]));
+    } catch (error) {
+      setFailure(error instanceof Error?error.message:'Błąd połączenia.');
+      setMessages(newMessages.slice(0,-1));
+      setInput(text);
     } finally {
       setIsLoading(false);
     }
@@ -160,6 +117,7 @@ export const PoetChat = ({ embedded = false }: PoetChatProps) => {
                 </div>
               </button>
 
+              {failure&&<p role="alert" className="px-5 py-3">{failure}</p>}
               {/* Disclaimer */}
               {messages.length === 0 && (
                 <div className="px-6 py-4">

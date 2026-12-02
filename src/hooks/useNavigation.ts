@@ -27,6 +27,7 @@ function getPersistedView(): ViewId {
   try {
     const requested = new URLSearchParams(location.search).get('widok');
     if (!institution && requested === 'archiwum') return 'archive';
+    if (!institution && requested === 'generator') return 'generate';
     if (!institution && requested === 'badania') return 'datamining';
     const stored = sessionStorage.getItem(VIEW_STORAGE_KEY);
     if (stored && (!institution || ['intro', 'list', 'trail', 'map'].includes(stored)) && STANDALONE_VIEWS.has(stored as ViewId)) return stored as ViewId;

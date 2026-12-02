@@ -12,6 +12,7 @@ const MENU_ITEMS: { id: ViewId; label: string }[] = [
   { id: 'biography', label: t('Życiorys', 'Biography') },
   { id: 'poems', label: t('Wiersze', 'Poems') },
   { id: 'archive', label: t('Stół archiwisty', 'Archive table') },
+  { id: 'gallery', label: t('Galeria zdjęć', 'Photo gallery') },
   { id: 'list', label: t('Ślady', 'Walking guide') },
   { id: 'map', label: t('Mapa', 'Map') },
   { id: 'generate', label: t('Maszyna do wierszy', 'Poem generator') },

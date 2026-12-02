@@ -1,5 +1,4 @@
-import { sendBudgetedMessage } from '../server/ai.js';
-import { paidServicesEnabled, paidServiceNotice } from '../src/services/testMode.js';
+import { freeText, hasGatewayIdentity, smallJson } from '../server/freeText.js';
 export const config = { runtime: 'edge' };
 
 function buildSystemPrompt(samplePoems: string[]): string {
@@ -64,66 +63,10 @@ function loadSamplePoems(count: number = 5): string[] {
   return shuffled.slice(0, count);
 }
 
-export default async function handler(req: Request) {
-  if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405 });
-  }
-
-  if (!paidServicesEnabled) return Response.json({ error: paidServiceNotice }, { status: 503 });
-
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    return new Response(JSON.stringify({ error: 'Brak klucza API' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  try {
-    const { topic } = await req.json();
-
-    // Load random sample poems for context
-    const samplePoems = loadSamplePoems(5);
-    const systemPrompt = buildSystemPrompt(samplePoems);
-
-    const response = await sendBudgetedMessage('poem', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-5',
-        // Sonnet 5's adaptive thinking counts against max_tokens — 500 could
-        // leave a truncated poem after a long thinking pass
-        max_tokens: 1500,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: topic }],
-        stream: true,
-      }),
-    });
-
-    if (!response.ok) {
-      const err = await response.text();
-      return new Response(JSON.stringify({ error: err }), {
-        status: response.status,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Pass through the SSE stream
-    return new Response(response.body, {
-      headers: {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive',
-      },
-    });
-  } catch {
-    return new Response(JSON.stringify({ error: 'Błąd serwera' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+export default async function handler(req:Request){
+  if(req.method!=='POST')return new Response(null,{status:405});
+  if(!hasGatewayIdentity())return Response.json({error:'Brak konfiguracji AI.'},{status:503});
+  const data=await smallJson(req),topic=data?.topic;
+  if(typeof topic!=='string'||!topic.trim()||topic.length>2400)return Response.json({error:'Podaj krótszy temat.'},{status:400});
+  return freeText(buildSystemPrompt(loadSamplePoems(2)),[{role:'user',content:topic}],700,req.signal);
 }

@@ -7,6 +7,7 @@ import {apiPlugin} from './vite-api-plugin';
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   return {
+    envPrefix: ['VITE_GUIDE_', 'VITE_API_URL', 'VITE_TRAIL_ANALYTICS', 'VITE_MAPBOX_TOKEN'],
     plugins: [react(), tailwindcss(), apiPlugin(env.ANTHROPIC_API_KEY)],
     resolve: {
       alias: {
