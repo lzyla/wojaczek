@@ -223,3 +223,31 @@ test('visual directory and mobile plots follow real line, sample and witness sel
   await expect(page.getByRole('heading',{name:title!,exact:true}).first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('p5 draws responsive poem data and preserves the canvas during selection',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/?widok=badania&analiza=wykresy');
+  await page.locator('.visual-directory').getByRole('button',{name:'Profil wersu',exact:true}).click();
+  const profile=page.locator('.sequence-profile');
+  const canvas=profile.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await expect.poll(()=>canvas.evaluate(node=>{
+    const c=node as HTMLCanvasElement;
+    const pixels=c.getContext('2d')!.getImageData(0,0,c.width,c.height).data;
+    const colors=new Set<number>();
+    for(let i=0;i<pixels.length;i+=40)colors.add(pixels[i]*65536+pixels[i+1]*256+pixels[i+2]);
+    return colors.size;
+  })).toBeGreaterThan(10);
+  const old=await canvas.elementHandle();
+  await canvas.click({position:{x:130,y:42}});
+  await expect(profile.locator('output')).not.toContainText('Wers 1 ·');
+  expect(await canvas.evaluate((node,initial)=>node===initial,old)).toBe(true);
+  await page.setViewportSize({width:320,height:680});
+  await expect.poll(()=>canvas.evaluate(node=>Math.abs(node.width/window.devicePixelRatio-node.clientWidth))).toBeLessThan(2);
+  await profile.getByRole('button',{name:'Sprawdź wers w tekście'}).click();
+  await expect(page.locator('.source-line-heading:focus')).toBeVisible();
+  expect(errors).toEqual([]);
+});

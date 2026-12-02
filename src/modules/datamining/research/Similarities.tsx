@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { matrixColor } from './matrixPalette';
+import { PlotCanvas } from '../components/p5/PlotCanvas';
+import type p5 from 'p5';
 import { FeaturedChart } from './FeaturedChart';
 import { t } from '../../../services/guide/settings';
 import { aggregate, vectorSpace, orderTest, type Profile, type Space, type Line } from './measures';
@@ -22,7 +25,6 @@ export function Similarities({ all, poems, selected, groups, open, initialOrder 
   const [mfw, setMfw] = useState(50);
   const [left, setLeft] = useState(selected);
   const [right, setRight] = useState('');
-  const canvas = useRef<HTMLCanvasElement>(null);
   const books = useMemo(() => groups.map(v => aggregate(v.poems, v.title, v.title)), [groups]);
   const base = scope === 'books' ? books : all;
   const displayed = scope === 'books' ? books : poems;
@@ -54,16 +56,23 @@ export function Similarities({ all, poems, selected, groups, open, initialOrder 
     const edges = group.positions.flatMap((position,i) => group.positions[i+1] === position+1 ? [i] : []);
     return orderTest(matrix.values,matrix.n,edges);
   }, [showOrder,scope,group,matrix]);
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    const img = ctx.createImageData(matrix.n, matrix.n);
-    matrix.values.forEach((v,i) => {
-      const level = Math.min(1, v / (matrix.max || 1));
-      img.data.set(Number.isFinite(v) ? [115+130*level,29+208*level,35+195*level,255] : [142,142,142,255], i*4);
-    });
+  const raster=useMemo(()=>{
+    const bitmap=document.createElement('canvas');
+    bitmap.width=bitmap.height=matrix.n;
+    const ctx=bitmap.getContext('2d')!;
+    const img=ctx.createImageData(matrix.n,matrix.n);
+    matrix.values.forEach((value,i)=>img.data.set(matrixColor(value/(matrix.max||1)),i*4));
     ctx.putImageData(img,0,0);
-  }, [matrix]);
+    return bitmap;
+  },[matrix]);
+  function paintMatrix(p:p5){
+    const c=p.drawingContext as CanvasRenderingContext2D;
+    c.imageSmoothingEnabled=false;c.drawImage(raster,0,0,p.width,p.height);
+    const x=(displayed.indexOf(b)+.5)*p.width/matrix.n,y=(displayed.indexOf(a)+.5)*p.height/matrix.n;
+    p.stroke('#a14739');p.strokeWeight(1);p.line(x,0,x,p.height);p.line(0,y,p.width,y);
+    p.noFill();p.stroke('#fff7d9');p.strokeWeight(2);p.circle(x,y,13);
+    p.stroke('#72333c');p.strokeWeight(1);p.circle(x,y,16);
+  }
   const format = (v: number) => Number.isFinite(v) ? v.toFixed(3) : '—';
   return <section className="similarity-study">
     <div className="study-fields"><label>{t('Porównaj','Compare')}<select value={scope} onChange={e => setScope(e.target.value)}>
@@ -76,9 +85,12 @@ export function Similarities({ all, poems, selected, groups, open, initialOrder 
     <FeaturedChart id="matrix" title={t('Podobieństwo wierszy','Poem similarity')+(group?' · '+group.title:'')}>
     <h3>{t('Macierz odległości','Distance matrix')}</h3>
     <p>{t('Te same teksty na obu osiach. Ciemniejsze pola oznaczają mniejszą odległość. Wybierz pole lub parę z list poniżej.', 'Both axes follow the same text order. Darker cells mean shorter distances. Choose a cell or use the selectors below.')}</p>
-    <canvas ref={canvas} width={matrix.n} height={matrix.n} role="img" aria-label={t('Macierz odległości','Distance matrix') + ' ' + matrix.n + ' × ' + matrix.n}
-      onClick={e => { const r=e.currentTarget.getBoundingClientRect(); const index = (x:number) => Math.min(matrix.n-1,Math.max(0,Math.floor(x*matrix.n)));
-        setLeft(displayed[index((e.clientY-r.top)/r.height)].id); setRight(displayed[index((e.clientX-r.left)/r.width)].id); }} />
+    <PlotCanvas className="matrix-canvas" ratio={1} label={t('Macierz odległości','Distance matrix')+' '+matrix.n+' × '+matrix.n} paint={paintMatrix}
+      pick={(x,y,w,h)=>{
+        const index=(v:number)=>Math.max(0,Math.min(matrix.n-1,Math.floor(v*matrix.n)));
+        setLeft(displayed[index(y/h)].id);setRight(displayed[index(x/w)].id);
+      }} scrub/>
+    <p className="matrix-readout" aria-live="polite"><strong>{a.title} ↔ {b.title}</strong> · {format(d)}</p>
     <small>{matrix.n} × {matrix.n}　·　0 — {format(matrix.max)}　·　{t('szary = brak wyniku','grey = unavailable')}</small>
     </FeaturedChart>
     <div className="study-fields">{[a,b].map((p,i)=><label key={i}>{i ? t('Kolumna','Column') : t('Wiersz macierzy','Matrix row')}

@@ -1,7 +1,10 @@
-import { glob, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, glob, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { build } from 'vite';
-const files = ['index.html', 'assets/**/*.{js,css}', 'images/**/*.jpg', 'audio/*.mp3', 'icons/*', 'icon*.png', 'manifest.json', 'interpretations/**/*.json'];
+// p5 looks up diagnostics by browser locale. Serve the bundled fallback with the app.
+const diagnosticFiles=['pl','pl-PL','en','en-US','en-GB'].map(locale=>locale+'.json');
+await Promise.all(diagnosticFiles.map(file=>copyFile('node_modules/p5/translations/en/extracted.json','dist/'+file)));
+const files = [...diagnosticFiles, 'index.html', 'assets/**/*.{js,css}', 'images/**/*.jpg', 'audio/*.mp3', 'icons/*', 'icon*.png', 'manifest.json', 'interpretations/**/*.json'];
 const manifestEntries = [];
 let size = 0;
 for await (const url of glob(files, { cwd: 'dist' })) {

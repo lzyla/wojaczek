@@ -1,11 +1,25 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { matrixColor } from './matrixPalette';
+import { PlotCanvas } from '../components/p5/PlotCanvas';
+import type p5 from 'p5';
 import { t } from '../../../services/guide/settings';
 import data from './featured-previews.json';
 
 export type MoreVisualId=typeof visualMethods[number][0];
 export type FeaturedId='rhyme'|'matrix'|'keywords'|'fractal'|MoreVisualId;
 export const featuredExample = data;
+
+const coverBranches=data.fractal.paths.map(([path,color])=>({path:new Path2D(path),color}));
+function treeCover(p:p5,progress:number){
+  p.background('#1b252b');
+  p.translate(p.width*.62,p.height*.54);p.scale(p.height/146);
+  p.rotate(-.07*(1-progress));p.noFill();p.stroke('#435254');p.strokeWeight(.5);
+  for(const r of [36,63,88])p.circle(0,0,r*2);
+  const ctx=p.drawingContext as CanvasRenderingContext2D;
+  ctx.lineWidth=.85;
+  for(const b of coverBranches){ctx.strokeStyle=b.color;ctx.stroke(b.path);}
+}
 
 function RhymePreview() {
   const y=(line:number)=>12+line*21;
@@ -26,7 +40,7 @@ function MatrixPreview() {
     const decoded=atob(pixels);
     for(let i=0;i<decoded.length;i++){
       const level=decoded.charCodeAt(i)/255;
-      image.data.set([115+130*level,29+208*level,35+195*level,255],i*4);
+      image.data.set(matrixColor(level),i*4);
     }
     ctx.putImageData(image,0,0);
   },[]);
@@ -34,7 +48,7 @@ function MatrixPreview() {
 }
 function KeynessPreview() {
   return <svg viewBox="0 0 156 82" aria-hidden="true"><path d="M78 4V75M5 75H151" fill="none" stroke="#a19c90" strokeWidth=".8"/>
-    {data.keywords.points.map(([x,y],i)=><circle key={i} cx={78+x*.71} cy={74-y*.66} r="1.65" fill={x>0?'#802d2a':'#285e75'}/>)}</svg>;
+    {data.keywords.points.map(([x,y],i)=><circle key={i} cx={78+x*.71} cy={74-y*.66} r="1.65" fill={x>0?'#ab526d':'#347570'}/>)}</svg>;
 }
 
 const visualMethods=[
@@ -60,6 +74,11 @@ export function FeaturedVisuals({open,toggle,choose,browse}:{open:boolean;toggle
     <h2 id="visual-picks-title"><button id="visual-picks-toggle" aria-expanded={open} aria-controls="visual-picks-list" onClick={toggle}>
       {t('Polecane wizualizacje','Featured visualisations')}<ChevronDown size={18}/></button></h2>
     <div id="visual-picks-list" className="visual-pick-grid" hidden={!open}>
+      <button className="visual-pick pick-fractal" onClick={()=>choose('fractal')}>
+        <div className="pick-copy"><strong>{t('Drzewo fraktalne','Fractal tree')}</strong><span>{data.fractal.count} {t('teksty archiwalne','archive texts')}</span></div>
+        <div aria-hidden="true" className="fractal-cover"><PlotCanvas ratio={1.45} label="" paint={treeCover} pulseKey="cover"/></div>
+        <ArrowUpRight className="pick-arrow" size={16}/>
+      </button>
       <button className="visual-pick pick-rhyme" onClick={()=>choose('rhyme')}>
         <div className="pick-copy"><strong>{t('Mapa rymów','Rhyme map')}</strong><span>„{data.rhyme.title}”</span></div>
         <RhymePreview/><ArrowUpRight className="pick-arrow" size={16}/>
@@ -72,10 +91,7 @@ export function FeaturedVisuals({open,toggle,choose,browse}:{open:boolean;toggle
         <div className="pick-art"><KeynessPreview/></div><div className="pick-copy"><strong>{t('Słowa kluczowe','Key words')}</strong>
           <span>{t('Wojaczek na tle 3 tomów','Wojaczek and 3 other volumes')}</span></div><ArrowUpRight className="pick-arrow" size={16}/>
       </button>
-      <button className="visual-pick pick-fractal" onClick={()=>choose('fractal')}>
-        <svg viewBox="-115 -115 230 230" aria-hidden="true">{data.fractal.paths.map(([d,color])=><path key={d} d={d} stroke={color} fill="none" strokeWidth="2"/>)}</svg>
-        <div className="pick-copy"><strong>{t('Drzewo fraktalne','Fractal tree')}</strong><span>{t('Seria archiwalna','Archive series')} · {data.fractal.count} {t('teksty','texts')}</span></div><ArrowUpRight className="pick-arrow" size={16}/>
-      </button>
+
     </div>
     <div hidden={!open}><details className="visual-directory" open={direct||undefined}>
       <summary ref={directory}>{t('Więcej wykresów','More charts')} <span>({visualMethods.length})</span></summary>

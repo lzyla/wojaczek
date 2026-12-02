@@ -1,6 +1,9 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { t } from '../../../../services/guide/settings';
 import { FeaturedChart } from '../../research/FeaturedChart';
+import { PlotCanvas } from '../p5/PlotCanvas';
+import { ZoomIn, ZoomOut } from 'lucide-react';
+import type p5 from 'p5';
 import { treeGeometry, type BranchRecord } from '../../research/fractalGeometry';
 
 export type ScalePoint={logWin:number;logFluc:number};
@@ -24,26 +27,58 @@ export function ScalingPlot({points}:{points?:ScalePoint[]}) {
 export function FractalTree({poems,onSelectPoem}:{poems:BranchRecord[];onSelectPoem?:(id:string)=>void}) {
   const branches=useMemo(()=>treeGeometry(poems),[poems]);
   const options=useMemo(()=>[...branches].sort((a,b)=>a.poem.title.localeCompare(b.poem.title,'pl')),[branches]);
-  const [id,setId]=useState('');
+  const [id,setId]=useState('sezon');
+  const [zoom,setZoom]=useState(false);
   const active=branches.find(b=>b.poem.id===id)??options[0];
   if(!active)return <p>{t('Brak wyników dla drzewa.','No results for the tree.')}</p>;
-  function pick(event:MouseEvent<SVGSVGElement>) {
-    const screen=event.currentTarget.getScreenCTM();
-    if(!screen)return;
-    const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(screen.inverse());
-    const nearest=branches.reduce((a,b)=>Math.hypot(point.x-b.x,point.y-b.y)<Math.hypot(point.x-a.x,point.y-a.y)?b:a);
-    if(Math.hypot(point.x-nearest.x,point.y-nearest.y)<18)setId(nearest.poem.id);
+  const scale=(w:number)=>w/(zoom?110:202);
+  function origin(w:number,h:number){
+    const s=scale(w);
+    return {x:w/2-(zoom?active.x*s*.78:0),y:h/2-(zoom?active.y*s*.78:0)};
   }
+  function pick(px:number,py:number,w:number,h:number){
+    const center=origin(w,h),s=scale(w);
+    const x=(px-center.x)/s,y=(py-center.y)/s;
+    const distance=(b:typeof active)=>Math.hypot(x-b.x,y-b.y);
+    const nearest=branches.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    if(distance(nearest)*s<=24)setId(nearest.poem.id);
+  }
+  function paint(p:p5,progress:number){
+    p.background('#1b252b');
+    const s=scale(p.width),center=origin(p.width,p.height);
+    p.translate(center.x,center.y);p.scale(s);
+    p.noFill();p.strokeWeight(.35);
+    const longest=Math.max(1,...branches.map(b=>b.poem.wordCount??0));
+    for(const n of [50,200,500]){
+      if(n>longest)continue;
+      const r=18+70*Math.sqrt(n/longest);
+      p.stroke('#414a4c');p.circle(0,0,r*2);
+    }
+    function branch(b:typeof active,highlight:boolean){
+      const [a,c,d,e]=b.stem;
+      p.noFill();p.stroke(highlight?'#fff5cf':b.color+(zoom?'66':'9c'));
+      p.strokeWeight(highlight?1.15:.42);
+      p.bezier(a[0],a[1],c[0],c[1],d[0],d[1],e[0],e[1]);
+      for(const f of b.forks)p.line(f.x,f.y,f.tx,f.ty);
+    }
+    for(const b of branches)branch(b,false);
+    branch(active,true);
+    p.fill('#1b252b');p.stroke('#fff1bd');p.strokeWeight(.8/s);p.circle(active.x,active.y,13/s);
+    if(progress<1){p.noFill();p.stroke(255,235,172,140*(1-progress));p.circle(active.x,active.y,(14+24*progress)/s);}
+    p.noStroke();p.fill('#fff1bd');p.circle(active.x,active.y,5/s);
+  }
+  const ZoomIcon=zoom?ZoomOut:ZoomIn;
   return <FeaturedChart id="fractal" title={t('Drzewo fraktalne','Fractal tree')}>
-    <figure><svg viewBox="-114 -114 228 228" className="fractal-tree" role="img" aria-label={t('Drzewo fraktalne','Fractal tree')+' · '+branches.length} onClick={pick}>
-    {[35,65,95].map(r=><circle key={r} r={r} fill="none" stroke="#e1d7c9" strokeWidth=".55"/>)}
-    {branches.map(b=><path key={b.poem.id} d={b.path} fill="none" stroke={b.color} strokeWidth=".75" opacity=".8"/>)}
-    <path d={active.path} fill="none" stroke="#362324" strokeWidth="1.2"/><circle cx={active.x} cy={active.y} r="2.8" fill="#fffdf8" stroke="#39272a"/>
-    </svg><figcaption>{t('Jedna gałąź odpowiada jednemu tekstowi. Długość zależy od liczby słów, rozgałęzienia od wartości H, a kolor od archiwalnej etykiety emocji. Dotknij końcówki lub wybierz tytuł.',
+    <figure className="tree-figure"><div className="tree-stage">
+      <PlotCanvas className="tree-canvas" ratio={1} label={t('Drzewo fraktalne','Fractal tree')+' · '+branches.length} paint={paint} pick={pick} pulseKey={active.poem.id}/>
+      <button type="button" className="tree-zoom" aria-pressed={zoom} aria-label={t('Zbliżenie gałęzi','Branch close-up')} onClick={()=>setZoom(!zoom)}><ZoomIcon size={18}/></button>
+      </div>
+      <div className="tree-readout" aria-live="polite"><strong>{active.poem.title}</strong><span>H = {active.poem.hurst}　·　DFA α = {active.poem.alpha??'—'}</span></div>
+      <figcaption>{t('Jedna gałąź odpowiada jednemu tekstowi. Długość zależy od liczby słów, rozgałęzienia od wartości H, a kolor od archiwalnej etykiety emocji. Dotknij końcówki lub wybierz tytuł.',
     'Each branch represents one text. Its length depends on word count, its branching on H, and its colour on the archival emotion label. Tap a tip or select a title.')}</figcaption></figure>
     <label>{t('Tekst na drzewie','Text on the tree')}<select value={active.poem.id} onChange={e=>setId(e.target.value)}>
     {options.map(b=><option key={b.poem.id} value={b.poem.id}>{b.poem.title}</option>)}</select></label>
-    <p aria-live="polite"><strong>{active.poem.title}</strong> · H = {active.poem.hurst} · DFA α = {active.poem.alpha??'—'} · {t('liczba wersów','lines')} {active.poem.lines}</p>
+    <p>{t('Liczba wersów','Lines')} · {active.poem.lines}　{t('Liczba słów','Words')} · {active.poem.wordCount??'—'}　{active.poem.emotion}</p>
     {onSelectPoem && <button className="verse-link" onClick={()=>onSelectPoem(active.poem.id)}>{t('Zobacz pomiar tego tekstu','View this text’s measurements')}</button>}
   </FeaturedChart>;
 }
