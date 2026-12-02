@@ -4,7 +4,7 @@ const gateway='https://ai-gateway.vercel.sh/v1';
 const model='nvidia/nemotron-3.5-lightning-free';
 let freeUntil=0;
 type Message={role:'assistant'|'user';content:string};
-const unavailable=()=>Response.json({error:'Bezpłatny model jest teraz niedostępny. Spróbuj ponownie później.'},{status:503});
+const unavailable=(stage:string)=>Response.json({error:'Bezpłatny model jest teraz niedostępny. Spróbuj ponownie później.'},{status:503,headers:{'X-AI-Status':stage}});
 
 export function hasGatewayIdentity(){
   return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL==='1');
@@ -23,21 +23,24 @@ async function isFree(){
 }
 
 export async function freeText(system:string,messages:Message[],maxTokens:number,signal:AbortSignal){
+  let stage='catalog';
   try{
-    if(!hasGatewayIdentity() || !await isFree())return unavailable();
+    if(!hasGatewayIdentity() || !await isFree())return unavailable(stage);
+    stage='identity';
     const token=process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
+    stage='request';
     const result=await fetch(gateway+'/chat/completions',{
-      method:'POST',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(55000)]),
+      method:'POST',redirect:'error',signal,
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
       body:JSON.stringify({model,stream:true,max_tokens:maxTokens,reasoning_effort:'none',
         messages:[{role:'system',content:system},...messages]}),
     });
     if(!result.ok){
       console.warn('AI Gateway status',result.status);
-      return result.status===429?Response.json({error:'Model osiągnął limit zapytań. Spróbuj ponownie później.'},{status:429}):unavailable();
+      return result.status===429?Response.json({error:'Model osiągnął limit zapytań. Spróbuj ponownie później.'},{status:429}):unavailable('gateway-'+result.status);
     }
     return new Response(result.body,{headers:{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store'}});
-  }catch{return unavailable();}
+  }catch{return unavailable(stage);}
 }
 
 export async function smallJson(req:Request):Promise<Record<string,unknown>|null>{
