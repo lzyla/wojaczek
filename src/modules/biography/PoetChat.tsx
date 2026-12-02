@@ -105,6 +105,7 @@ export const PoetChat = ({ embedded = false }: PoetChatProps) => {
             <div className="border border-ink/10 flex flex-col">
               {/* Handle + close */}
               <button
+                disabled={embedded}
                 onClick={() => setIsOpen(false)}
                 className="w-full pt-3 pb-2 flex flex-col items-center gap-2 border-b border-ink/8"
               >
@@ -122,8 +123,7 @@ export const PoetChat = ({ embedded = false }: PoetChatProps) => {
               {messages.length === 0 && (
                 <div className="px-6 py-4">
                   <p className="text-xs text-mist-dark leading-relaxed">
-                    Rozmowa z algorytmem, który przestudiował styl Wojaczka.
-                    To nie jest poeta. To echo.
+                    Możesz zapytać o życie Wojaczka lub porozmawiać z literacką postacią inspirowaną jego poezją.
                   </p>
                 </div>
               )}
@@ -180,6 +180,7 @@ export const PoetChat = ({ embedded = false }: PoetChatProps) => {
                       disabled={isLoading}
                     />
                     <button
+                      aria-label="Wyślij wiadomość"
                       onClick={sendMessage}
                       disabled={isLoading || !input.trim()}
                       className="w-10 h-10 border border-ink/15 flex items-center justify-center hover:bg-ink hover:text-white transition-colors disabled:opacity-30"

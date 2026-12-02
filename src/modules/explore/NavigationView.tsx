@@ -2,13 +2,11 @@ import { t, pointTitle } from '../../services/guide/settings';
 /// <reference types="vite/client" />
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'motion/react';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { Navigation, MapPin, X, Locate } from 'lucide-react';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
-
-const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 const PROXIMITY_THRESHOLD_METERS = 50;
 
@@ -45,8 +43,8 @@ const FallbackMap = ({ targetPoint, onClose, onOpen, onShow3d }: { onShow3d?: ()
 
 export const NavigationView = ({ targetPoint, onClose, onPointReached }: NavigationViewProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
-  const userMarker = useRef<mapboxgl.Marker | null>(null);
+  const map = useRef<maplibregl.Map | null>(null);
+  const userMarker = useRef<maplibregl.Marker | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [weakSignal, setWeakSignal] = useState(false);
@@ -58,54 +56,39 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
 
   // Initialize map
   useEffect(() => {
-    if (!mapContainer.current || !MAPBOX_TOKEN || !show3d || mapFailed) return;
-
-    mapboxgl.accessToken = MAPBOX_TOKEN;
+    if (!mapContainer.current || !show3d || mapFailed) return;
 
     try {
-      map.current = new mapboxgl.Map({
+      map.current = new maplibregl.Map({
       container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/satellite-streets-v12',
+      style: 'https://tiles.openfreemap.org/styles/liberty',
       center: [targetPoint.lng, targetPoint.lat],
       zoom: 15.5,
       pitch: 60,
       bearing: -20,
-      attributionControl: true,
+      attributionControl: false,
       });
     } catch {
       setMapFailed(true);
       return;
     }
-    map.current.on('error', () => { if (!map.current?.isStyleLoaded()) setMapFailed(true); });
+    map.current.on('error', () => { if (!map.current?.getStyle()?.layers?.length) setMapFailed(true); });
 
-    map.current.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
+    map.current.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
+    map.current.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     map.current.on('load', () => {
       const m = map.current!;
 
-      // 3D terrain
-      m.addSource('mapbox-dem', {
+      m.addSource('terrain', {
         type: 'raster-dem',
-        url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-        tileSize: 512,
+        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+        encoding: 'terrarium',
+        tileSize: 256,
+        maxzoom: 14,
+        attribution: 'Elevation data © Mapzen contributors',
       });
-      m.setTerrain({ source: 'mapbox-dem', exaggeration: 1.5 });
-
-      // 3D buildings
-      m.addLayer({
-        id: '3d-buildings',
-        source: 'composite',
-        'source-layer': 'building',
-        filter: ['==', 'extrude', 'true'],
-        type: 'fill-extrusion',
-        minzoom: 14,
-        paint: {
-          'fill-extrusion-color': '#aaa',
-          'fill-extrusion-height': ['get', 'height'],
-          'fill-extrusion-base': ['get', 'min_height'],
-          'fill-extrusion-opacity': 0.5,
-        },
-      });
+      m.setTerrain({ source: 'terrain', exaggeration: 1.5 });
 
       // Trail line connecting all points
       const allCoords = points.map(p => [p.lng, p.lat]);
@@ -122,10 +105,10 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
         type: 'line',
         source: 'trail',
         paint: {
-          'line-color': '#ffffff',
+          'line-color': '#9b3530',
           'line-width': 2,
           'line-dasharray': [2, 2],
-          'line-opacity': 0.5,
+          'line-opacity': 0.85,
         },
       });
     });
@@ -133,13 +116,13 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
     // Target marker (big red)
     const targetEl = document.createElement('div');
     targetEl.style.cssText = 'width:28px;height:28px;background:#c23030;border-radius:50%;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.5);';
-    new mapboxgl.Marker(targetEl).setLngLat([targetPoint.lng, targetPoint.lat]).addTo(map.current);
+    new maplibregl.Marker(targetEl).setLngLat([targetPoint.lng, targetPoint.lat]).addTo(map.current);
 
     // Other points (small)
     points.filter(p => p.id !== targetPoint.id).forEach(p => {
       const el = document.createElement('div');
       el.style.cssText = 'width:14px;height:14px;background:rgba(255,255,255,0.7);border-radius:50%;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3);';
-      new mapboxgl.Marker(el).setLngLat([p.lng, p.lat]).addTo(map.current!);
+      new maplibregl.Marker(el).setLngLat([p.lng, p.lat]).addTo(map.current!);
     });
 
     return () => { map.current?.remove(); map.current = null; userMarker.current = null; };
@@ -158,7 +141,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
       if (!userMarker.current) {
         const el = document.createElement('div');
         el.style.cssText = 'width:16px;height:16px;background:#3b82f6;border-radius:50%;border:3px solid white;box-shadow:0 0 10px rgba(59,130,246,0.5);';
-        userMarker.current = new mapboxgl.Marker(el).setLngLat([lng, lat]).addTo(map.current);
+        userMarker.current = new maplibregl.Marker(el).setLngLat([lng, lat]).addTo(map.current);
       } else {
         userMarker.current.setLngLat([lng, lat]);
       }
@@ -189,8 +172,8 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
     return () => navigator.geolocation.clearWatch(watchId);
   }, [targetPoint, onPointReached, handleLocationUpdate]);
 
-  if (!MAPBOX_TOKEN || !show3d || mapFailed) {
-    return <><p role="status" className="relative z-10 text-center">{weakSignal ? t("Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.", "Weak GPS signal. You can open the stop manually.") : ''}</p><FallbackMap onShow3d={MAPBOX_TOKEN && !mapFailed && navigator.onLine ? () => setShow3d(true) : undefined} onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
+  if (!show3d || mapFailed) {
+    return <><p role="status" className="relative z-10 text-center">{weakSignal ? t("Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.", "Weak GPS signal. You can open the stop manually.") : ''}</p><FallbackMap onShow3d={!mapFailed && navigator.onLine ? () => setShow3d(true) : undefined} onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
   }
 
   return (
@@ -207,6 +190,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
       <div className="absolute top-4 left-4 z-10">
         <button
           onClick={onClose}
+          aria-label={t("Zamknij mapę 3D", "Close 3D map")}
           className="w-10 h-10 bg-white/90 backdrop-blur rounded-full shadow-lg flex items-center justify-center"
         >
           <X size={18} />

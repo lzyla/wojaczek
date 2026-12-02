@@ -176,11 +176,6 @@
     animation: ken-burns-3 18s ease-in-out infinite;
   }
 
-  /* Hide Mapbox logo */
-  .mapboxgl-ctrl-logo {
-    display: none !important;
-  }
-
   .glass {
     background: rgba(255, 255, 255, 0.65);
     backdrop-filter: blur(16px);

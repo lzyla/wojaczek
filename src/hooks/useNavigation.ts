@@ -51,6 +51,7 @@ export function useNavigation(points: Point[]) {
     try {
       const url = new URL(location.href);
       if (state.currentView === 'archive') url.searchParams.set('widok', 'archiwum');
+      else if (url.searchParams.get('widok') === 'generator' && state.currentView !== 'generate') url.searchParams.delete('widok');
       else if (url.searchParams.get('widok') === 'badania' && state.currentView !== 'datamining') url.searchParams.delete('widok');
       else if (url.searchParams.get('widok') === 'archiwum') url.searchParams.delete('widok');
       if (url.href !== location.href) history.replaceState(history.state, '', url);
