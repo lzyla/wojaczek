@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
 import { t, pointDescription, pointTitle } from '../../../services/guide/settings';
-import { TrailArchive } from '../../archive/ArchiveFigure';
 import { motion } from 'motion/react';
 import { X, Clock, Layers, Navigation } from 'lucide-react';
 import { StopScene } from './StopScene';
@@ -50,18 +49,6 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
           <X size={14} />
         </button>
 
-        {/* Hero image */}
-        {point.scene === 'bench' ? <div className="mx-4 mt-4">
-          <StopScene key={point.id} point={point} />
-        </div> : <div className="aspect-[3/2] overflow-hidden mx-4 mt-2 rounded-xl">
-          <img
-            src={point.imageUrl}
-            alt={pointTitle(point)}
-            className="w-full h-full object-cover object-center"
-            referrerPolicy="no-referrer"
-          />
-        </div>}
-
         <div className="p-6 space-y-5">
           {/* Title & category */}
           <div>
@@ -83,16 +70,7 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
 
           {/* Description */}
           <p className="text-sm leading-relaxed opacity-70">{pointDescription(point)}</p>
-      <TrailArchive place={point.title} />
-
-          {/* All media blocks - fully visible */}
-          {point.media && point.media.length > 0 && (
-            <div className="space-y-6">
-              {point.media.map((block, i) => (
-                <MediaBlockRenderer key={i} block={block} />
-              ))}
-            </div>
-          )}
+          <StopScene key={point.id} point={point} />
 
           {/* Navigate button */}
           <motion.button
@@ -101,6 +79,15 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
             className="w-full py-4 bg-ink text-white label-ui no-radius flex items-center justify-center gap-3 hover:bg-ink/80 transition-colors"
           >
             <Navigation size={14} />{t("Nawiguj do tego miejsca", "Walk to this stop")}</motion.button>
+
+          {/* All media blocks - fully visible */}
+          {point.media && point.media.length > 0 && (
+            <div className="space-y-6">
+              {point.media.filter(block => !(block.type === 'map' && block.lat === point.lat && block.lng === point.lng)).map((block, i) => (
+                <MediaBlockRenderer key={i} block={block} />
+              ))}
+            </div>
+          )}
 
           <div className="h-4" />
         </div>

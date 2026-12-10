@@ -1,5 +1,5 @@
-import { streetViewLabel, streetViewParams } from './components/StopScene';
-import { language, t, pointTitle } from '../../services/guide/settings';
+import { StopScene } from './components/StopScene';
+import { t, pointTitle } from '../../services/guide/settings';
 /// <reference types="vite/client" />
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'motion/react';
@@ -25,51 +25,13 @@ interface NavigationViewProps {
   onPointReached: (point: Point) => void;
 }
 
-function GoogleTrailMap({ stop, previous }: { stop: Point; previous?: Point }) {
-  const [mode, setMode] = useState<'directions' | 'streetview' | null>(null);
-  const key = import.meta.env.VITE_GOOGLE_MAPS_EMBED_KEY;
-  if (!key || !navigator.onLine) return null;
-
-  const coords = (point: Point) => `${point.lat},${point.lng}`;
-  const params = new URLSearchParams({ key, language });
-  const walking = t('Trasa piesza od poprzedniego przystanku', 'Walking route from the previous stop');
-  if (mode === 'directions' && previous) {
-    params.set('origin', coords(previous));
-    params.set('destination', coords(stop));
-    params.set('mode', 'walking');
-  } else if (mode === 'streetview') {
-    for (const [name, value] of Object.entries(streetViewParams(stop))) params.set(name, value);
-  }
-  return (
-    <section className="w-full mb-4">
-      <div className="flex flex-wrap justify-center gap-2">
-        {previous && <button className="btn-square px-3 py-2" aria-pressed={mode === 'directions'}
-          onClick={() => setMode(mode === 'directions' ? null : 'directions')}>{walking}</button>}
-        <button className="btn-square px-3 py-2" aria-pressed={mode === 'streetview'}
-          onClick={() => setMode(mode === 'streetview' ? null : 'streetview')}>{streetViewLabel(stop)}</button>
-      </div>
-      {mode && <iframe className="mt-3 w-full border-0" height="280" allowFullScreen
-        title={`${mode === 'directions' ? walking : streetViewLabel(stop)} · ${pointTitle(stop)}`}
-        referrerPolicy="strict-origin-when-cross-origin"
-        src={`https://www.google.com/maps/embed/v1/${mode}?${params}`} />}
-    </section>
-  );
-}
-
-const FallbackMap = ({ targetPoint, previous, onClose, onOpen, onShow3d }: { previous?: Point; onShow3d?: () => void; targetPoint: Point; onClose: () => void; onOpen: () => void }) => (
-  <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-white p-8 text-center">
-    <MapPin size={48} className="text-seal mb-6 mt-auto shrink-0" />
+const FallbackMap = ({ targetPoint, onClose, onOpen, onShow3d }: { onShow3d?: () => void; targetPoint: Point; onClose: () => void; onOpen: () => void }) => (
+  <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-white px-5 py-5 text-center">
+    <MapPin size={24} className="text-seal mb-2 shrink-0" />
     <h2 className="text-2xl font-cormorant font-bold mb-4">{pointTitle(targetPoint)}</h2>
-    <p className="text-sm opacity-60 mb-8">{t("Otwórz trasę pieszą albo przejdź do opisu miejsca.", "Open walking directions or read about this stop.")}</p>
-    <GoogleTrailMap key={targetPoint.id} stop={targetPoint} previous={previous} />
-    <a
-      href={`https://www.google.com/maps/dir/?api=1&destination=${targetPoint.lat},${targetPoint.lng}&travelmode=walking`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="w-full py-4 bg-ink text-white label-ui no-radius mb-4 block text-center"
-    >{t("Otwórz w Google Maps", "Open in Google Maps")}</a>
+    <StopScene key={targetPoint.id} point={targetPoint} navigating />
+    <button onClick={onOpen} className="w-full my-3 py-4 bg-ink text-white label-ui">{t("Otwórz miejsce", "Open place")}</button>
     {onShow3d && <button onClick={onShow3d} className="w-full py-4 btn-square label-ui">{t('Otwórz mapę 3D', 'Open 3D map')}</button>}
-    <button onClick={onOpen} className="w-full py-4 label-ui">{t("Otwórz miejsce", "Open place")}</button>
     <button onClick={onClose} className="w-full mb-auto py-4 btn-square no-radius label-ui">{t("Zamknij", "Close")}</button>
   </div>
 );
@@ -206,7 +168,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
   }, [targetPoint, onPointReached, handleLocationUpdate]);
 
   if (!show3d || mapFailed) {
-    return <><p role="status" className="relative z-10 text-center">{weakSignal ? t("Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.", "Weak GPS signal. You can open the stop manually.") : ''}</p><FallbackMap previous={points[points.findIndex(p => p.id === targetPoint.id) - 1]} onShow3d={!mapFailed && navigator.onLine ? () => setShow3d(true) : undefined} onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
+    return <><p role="status" className="relative z-10 text-center">{weakSignal ? t("Słaby sygnał GPS. Możesz otworzyć miejsce ręcznie.", "Weak GPS signal. You can open the stop manually.") : ''}</p><FallbackMap onShow3d={!mapFailed && navigator.onLine ? () => setShow3d(true) : undefined} onOpen={() => onPointReached(targetPoint)} targetPoint={targetPoint} onClose={onClose} /></>;
   }
 
   return (

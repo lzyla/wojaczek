@@ -1,9 +1,7 @@
 import { StopScene } from './components/StopScene';
 import { t, pointTitle, pointDescription } from '../../services/guide/settings';
-import { TrailArchive } from '../archive/ArchiveFigure';
 import { motion } from 'motion/react';
 import { Camera, Clock, Layers, X } from 'lucide-react';
-import { MiniMap } from './components/MiniMap';
 import { MediaBlockRenderer } from './components/MediaBlocks';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
@@ -37,21 +35,6 @@ export const DetailView = ({
     exit={{ opacity: 0, y: 20 }}
     className="space-y-8"
   >
-    {/* Map - full width, no margins */}
-    <div className="-mx-8">
-      <MiniMap lat={point.lat} lng={point.lng} />
-    </div>
-
-    {/* Featured image - rounded corners */}
-    {!point.scene && <div className="rounded-xl overflow-hidden shadow-sm">
-      <img
-        src={point.imageUrl}
-        alt={pointTitle(point)}
-        className="w-full aspect-[4/3] object-cover object-center"
-        referrerPolicy="no-referrer"
-      />
-    </div>}
-
     {/* Data badges */}
     <div className="flex items-center gap-6">
       <div className="flex items-center gap-2">
@@ -72,13 +55,11 @@ export const DetailView = ({
 
     {/* Short description */}
     <p className="text-sm leading-relaxed opacity-70">{pointDescription(point)}</p>
-      {point.scene ? <div className="space-y-4">
-        <StopScene key={point.id} point={point} />
-        {narration && <MediaBlockRenderer key={narration.url} block={narration} />}
-        {nextStop && <button className="w-full py-4 btn-square" onClick={() => onWalkTo(nextStop)}>
-          {t('Idź dalej · ', 'Walk on · ')}{pointTitle(nextStop)}
-        </button>}
-      </div> : <TrailArchive place={point.title} />}
+    <StopScene key={point.id} point={point} />
+    {narration && <MediaBlockRenderer key={narration.url} block={narration} />}
+    {nextStop && <button className="w-full py-4 btn-square" onClick={() => onWalkTo(nextStop)}>
+      {t('Idź dalej · ', 'Walk on · ')}{pointTitle(nextStop)}
+    </button>}
 
     {point.arExperience && (
       <div className="rounded-2xl border border-seal/15 bg-seal/[0.04] p-5">
@@ -103,12 +84,12 @@ export const DetailView = ({
       {!aiReflection&&<button className="min-h-11 underline" disabled={isGenerating} onClick={onGenerate}>{isGenerating?t('Tworzenie…','Writing…'):t('Wygeneruj refleksję AI','Generate an AI reflection')}</button>}
     </section>
     {/* Narrator / Audio Player */}
-    {!point.scene && narration && <MediaBlockRenderer block={narration} />}
+
 
     {/* Dynamic media blocks */}
     {point.media && point.media.length > 0 && (
       <div className="space-y-10 pt-4">
-        {point.media.filter(block => block !== narration).map((block, i) => (
+        {point.media.filter(block => block !== narration && !(block.type === 'map' && block.lat === point.lat && block.lng === point.lng)).map((block, i) => (
           <motion.div
             key={i}
             initial={{ opacity: 0, y: 15 }}

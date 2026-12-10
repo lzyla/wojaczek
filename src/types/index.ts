@@ -19,7 +19,7 @@ export interface ArExperience {
 }
 
 export interface Point {
-  scene?: 'home' | 'bench';
+  scene?: 'home' | 'bench' | 'square' | 'school' | 'culture' | 'park' | 'street';
   title_en?: string;
   description_en?: string;
   id: string;
