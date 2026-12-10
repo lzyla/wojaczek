@@ -1,6 +1,6 @@
 import { guideTitle, institution, switchLanguage, t } from './services/guide/settings';
 import { recordTrailEvent } from './services/guide/analytics';
-import { useCallback, useRef, lazy, Suspense } from 'react';
+import { useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useNavigation } from './hooks/useNavigation';
 import { useAiReflection } from './hooks/useAiReflection';
@@ -34,10 +34,12 @@ export default function App() {
   const { view, archivePath, researchId, poemId: initialPoemId } = screen;
   const { aiReflection, error, isGenerating, generate, reset } = useAiReflection();
   const menuDialog = useRef<HTMLDialogElement>(null);
-  const controls = { ...historyControls,
-    goBack: () => { reset(); historyControls.goBack(); },
-    goForward: () => { reset(); historyControls.goForward(); },
-  };
+  useEffect(() => {
+    if (restored) {
+      reset();
+      menuDialog.current?.close();
+    }
+  }, [screen, restored, reset]);
 
   const openPreview = useCallback((p: Point) => navigateTo('trail', { previewId: p.id }), [navigateTo]);
   const handlePointSelect = (p: Point) => {
@@ -77,7 +79,7 @@ export default function App() {
 
 {/* vertical label removed for mobile */}
 
-      <Header historyControls={controls}
+      <Header historyControls={historyControls}
         onLanguageClick={() => switchLanguage({
           view, pointId: selectedPoint?.id, onTrail: Boolean(screen.onTrail),
           archivePath, returnToArchive: Boolean(screen.returnToArchive),
@@ -95,7 +97,7 @@ export default function App() {
             <button className="btn-square px-5 py-3" onClick={() => navigateTo('trail')}>{t('Ścieżka', 'Walking trail')}</button>
           </section>}
           {view === 'list' && !institution && <ListView onSelectPoint={handlePointSelect} onShowMockups={() => navigateTo('gallery')} onNavigate={navigateTo} />}
-          {view === 'trail' && <TrailView onStart={handleStartTrail} historyControls={controls} previewId={screen.previewId}
+          {view === 'trail' && <TrailView onStart={handleStartTrail} historyControls={historyControls} previewId={screen.previewId}
             onPreview={openPreview} />}
           {view === 'navigation' && selectedPoint && (
             <NavigationView

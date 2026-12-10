@@ -265,9 +265,12 @@ test('screen history restores the stop preview and drops forward history on a ne
   const preview = page.getByRole('dialog', { name: 'Dom Rodzinny' });
   await preview.getByRole('button', { name: /Idź dalej · Pomnik/ }).click();
   await expect(page.getByRole('heading', { name: 'Pomnik Rafała Wojaczka', exact: true })).toBeVisible();
-  await button('Poprzedni ekran').click();
+  await page.goBack();
   await expect(preview).toBeVisible();
   await preview.getByRole('button', { name: 'Dalej w historii' }).click();
+  await expect(page.getByRole('heading', { name: 'Pomnik Rafała Wojaczka', exact: true })).toBeVisible();
+  await button('Poprzedni ekran').click();
+  await page.goForward();
   await expect(page.getByRole('heading', { name: 'Pomnik Rafała Wojaczka', exact: true })).toBeVisible();
   await button('Poprzedni ekran').click();
   await preview.getByRole('button', { name: 'Nawiguj do tego miejsca' }).click();

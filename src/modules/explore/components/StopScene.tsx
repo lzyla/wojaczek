@@ -50,7 +50,7 @@ const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_EMBED_KEY;
 
 function EmbeddedMap({ mode, params, title }: { mode: string; params: Record<string, string>; title: string }) {
   const query = new URLSearchParams({ key: mapsKey, language, ...params });
-  return <iframe title={title} className="stop-frame" referrerPolicy="strict-origin-when-cross-origin"
+  return <iframe key={mode + query.toString()} title={title} className="stop-frame" referrerPolicy="strict-origin-when-cross-origin"
     allowFullScreen src={'https://www.google.com/maps/embed/v1/' + mode + '?' + query} />;
 }
 

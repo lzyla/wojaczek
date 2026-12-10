@@ -12,22 +12,14 @@ export interface Screen {
   poemId?: string;
 }
 
-export interface NavigationState {
-  entries: Screen[];
+export interface GuideEntry {
+  session: string;
   index: number;
-  restored: boolean;
+  screen: Screen;
 }
 
-export function navigate(state: NavigationState, screen: Screen): NavigationState {
-  const current = state.entries[state.index];
-  if (current.view === screen.view && current.pointId === screen.pointId &&
-      current.previewId === screen.previewId && current.onTrail === screen.onTrail &&
-      current.returnToArchive === screen.returnToArchive && current.archivePath === screen.archivePath &&
-      current.researchId === screen.researchId && current.poemId === screen.poemId) return state;
-  return { entries: [...state.entries.slice(0, state.index + 1), screen], index: state.index + 1, restored: false };
-}
-
-export function move(state: NavigationState, offset: number): NavigationState {
-  const index = state.index + offset;
-  return index < 0 || index >= state.entries.length ? state : { ...state, index, restored: true };
+export function sameScreen(a: Screen, b: Screen) {
+  return a.view === b.view && a.pointId === b.pointId && a.previewId === b.previewId &&
+    a.onTrail === b.onTrail && a.returnToArchive === b.returnToArchive &&
+    a.archivePath === b.archivePath && a.researchId === b.researchId && a.poemId === b.poemId;
 }
