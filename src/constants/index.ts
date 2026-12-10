@@ -57,8 +57,8 @@ export const POINTS: Point[] = [
     title_en: "Rafał Wojaczek monument",
     description_en: "Unveiled on 13 May 2022, this bronze sculpture by Maciej Paździor stands in central Mikołów.",
     category: t("KULTURA", "CULTURE"),
-    lat: 50.1696,
-    lng: 18.9049,
+    lat: 50.169595,
+    lng: 18.9048505,
     description: "Brązowy pomnik poety autorstwa rzeźbiarza Macieja Paździora, odsłonięty 13 maja 2022 roku w centrum Mikołowa.",
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
     imageUrl: "/images/wojaczek-tablica.jpg",
@@ -73,7 +73,7 @@ export const POINTS: Point[] = [
       { type: 'poem', title: 'Sezon', content: 'Znowu jest sezon na śmierć\nZnowu jest sezon na krew\nZnowu jest sezon na to\nCo w nas jest najgorsze', background: '#1a1a1a' },
       { type: 'audio', url: '/audio/miejsce-pomnik.mp3', title: 'Narracja — Pomnik Rafała Wojaczka' },
       { type: 'audio', url: '/audio/wojaczek-wiersz.mp3', title: 'Wojaczek — czytanie wiersza' },
-      { type: 'map', lat: 50.1696, lng: 18.9049, zoom: 18 },
+      { type: 'map', lat: 50.169595, lng: 18.9048505, zoom: 18 },
     ]
   },
   {
