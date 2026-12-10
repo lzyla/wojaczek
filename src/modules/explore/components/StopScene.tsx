@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import { Camera, Footprints, LocateFixed, Map as MapIcon, ScanEye } from 'lucide-react';
 import { ArchiveFigure } from '../../archive/ArchiveFigure';
 import { trailImages } from '../../archive/collection';
@@ -6,6 +6,8 @@ import { useData } from '../../../services/data/dataService';
 import { institution, language, pointTitle, t } from '../../../services/guide/settings';
 import type { Point } from '../../../types';
 import { MiniMap } from './MiniMap';
+
+const StopMap3D = lazy(() => import('./StopMap3D'));
 
 interface Panorama {
   caption: string;
@@ -125,7 +127,9 @@ export function StopScene({ point, navigating = false }: { point: Point; navigat
   const frame = point.scene && scenes[point.scene];
   const photo = Boolean(archive || bench || !frame);
   const [selected, setSelected] = useState<Mode>(navigating ? (previous ? 'walk' : 'map') : photo ? 'photo' : 'panorama');
-  const [satellite, setSatellite] = useState(false);
+  const [mapType, setMapType] = useState<'roadmap' | 'satellite' | '3d'>('roadmap');
+  const [unavailable3D, setUnavailable3D] = useState(false);
+  const onUnavailable = useCallback(() => { setUnavailable3D(true); setMapType('roadmap'); }, []);
   const google = Boolean(online && mapsKey);
   const mode = !google && (selected === 'walk' || selected === 'panorama') ? (photo ? 'photo' : 'map') : selected;
   const options = [
@@ -149,13 +153,20 @@ export function StopScene({ point, navigating = false }: { point: Point; navigat
           frame.params && <EmbeddedMap mode="streetview" title={'Street View · ' + title} params={frame.params} />}
         {bench && <p className="mt-2 text-sm">{t('Kamera stała około 8 m od miejsca, gdzie w 2022 roku ustawiono ławkę.', 'The camera was about 8 m from the site where the bench was installed in 2022.')}</p>}
       </>}
-      {mode === 'map' && (google ? <>
-        <div className="mb-2 flex gap-2">{[false,true].map(value => <button key={String(value)} className="stop-action" aria-pressed={satellite === value} onClick={() => setSatellite(value)}>
-          {value ? t('Satelita', 'Satellite') : t('Plan ulic', 'Street map')}</button>)}</div>
-        <EmbeddedMap mode="place" title={t('Mapa miejsca', 'Stop map') + ' · ' + title}
-          params={{ q: coords(point), center: coords(point), zoom: '18', maptype: satellite ? 'satellite' : 'roadmap' }} />
-      </> : online ? <MiniMap lat={point.lat} lng={point.lng} interactive /> :
-        <p className="text-sm">{t('Położenie przystanku', 'Stop coordinates')} · {point.lat.toFixed(5)}, {point.lng.toFixed(5)}</p>)}
+      {mode === 'map' && (online ? <>
+        <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={t('Rodzaj mapy', 'Map type')}>
+          <button type="button" className="stop-action" aria-pressed={mapType === 'roadmap'} onClick={() => setMapType('roadmap')}>{t('Plan ulic', 'Street map')}</button>
+          {google && <button type="button" className="stop-action" aria-pressed={mapType === 'satellite'} onClick={() => setMapType('satellite')}>{t('Satelita', 'Satellite')}</button>}
+          <button type="button" className="stop-action" disabled={unavailable3D} aria-pressed={mapType === '3d'} onClick={() => setMapType('3d')}>3D</button>
+        </div>
+        {unavailable3D && <p role="status" className="mb-2 text-sm">{t('Widok 3D jest niedostępny. Wyświetlam plan ulic.', '3D view is unavailable. Showing the street map.')}</p>}
+        {mapType === '3d' ? <div className="stop-frame overflow-hidden">
+          <Suspense fallback={<p className="p-3 text-sm">{t('Ładowanie mapy 3D…', 'Loading 3D map…')}</p>}>
+            <StopMap3D targetPoint={point} onUnavailable={onUnavailable} />
+          </Suspense>
+        </div> : google ? <EmbeddedMap mode="place" title={t('Mapa miejsca', 'Stop map') + ' · ' + title}
+          params={{ q: coords(point), center: coords(point), zoom: '18', maptype: mapType }} /> : <MiniMap lat={point.lat} lng={point.lng} interactive />}
+      </> : <p className="text-sm">{t('Położenie przystanku', 'Stop coordinates')} · {point.lat.toFixed(5)}, {point.lng.toFixed(5)}</p>)}
       {mode === 'walk' && <WalkingRoute point={point} previous={previous} />}
       {!online && <p className="mt-2 text-sm">{t('Mapa i trasy piesze wymagają internetu.', 'Maps and walking directions require an internet connection.')}</p>}
     </div>

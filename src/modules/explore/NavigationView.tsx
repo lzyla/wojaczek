@@ -1,13 +1,13 @@
 import { StopScene } from './components/StopScene';
 import { t, pointTitle } from '../../services/guide/settings';
 /// <reference types="vite/client" />
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion } from 'motion/react';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
 import { Navigation, MapPin, X, Locate } from 'lucide-react';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
+
+const StopMap3D = lazy(() => import('./components/StopMap3D'));
 
 const PROXIMITY_THRESHOLD_METERS = 50;
 
@@ -38,9 +38,6 @@ const FallbackMap = ({ targetPoint, onClose, onOpen, onShow3d }: { onShow3d?: ()
 );
 
 export const NavigationView = ({ targetPoint, onClose, onPointReached, autoOpen }: NavigationViewProps) => {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<maplibregl.Map | null>(null);
-  const userMarker = useRef<maplibregl.Marker | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [weakSignal, setWeakSignal] = useState(false);
@@ -49,85 +46,7 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached, autoOpen 
 
   const [show3d, setShow3d] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
-
-  // Initialize map
-  useEffect(() => {
-    if (!mapContainer.current || !show3d || mapFailed) return;
-
-    try {
-      map.current = new maplibregl.Map({
-      container: mapContainer.current,
-      style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: [targetPoint.lng, targetPoint.lat],
-      zoom: 15.5,
-      pitch: 60,
-      bearing: -20,
-      attributionControl: false,
-      });
-    } catch {
-      setMapFailed(true);
-      return;
-    }
-    map.current.on('error', () => { if (!map.current?.getStyle()?.layers?.length) setMapFailed(true); });
-
-    map.current.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
-    map.current.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
-
-    map.current.on('load', () => {
-      const m = map.current!;
-
-      m.addSource('terrain', {
-        type: 'raster-dem',
-        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-        encoding: 'terrarium',
-        tileSize: 256,
-        maxzoom: 14,
-        attribution: 'Elevation data © Mapzen contributors',
-      });
-      m.setTerrain({ source: 'terrain', exaggeration: 1.5 });
-
-      // Trail line connecting all points
-      const allCoords = points.map(p => [p.lng, p.lat]);
-      m.addSource('trail', {
-        type: 'geojson',
-        data: {
-          type: 'Feature',
-          properties: {},
-          geometry: { type: 'LineString', coordinates: allCoords },
-        },
-      });
-      m.addLayer({
-        id: 'trail-line',
-        type: 'line',
-        source: 'trail',
-        paint: {
-          'line-color': '#9b3530',
-          'line-width': 2,
-          'line-dasharray': [2, 2],
-          'line-opacity': 0.85,
-        },
-      });
-    });
-
-    const active = new maplibregl.Marker({ color: '#c23030', scale: 1.15 });
-    const pin = active.getElement();
-    pin.classList.add('trail-pin-active');
-    pin.title = t('Wybrany przystanek: ', 'Selected stop: ') + pointTitle(targetPoint);
-    pin.setAttribute('role', 'img');
-    pin.setAttribute('aria-label', pin.title);
-    active.setLngLat([targetPoint.lng, targetPoint.lat]).addTo(map.current);
-
-    points.filter(p => p.id !== targetPoint.id).forEach(p => {
-      const element = document.createElement('div');
-      element.className = 'trail-pin-other';
-      element.title = pointTitle(p);
-      element.setAttribute('role', 'img');
-      element.setAttribute('aria-label', element.title);
-      new maplibregl.Marker({ element }).setLngLat([p.lng, p.lat]).addTo(map.current!);
-    });
-
-    return () => { map.current?.remove(); map.current = null; userMarker.current = null; };
-  }, [targetPoint, points, show3d, mapFailed]);
+  const onUnavailable = useCallback(() => setMapFailed(true), []);
 
   // Handle location update
   const handleLocationUpdate = useCallback((lat: number, lng: number) => {
@@ -142,19 +61,6 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached, autoOpen 
       onPointReached(targetPoint);
     }
   }, [targetPoint, onPointReached, autoOpen]);
-
-  useEffect(() => {
-    if (!map.current || !userLocation) return;
-    if (!userMarker.current) {
-      const element = document.createElement('div');
-      element.className = 'trail-pin-gps';
-      element.setAttribute('role', 'img');
-      element.setAttribute('aria-label', t('Twoja pozycja GPS', 'Your GPS position'));
-      userMarker.current = new maplibregl.Marker({ element }).setLngLat([userLocation.lng, userLocation.lat]).addTo(map.current);
-    } else {
-      userMarker.current.setLngLat([userLocation.lng, userLocation.lat]);
-    }
-  }, [show3d, mapFailed, userLocation, targetPoint, points]);
 
   // Watch user location — Web Geolocation API
   useEffect(() => {
@@ -188,7 +94,9 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached, autoOpen 
       exit={{ opacity: 0 }}
       className="absolute inset-0 z-50"
     >
-      <div ref={mapContainer} style={{ width: '100%', height: '100%' }} />
+      <Suspense fallback={<p>{t('Ładowanie mapy 3D…', 'Loading 3D map…')}</p>}>
+        <StopMap3D targetPoint={targetPoint} userLocation={userLocation} onUnavailable={onUnavailable} />
+      </Suspense>
 
       {/* Close button */}
       <div className="absolute top-4 left-4 z-10">
