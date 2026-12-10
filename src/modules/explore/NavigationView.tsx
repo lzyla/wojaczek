@@ -1,4 +1,4 @@
-import { streetViewParams } from './components/StopScene';
+import { streetViewLabel, streetViewParams } from './components/StopScene';
 import { language, t, pointTitle } from '../../services/guide/settings';
 /// <reference types="vite/client" />
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -45,11 +45,11 @@ function GoogleTrailMap({ stop, previous }: { stop: Point; previous?: Point }) {
       <div className="flex flex-wrap justify-center gap-2">
         {previous && <button className="btn-square px-3 py-2" aria-pressed={mode === 'directions'}
           onClick={() => setMode(mode === 'directions' ? null : 'directions')}>{walking}</button>}
-        {stop.scene !== 'bench' && <button className="btn-square px-3 py-2" aria-pressed={mode === 'streetview'}
-          onClick={() => setMode(mode === 'streetview' ? null : 'streetview')}>Street View</button>}
+        <button className="btn-square px-3 py-2" aria-pressed={mode === 'streetview'}
+          onClick={() => setMode(mode === 'streetview' ? null : 'streetview')}>{streetViewLabel(stop)}</button>
       </div>
       {mode && <iframe className="mt-3 w-full border-0" height="280" allowFullScreen
-        title={`${mode === 'directions' ? walking : 'Street View'} · ${pointTitle(stop)}`}
+        title={`${mode === 'directions' ? walking : streetViewLabel(stop)} · ${pointTitle(stop)}`}
         referrerPolicy="strict-origin-when-cross-origin"
         src={`https://www.google.com/maps/embed/v1/${mode}?${params}`} />}
     </section>

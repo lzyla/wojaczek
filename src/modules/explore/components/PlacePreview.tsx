@@ -3,6 +3,7 @@ import { t, pointDescription, pointTitle } from '../../../services/guide/setting
 import { TrailArchive } from '../../archive/ArchiveFigure';
 import { motion } from 'motion/react';
 import { X, Clock, Layers, Navigation } from 'lucide-react';
+import { StopScene } from './StopScene';
 import { MediaBlockRenderer } from './MediaBlocks';
 import type { Point } from '../../../types';
 
@@ -50,14 +51,16 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
         </button>
 
         {/* Hero image */}
-        <div className="aspect-[3/2] overflow-hidden mx-4 mt-2 rounded-xl">
+        {point.scene === 'bench' ? <div className="mx-4 mt-4">
+          <StopScene key={point.id} point={point} />
+        </div> : <div className="aspect-[3/2] overflow-hidden mx-4 mt-2 rounded-xl">
           <img
             src={point.imageUrl}
             alt={pointTitle(point)}
             className="w-full h-full object-cover object-center"
             referrerPolicy="no-referrer"
           />
-        </div>
+        </div>}
 
         <div className="p-6 space-y-5">
           {/* Title & category */}

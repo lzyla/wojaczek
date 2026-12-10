@@ -4,9 +4,17 @@ import { trailImages } from '../../archive/collection';
 import { language, t } from '../../../services/guide/settings';
 import type { Point } from '../../../types';
 
+export function streetViewLabel(point: Point) {
+  if (point.scene === 'bench') return t('Street View · Rynek przed ustawieniem pomnika · 2013', 'Street View · Square before the monument · 2013');
+  return point.scene === 'home' ? 'Street View · 2013' : 'Street View';
+}
+
 export function streetViewParams(point: Point): Record<string, string> {
   if (point.scene === 'home') {
     return { pano: 'tVTFWMP_Krzc-TqA-p8ucg', heading: '132', pitch: '-2', fov: '69' };
+  }
+  if (point.scene === 'bench') {
+    return { pano: '1b7Bsm_XRmsuvO78By6IoQ', heading: '336', pitch: '-5', fov: '75' };
   }
   return { location: `${point.lat},${point.lng}` };
 }
@@ -21,13 +29,13 @@ export function StopScene({ point }: { point: Point }) {
   const title = home ? t('Brama pod ósemką', 'The doorway at number eight') : t('Ławka na Rynku', 'The bench in the square');
   return <section className="space-y-3">
     <h3 className="text-2xl">{title}</h3>
-    {home && key && navigator.onLine && <div className="flex flex-wrap gap-2">
+    {key && navigator.onLine && <div className="flex flex-wrap gap-2">
       <button className="btn-square px-3 min-h-11" aria-pressed={!panorama} onClick={() => setPanorama(false)}>
-        {t('Fotografia · 1985', 'Photograph · 1985')}
+        {home ? t('Fotografia · 1985', 'Photograph · 1985') : t('Zdjęcie pomnika · 2025', 'Monument photo · 2025')}
       </button>
-      <button className="btn-square px-3 min-h-11" aria-pressed={panorama} onClick={() => setPanorama(true)}>Street View · 2013</button>
+      <button className="btn-square px-3 min-h-11" aria-pressed={panorama} onClick={() => setPanorama(true)}>{streetViewLabel(point)}</button>
     </div>}
-    {home && panorama ? <iframe className="w-full border-0" height="320" allowFullScreen title={title + ' · Street View'}
+    {panorama ? <iframe className="w-full border-0" height="320" allowFullScreen title={streetViewLabel(point) + ' · ' + title}
       referrerPolicy="strict-origin-when-cross-origin" src={`https://www.google.com/maps/embed/v1/streetview?${params}`} />
       : home ? <ArchiveFigure item={trailImages['Dom Rodzinny']} />
       : <figure>
