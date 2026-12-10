@@ -36,56 +36,42 @@ function getPersistedView(): ViewId {
 }
 
 export function useNavigation(points: Point[]) {
-  const resumePoint = points.find(point => point.id === previousWalkLocation?.pointId);
-  const resumeView = previousWalkLocation?.view;
-  const [state, setState] = useState(() => ({
-    ...nav.createInitialState(),
-    currentView: resumePoint && resumeView && ['navigation', 'detail', 'ar'].includes(resumeView)
-      ? resumeView : getPersistedView(),
-  }));
-  const [selectedPoint, setSelectedPoint] = useState<Point | null>(resumePoint ?? null);
+  const [state, setState] = useState<nav.NavigationState>(() => {
+    const resume = previousWalkLocation;
+    const validPoint = points.some(p => p.id === resume?.pointId);
+    const screen: nav.Screen = {
+      view: resume && (!['navigation', 'detail', 'ar'].includes(resume.view) || validPoint) ? resume.view : getPersistedView(),
+      pointId: validPoint ? resume?.pointId : undefined,
+      onTrail: resume?.onTrail || undefined, returnToArchive: resume?.returnToArchive || undefined,
+      archivePath: resume?.archivePath ?? ['edward-1961'],
+    };
+    return { entries: [screen], index: 0, restored: false };
+  });
+  const screen = state.entries[state.index];
+  const selectedPoint = points.find(p => p.id === screen.pointId) ?? null;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Persist view to sessionStorage
   useEffect(() => {
     try {
       const url = new URL(location.href);
-      if (state.currentView === 'archive') url.searchParams.set('widok', 'archiwum');
-      else if (url.searchParams.get('widok') === 'generator' && state.currentView !== 'generate') url.searchParams.delete('widok');
-      else if (url.searchParams.get('widok') === 'badania' && state.currentView !== 'datamining') url.searchParams.delete('widok');
+      if (screen.view === 'archive') url.searchParams.set('widok', 'archiwum');
+      else if (url.searchParams.get('widok') === 'generator' && screen.view !== 'generate') url.searchParams.delete('widok');
+      else if (url.searchParams.get('widok') === 'badania' && screen.view !== 'datamining') url.searchParams.delete('widok');
       else if (url.searchParams.get('widok') === 'archiwum') url.searchParams.delete('widok');
       if (url.href !== location.href) history.replaceState(history.state, '', url);
-      sessionStorage.setItem(VIEW_STORAGE_KEY, state.currentView);
+      sessionStorage.setItem(VIEW_STORAGE_KEY, screen.view);
     } catch {}
-  }, [state.currentView]);
+  }, [screen.view]);
 
-  const navigateTo = useCallback((to: ViewId) => {
-    setState(prev => nav.navigate(prev, to));
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  const navigateTo = useCallback((view: ViewId, options: Partial<Omit<nav.Screen, 'view'>> = {}) => {
+    setState(current => nav.navigate(current, { archivePath: current.entries[current.index].archivePath, view, ...options }));
   }, []);
-
-  const goBack = useCallback(() => {
-    setState(prev => nav.goBack(prev));
-  }, []);
-
-  const selectPoint = useCallback((point: Point) => {
-    setSelectedPoint(point);
-    setState(prev => nav.navigate(prev, 'detail'));
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, []);
-
-  const setPoint = useCallback((point: Point) => {
-    setSelectedPoint(point);
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, []);
-
-  return {
-    view: state.currentView,
-    selectedPoint,
-    scrollRef,
-    navigateTo,
-    goBack,
-    selectPoint,
-    setPoint,
-  };
+  const goBack = useCallback(() => setState(current => nav.move(current, -1)), []);
+  const goForward = useCallback(() => setState(current => nav.move(current, 1)), []);
+  useEffect(() => {
+    if (scrollRef.current && !screen.previewId) scrollRef.current.scrollTop = 0;
+  }, [screen]);
+  return { screen, selectedPoint, scrollRef, navigateTo, restored: state.restored,
+    historyControls: { goBack, goForward, canBack: state.index > 0, canForward: state.index + 1 < state.entries.length } };
 }

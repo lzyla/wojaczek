@@ -1,6 +1,6 @@
-import { guideTitle, institution, previousWalkLocation, switchLanguage, t } from './services/guide/settings';
+import { guideTitle, institution, switchLanguage, t } from './services/guide/settings';
 import { recordTrailEvent } from './services/guide/analytics';
-import { useState, useCallback, useRef, lazy, Suspense } from 'react';
+import { useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useNavigation } from './hooks/useNavigation';
 import { useAiReflection } from './hooks/useAiReflection';
@@ -8,7 +8,7 @@ import { GridOverlay } from './components/GridOverlay';
 import { Header } from './components/Header';
 import { MenuOverlay } from './components/MenuOverlay';
 import { IntroView } from './modules/intro/IntroView';
-import type { CardId } from './modules/archive/tableCollection';
+import type { Point } from './types';
 const ArchiveTable = lazy(() => import('./modules/archive/ArchiveTable'));
 const ListView = lazy(() => import('./modules/explore/ListView').then(module => ({ default: module.ListView })));
 const MapViewPage = lazy(() => import('./modules/explore/MapViewPage').then(module => ({ default: module.MapViewPage })));
@@ -30,93 +30,59 @@ import { useData } from './services/data/dataService';
 
 export default function App() {
   const { points, fromCms } = useData();
-  const { view, selectedPoint, scrollRef, navigateTo, selectPoint, setPoint } = useNavigation(points);
+  const { screen, historyControls, restored, selectedPoint, scrollRef, navigateTo } = useNavigation(points);
+  const { view, archivePath, researchId, poemId: initialPoemId } = screen;
   const { aiReflection, error, isGenerating, generate, reset } = useAiReflection();
   const menuDialog = useRef<HTMLDialogElement>(null);
-  const [isOnTrail, setIsOnTrail] = useState(Boolean(previousWalkLocation?.onTrail && selectedPoint));
-  const [researchId, setResearchId] = useState<string>();
-  const [initialPoemId, setInitialPoemId] = useState<string | undefined>();
-
-  const [archivePath, setArchivePath] = useState<CardId[]>(previousWalkLocation?.archivePath ?? ['edward-1961']);
-  const reached = useRef<string | null>(null);
-  const returnToArchive = useRef(previousWalkLocation?.returnToArchive ?? false);
-
-  const handlePointSelect = (p: Parameters<typeof selectPoint>[0]) => {
-    returnToArchive.current = false;
-    setIsOnTrail(false);
-    reset();
-    selectPoint(p);
+  const controls = { ...historyControls,
+    goBack: () => { reset(); historyControls.goBack(); },
+    goForward: () => { reset(); historyControls.goForward(); },
   };
 
-  // When user reaches a point during navigation → open detail
-  const handlePointReached = useCallback((p: Parameters<typeof selectPoint>[0]) => {
-    returnToArchive.current = false;
-    if (reached.current === p.id) return;
-    reached.current = p.id;
+  const openPreview = useCallback((p: Point) => navigateTo('trail', { previewId: p.id }), [navigateTo]);
+  const handlePointSelect = (p: Point) => {
+    reset();
+    navigateTo('detail', { pointId: p.id });
+  };
+  const handlePointReached = useCallback((p: Point) => {
     if (fromCms) recordTrailEvent('visit', p.id);
     reset();
-    selectPoint(p);
-  }, [fromCms, reset, selectPoint]);
+    navigateTo('detail', { pointId: p.id, onTrail: true });
+  }, [fromCms, reset, navigateTo]);
 
-  // After closing detail view during trail → navigate to next point
-  const handleDetailClose = useCallback(() => {
-    if (returnToArchive.current) {
-      returnToArchive.current = false;
-      navigateTo('archive');
-      return;
-    }
-    if (!isOnTrail || !selectedPoint) {
-      navigateTo('list');
-      return;
-    }
-
-    const currentIndex = points.findIndex(p => p.id === selectedPoint.id);
-    const nextIndex = currentIndex + 1;
-
-    if (nextIndex < points.length) {
-      // Go to next place
-      const nextPoint = points[nextIndex];
-      reached.current = null;
+  const handleDetailClose = () => {
+    if (screen.returnToArchive) { navigateTo('archive'); return; }
+    if (!screen.onTrail || !selectedPoint) { navigateTo('list'); return; }
+    const next = points[points.findIndex(p => p.id === selectedPoint.id) + 1];
+    if (next) {
       reset();
-      setPoint(nextPoint);
-      navigateTo('navigation');
+      navigateTo('navigation', { pointId: next.id, onTrail: true });
     } else {
       if (fromCms) recordTrailEvent('finish', selectedPoint.id);
-      // Trail complete
-      setIsOnTrail(false);
       navigateTo('list');
     }
-  }, [fromCms, isOnTrail, selectedPoint, points, navigateTo, reset, setPoint]);
-
-  // Start trail → set flag and navigate to first point
-  const handleStartTrail = useCallback((p: Parameters<typeof setPoint>[0]) => {
-    reached.current = null;
+  };
+  const handleStartTrail = (p: Point) => {
     if (fromCms) recordTrailEvent('start', p.id);
-    setIsOnTrail(true);
     reset();
-    setPoint(p);
-    navigateTo('navigation');
-  }, [fromCms, reset, setPoint, navigateTo]);
-
+    navigateTo('navigation', { pointId: p.id, onTrail: true });
+  };
   return (
     <div className={`relative w-full ${view === 'datamining' ? 'explorer-shell' : 'max-w-md'} mx-auto bg-white overflow-hidden flex flex-col no-radius sm:border-x sm:border-ink/5 sm:shadow-2xl`} style={{ height: '100dvh' }}>
       <GridOverlay />
       <MenuOverlay dialogRef={menuDialog} onNavigate={destination => {
-        setIsOnTrail(false);
-        setInitialPoemId(undefined);
-        setResearchId(undefined);
         navigateTo(destination);
         scrollRef.current?.focus({ preventScroll: true });
       }} />
 
 {/* vertical label removed for mobile */}
 
-      <Header
+      <Header historyControls={controls}
         onLanguageClick={() => switchLanguage({
-          view, pointId: selectedPoint?.id, onTrail: isOnTrail,
-          archivePath, returnToArchive: returnToArchive.current,
+          view, pointId: selectedPoint?.id, onTrail: Boolean(screen.onTrail),
+          archivePath, returnToArchive: Boolean(screen.returnToArchive),
         })}
-        onLogoClick={() => { setIsOnTrail(false); navigateTo('list'); }}
+        onLogoClick={() => navigateTo('list')}
         onMenuClick={() => menuDialog.current?.showModal()}
       />
 
@@ -129,11 +95,12 @@ export default function App() {
             <button className="btn-square px-5 py-3" onClick={() => navigateTo('trail')}>{t('Ścieżka', 'Walking trail')}</button>
           </section>}
           {view === 'list' && !institution && <ListView onSelectPoint={handlePointSelect} onShowMockups={() => navigateTo('gallery')} onNavigate={navigateTo} />}
-          {view === 'trail' && <TrailView onStart={handleStartTrail} />}
+          {view === 'trail' && <TrailView onStart={handleStartTrail} historyControls={controls} previewId={screen.previewId}
+            onPreview={openPreview} />}
           {view === 'navigation' && selectedPoint && (
             <NavigationView
-              targetPoint={selectedPoint}
-              onClose={() => { setIsOnTrail(false); navigateTo('trail'); }}
+              targetPoint={selectedPoint} autoOpen={!restored}
+              onClose={() => navigateTo('trail')}
               onPointReached={handlePointReached}
             />
           )}
@@ -148,23 +115,22 @@ export default function App() {
               onGenerate={() => generate(selectedPoint)}
               onSelectPoint={handlePointSelect}
               onWalkTo={handleStartTrail}
-              onOpenAr={() => navigateTo('ar')}
+              onOpenAr={() => navigateTo('ar', { pointId: screen.pointId, onTrail: screen.onTrail, returnToArchive: screen.returnToArchive })}
             />
           )}
           {view === 'ar' && selectedPoint && (
             <ArView
               point={selectedPoint}
-              onBack={() => navigateTo('detail')}
+              onBack={() => navigateTo('detail', { pointId: screen.pointId, onTrail: screen.onTrail, returnToArchive: screen.returnToArchive })}
             />
           )}
-          {view === 'archive' && <ArchiveTable path={archivePath} setPath={setArchivePath} onPlace={point => {
-            handlePointSelect(point);
-            returnToArchive.current = true;
-            setIsOnTrail(false);
+          {view === 'archive' && <ArchiveTable path={archivePath} setPath={update => navigateTo('archive', { archivePath: typeof update === 'function' ? update(archivePath) : update })} onPlace={point => {
+            reset();
+            navigateTo('detail', { pointId: point.id, returnToArchive: true });
           }} />}
           {view === 'biography' && <BiographyView />}
           {view === 'timeline' && <TimelineView />}
-          {view === 'poems' && <PoemsView initialPoemId={initialPoemId} onResearch={id => { setResearchId(id); navigateTo('datamining'); }} />}
+          {view === 'poems' && <PoemsView initialPoemId={initialPoemId} onResearch={id => navigateTo('datamining', { researchId: id })} />}
           {view === 'letters' && <LettersView />}
           {view === 'gallery' && <GalleryView />}
           {view === 'reflections' && <ReflectionsView />}
@@ -172,7 +138,7 @@ export default function App() {
           {view === 'info' && <InfoView />}
           {view === 'generate' && <GeneratePage />}
           {view === 'interpretations' && <InterpretationsPage />}
-          {view === 'datamining' && <DataMiningPage initialResearchId={researchId} onNavigateToPoem={(poemId) => { setInitialPoemId(poemId); navigateTo('poems'); }} />}
+          {view === 'datamining' && <DataMiningPage initialResearchId={researchId} onNavigateToPoem={poemId => navigateTo('poems', { poemId })} />}
         </AnimatePresence>
         </Suspense>
       </main>

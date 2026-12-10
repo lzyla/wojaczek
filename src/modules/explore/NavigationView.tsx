@@ -20,6 +20,7 @@ function getDistanceMeters(lat1: number, lng1: number, lat2: number, lng2: numbe
 }
 
 interface NavigationViewProps {
+  autoOpen: boolean;
   targetPoint: Point;
   onClose: () => void;
   onPointReached: (point: Point) => void;
@@ -36,7 +37,7 @@ const FallbackMap = ({ targetPoint, onClose, onOpen, onShow3d }: { onShow3d?: ()
   </div>
 );
 
-export const NavigationView = ({ targetPoint, onClose, onPointReached }: NavigationViewProps) => {
+export const NavigationView = ({ targetPoint, onClose, onPointReached, autoOpen }: NavigationViewProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const userMarker = useRef<maplibregl.Marker | null>(null);
@@ -142,10 +143,10 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached }: Navigat
       }
     }
 
-    if (dist <= PROXIMITY_THRESHOLD_METERS) {
+    if (autoOpen && dist <= PROXIMITY_THRESHOLD_METERS) {
       onPointReached(targetPoint);
     }
-  }, [targetPoint, onPointReached]);
+  }, [targetPoint, onPointReached, autoOpen]);
 
   // Watch user location — Web Geolocation API
   useEffect(() => {

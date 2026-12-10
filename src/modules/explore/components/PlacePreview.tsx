@@ -1,3 +1,4 @@
+import { HistoryArrows, type HistoryControls } from '../../../components/HistoryArrows';
 import { NextStopButton } from './NextStopButton';
 import { useLayoutEffect, useRef } from 'react';
 import { t, pointDescription, pointTitle } from '../../../services/guide/settings';
@@ -8,12 +9,13 @@ import { MediaBlockRenderer } from './MediaBlocks';
 import type { Point } from '../../../types';
 
 interface PlacePreviewProps {
+  historyControls: HistoryControls;
   point: Point;
   onClose: () => void;
   onNavigate: (stop: Point) => void;
 }
 
-export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) => {
+export const PlacePreview = ({ point, onClose, onNavigate, historyControls }: PlacePreviewProps) => {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -41,6 +43,8 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
         <div className="flex justify-center pt-3 pb-1">
           <div className="w-10 h-1 bg-mist rounded-full" />
         </div>
+
+        <div className="px-3"><HistoryArrows {...historyControls} /></div>
 
         {/* Close */}
         <button

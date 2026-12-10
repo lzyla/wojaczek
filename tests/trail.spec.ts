@@ -254,3 +254,23 @@ test('a stop opened directly from the trail offers the same next leg as the walk
   await page.getByRole('button', { name: 'Otwórz miejsce' }).click();
   await expect(page.getByRole('button', { name: 'Idź dalej · Rynek w Mikołowie' })).toBeVisible();
 });
+
+test('screen history restores the stop preview and drops forward history on a new branch', async ({ page }) => {
+  await page.goto('/');
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
+  await expect(button('Poprzedni ekran')).toBeDisabled();
+  await button('Wejdź na szlak').click();
+  await button('Ścieżka').click();
+  await button(/1 Dom Rodzinny.*Podgląd/).click();
+  const preview = page.getByRole('dialog', { name: 'Dom Rodzinny' });
+  await preview.getByRole('button', { name: /Idź dalej · Pomnik/ }).click();
+  await expect(page.getByRole('heading', { name: 'Pomnik Rafała Wojaczka', exact: true })).toBeVisible();
+  await button('Poprzedni ekran').click();
+  await expect(preview).toBeVisible();
+  await preview.getByRole('button', { name: 'Dalej w historii' }).click();
+  await expect(page.getByRole('heading', { name: 'Pomnik Rafała Wojaczka', exact: true })).toBeVisible();
+  await button('Poprzedni ekran').click();
+  await preview.getByRole('button', { name: 'Nawiguj do tego miejsca' }).click();
+  await expect(page.getByRole('heading', { name: 'Dom Rodzinny', exact: true })).toBeVisible();
+  await expect(button('Dalej w historii')).toBeDisabled();
+});

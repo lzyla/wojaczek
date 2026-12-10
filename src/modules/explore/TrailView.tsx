@@ -2,12 +2,13 @@
 import { getTileLayer } from '../../services/map/mapService';
 import { enableMarkerKeyboard } from '../../services/map/keyboardMarker';
 import { institution, guideTitle, t, pointTitle } from '../../services/guide/settings';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useData } from '../../services/data/dataService';
 import { PlacePreview } from './components/PlacePreview';
+import type { HistoryControls } from '../../components/HistoryArrows';
 import type { Point } from '../../types';
 
 
@@ -20,15 +21,18 @@ const createNumberedIcon = (index: number) =>
   });
 
 interface TrailViewProps {
+  historyControls: HistoryControls;
+  previewId?: string;
+  onPreview: (point: Point) => void;
   onStart: (point: Point) => void;
 }
 
-export const TrailView = ({ onStart }: TrailViewProps) => {
+export const TrailView = ({ onStart, historyControls, previewId, onPreview }: TrailViewProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const { points } = useData();
-  const [previewPoint, setPreviewPoint] = useState<Point | null>(null);
+  const previewPoint = points.find(p => p.id === previewId);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -69,7 +73,7 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
 
       enableMarkerKeyboard(marker, `${i + 1}. ${pointTitle(p)}`);
       marker.on('click', () => {
-        setPreviewPoint(p);
+        onPreview(p);
       });
     });
 
@@ -78,7 +82,7 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
     setTimeout(() => map.invalidateSize(), 500);
 
     return () => { map.remove(); };
-  }, [points]);
+  }, [points, onPreview]);
 
   return (
     <motion.div
@@ -119,7 +123,7 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
         {points.map((p, i) => (
           <button
             key={p.id}
-            onClick={() => setPreviewPoint(p)}
+            onClick={() => onPreview(p)}
             className="w-full text-left flex items-center gap-5 py-5 border-b border-mist-light/60 last:border-0 cursor-pointer group"
           >
             {/* Animated circle with number - fast pop */}
@@ -169,11 +173,9 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
         {previewPoint && (
           <PlacePreview
             point={previewPoint}
-            onClose={() => setPreviewPoint(null)}
-            onNavigate={stop => {
-              setPreviewPoint(null);
-              onStart(stop);
-            }}
+            historyControls={historyControls}
+            onClose={historyControls.goBack}
+            onNavigate={onStart}
           />
         )}
       </AnimatePresence>
