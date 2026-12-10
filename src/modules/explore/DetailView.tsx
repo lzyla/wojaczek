@@ -1,3 +1,4 @@
+import { StopScene } from './components/StopScene';
 import { t, pointTitle, pointDescription } from '../../services/guide/settings';
 import { TrailArchive } from '../archive/ArchiveFigure';
 import { motion } from 'motion/react';
@@ -16,16 +17,18 @@ interface DetailViewProps {
   onGenerate: () => void;
   onSelectPoint: (point: Point) => void;
   onOpenAr: () => void;
+  onWalkTo: (stop: Point) => void;
 }
 
 export const DetailView = ({
   point,
   onBack,
   onSelectPoint, aiReflection, reflectionError, isGenerating, onGenerate,
-  onOpenAr,
+  onOpenAr, onWalkTo,
 }: DetailViewProps) => {
   const { points } = useData();
   const narration = point.media?.find(block => block.type === 'audio');
+  const nextStop = points[points.findIndex(stop => stop.id === point.id) + 1];
   return (
   <motion.div
     key="detail"
@@ -40,14 +43,14 @@ export const DetailView = ({
     </div>
 
     {/* Featured image - rounded corners */}
-    <div className="rounded-xl overflow-hidden shadow-sm">
+    {!point.scene && <div className="rounded-xl overflow-hidden shadow-sm">
       <img
         src={point.imageUrl}
         alt={pointTitle(point)}
         className="w-full aspect-[4/3] object-cover object-center"
         referrerPolicy="no-referrer"
       />
-    </div>
+    </div>}
 
     {/* Data badges */}
     <div className="flex items-center gap-6">
@@ -69,7 +72,13 @@ export const DetailView = ({
 
     {/* Short description */}
     <p className="text-sm leading-relaxed opacity-70">{pointDescription(point)}</p>
-      <TrailArchive place={point.title} />
+      {point.scene ? <div className="space-y-4">
+        <StopScene key={point.id} point={point} />
+        {narration && <MediaBlockRenderer key={narration.url} block={narration} />}
+        {nextStop && <button className="w-full py-4 btn-square" onClick={() => onWalkTo(nextStop)}>
+          {t('Idź dalej · ', 'Walk on · ')}{pointTitle(nextStop)}
+        </button>}
+      </div> : <TrailArchive place={point.title} />}
 
     {point.arExperience && (
       <div className="rounded-2xl border border-seal/15 bg-seal/[0.04] p-5">
@@ -94,7 +103,7 @@ export const DetailView = ({
       {!aiReflection&&<button className="min-h-11 underline" disabled={isGenerating} onClick={onGenerate}>{isGenerating?t('Tworzenie…','Writing…'):t('Wygeneruj refleksję AI','Generate an AI reflection')}</button>}
     </section>
     {/* Narrator / Audio Player */}
-    {narration && <MediaBlockRenderer block={narration} />}
+    {!point.scene && narration && <MediaBlockRenderer block={narration} />}
 
     {/* Dynamic media blocks */}
     {point.media && point.media.length > 0 && (

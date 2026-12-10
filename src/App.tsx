@@ -147,6 +147,7 @@ export default function App() {
               onBack={handleDetailClose}
               onGenerate={() => generate(selectedPoint)}
               onSelectPoint={handlePointSelect}
+              onWalkTo={handleStartTrail}
               onOpenAr={() => navigateTo('ar')}
             />
           )}

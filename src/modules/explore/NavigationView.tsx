@@ -1,3 +1,4 @@
+import { streetViewParams } from './components/StopScene';
 import { language, t, pointTitle } from '../../services/guide/settings';
 /// <reference types="vite/client" />
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -37,7 +38,7 @@ function GoogleTrailMap({ stop, previous }: { stop: Point; previous?: Point }) {
     params.set('destination', coords(stop));
     params.set('mode', 'walking');
   } else if (mode === 'streetview') {
-    params.set('location', coords(stop));
+    for (const [name, value] of Object.entries(streetViewParams(stop))) params.set(name, value);
   }
   return (
     <section className="w-full mb-4">
