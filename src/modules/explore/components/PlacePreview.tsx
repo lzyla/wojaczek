@@ -1,3 +1,4 @@
+import { NextStopButton } from './NextStopButton';
 import { useLayoutEffect, useRef } from 'react';
 import { t, pointDescription, pointTitle } from '../../../services/guide/settings';
 import { motion } from 'motion/react';
@@ -9,7 +10,7 @@ import type { Point } from '../../../types';
 interface PlacePreviewProps {
   point: Point;
   onClose: () => void;
-  onNavigate: () => void;
+  onNavigate: (stop: Point) => void;
 }
 
 export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) => {
@@ -56,6 +57,8 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
             <h2 className="text-3xl font-cormorant font-bold tracking-tighter leading-tight mt-1">{pointTitle(point)}</h2>
           </div>
 
+          <NextStopButton point={point} onWalkTo={onNavigate} />
+
           {/* Stats */}
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
@@ -74,7 +77,7 @@ export const PlacePreview = ({ point, onClose, onNavigate }: PlacePreviewProps) 
 
           {/* Navigate button */}
           <motion.button
-            onClick={onNavigate}
+            onClick={() => onNavigate(point)}
             whileTap={{ scale: 0.98 }}
             className="w-full py-4 bg-ink text-white label-ui no-radius flex items-center justify-center gap-3 hover:bg-ink/80 transition-colors"
           >

@@ -1,3 +1,4 @@
+import { NextStopButton } from './components/NextStopButton';
 import { StopScene } from './components/StopScene';
 import { t, pointTitle, pointDescription } from '../../services/guide/settings';
 import { motion } from 'motion/react';
@@ -26,7 +27,6 @@ export const DetailView = ({
 }: DetailViewProps) => {
   const { points } = useData();
   const narration = point.media?.find(block => block.type === 'audio');
-  const nextStop = points[points.findIndex(stop => stop.id === point.id) + 1];
   return (
   <motion.div
     key="detail"
@@ -57,9 +57,7 @@ export const DetailView = ({
     <p className="text-sm leading-relaxed opacity-70">{pointDescription(point)}</p>
     <StopScene key={point.id} point={point} />
     {narration && <MediaBlockRenderer key={narration.url} block={narration} />}
-    {nextStop && <button className="w-full py-4 btn-square" onClick={() => onWalkTo(nextStop)}>
-      {t('Idź dalej · ', 'Walk on · ')}{pointTitle(nextStop)}
-    </button>}
+    <NextStopButton point={point} onWalkTo={onWalkTo} />
 
     {point.arExperience && (
       <div className="rounded-2xl border border-seal/15 bg-seal/[0.04] p-5">

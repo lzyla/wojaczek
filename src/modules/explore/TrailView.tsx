@@ -170,9 +170,9 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
           <PlacePreview
             point={previewPoint}
             onClose={() => setPreviewPoint(null)}
-            onNavigate={() => {
+            onNavigate={stop => {
               setPreviewPoint(null);
-              onStart(previewPoint);
+              onStart(stop);
             }}
           />
         )}

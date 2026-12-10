@@ -242,3 +242,15 @@ test('AI requires a successful server reservation and attaches the biographical 
     else process.env.AI_RESERVATION_TOKEN = previous.token;
   }
 });
+
+test('a stop opened directly from the trail offers the same next leg as the walk', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Wejdź na szlak' }).click();
+  await page.getByRole('button', { name: 'Ścieżka' }).click();
+  await page.getByRole('button', { name: /1 Dom Rodzinny.*Podgląd/ }).click();
+  const preview = page.getByRole('dialog', { name: 'Dom Rodzinny' });
+  await preview.getByRole('button', { name: 'Idź dalej · Pomnik Rafała Wojaczka' }).click();
+  await expect(page.getByRole('heading', { name: 'Pomnik Rafała Wojaczka', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Otwórz miejsce' }).click();
+  await expect(page.getByRole('button', { name: 'Idź dalej · Rynek w Mikołowie' })).toBeVisible();
+});
