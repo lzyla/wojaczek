@@ -77,7 +77,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return (
       <div className="h-screen flex items-center justify-center bg-white">
         <div className="text-center space-y-4">
-          <div className="w-8 h-8 border-2 border-ink/20 border-t-ink rounded-full animate-spin mx-auto" />
+          {institution ? (
+            <div className="w-8 h-8 border-2 border-ink/20 border-t-ink rounded-full animate-spin mx-auto" />
+          ) : (
+            <img className="mx-auto rounded-xl" src="/icons/wojaczek.svg" width="64" height="64" alt="" />
+          )}
           <p className="label-ui text-mist">{t('Ładowanie…', 'Loading…')}</p>
         </div>
       </div>
