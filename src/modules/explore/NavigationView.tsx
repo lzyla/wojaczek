@@ -109,20 +109,25 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached, autoOpen 
       });
     });
 
-    // Target marker (big red)
-    const targetEl = document.createElement('div');
-    targetEl.style.cssText = 'width:28px;height:28px;background:#c23030;border-radius:50%;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.5);';
-    new maplibregl.Marker(targetEl).setLngLat([targetPoint.lng, targetPoint.lat]).addTo(map.current);
+    const active = new maplibregl.Marker({ color: '#c23030', scale: 1.15 });
+    const pin = active.getElement();
+    pin.classList.add('trail-pin-active');
+    pin.title = t('Wybrany przystanek: ', 'Selected stop: ') + pointTitle(targetPoint);
+    pin.setAttribute('role', 'img');
+    pin.setAttribute('aria-label', pin.title);
+    active.setLngLat([targetPoint.lng, targetPoint.lat]).addTo(map.current);
 
-    // Other points (small)
     points.filter(p => p.id !== targetPoint.id).forEach(p => {
-      const el = document.createElement('div');
-      el.style.cssText = 'width:14px;height:14px;background:rgba(255,255,255,0.7);border-radius:50%;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3);';
-      new maplibregl.Marker(el).setLngLat([p.lng, p.lat]).addTo(map.current!);
+      const element = document.createElement('div');
+      element.className = 'trail-pin-other';
+      element.title = pointTitle(p);
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', element.title);
+      new maplibregl.Marker({ element }).setLngLat([p.lng, p.lat]).addTo(map.current!);
     });
 
     return () => { map.current?.remove(); map.current = null; userMarker.current = null; };
-  }, [targetPoint.id, show3d, mapFailed]);
+  }, [targetPoint, points, show3d, mapFailed]);
 
   // Handle location update
   const handleLocationUpdate = useCallback((lat: number, lng: number) => {
@@ -133,20 +138,23 @@ export const NavigationView = ({ targetPoint, onClose, onPointReached, autoOpen 
     const dist = getDistanceMeters(loc.lat, loc.lng, targetPoint.lat, targetPoint.lng);
     setDistance(Math.round(dist));
 
-    if (map.current) {
-      if (!userMarker.current) {
-        const el = document.createElement('div');
-        el.style.cssText = 'width:16px;height:16px;background:#3b82f6;border-radius:50%;border:3px solid white;box-shadow:0 0 10px rgba(59,130,246,0.5);';
-        userMarker.current = new maplibregl.Marker(el).setLngLat([lng, lat]).addTo(map.current);
-      } else {
-        userMarker.current.setLngLat([lng, lat]);
-      }
-    }
-
     if (autoOpen && dist <= PROXIMITY_THRESHOLD_METERS) {
       onPointReached(targetPoint);
     }
   }, [targetPoint, onPointReached, autoOpen]);
+
+  useEffect(() => {
+    if (!map.current || !userLocation) return;
+    if (!userMarker.current) {
+      const element = document.createElement('div');
+      element.className = 'trail-pin-gps';
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', t('Twoja pozycja GPS', 'Your GPS position'));
+      userMarker.current = new maplibregl.Marker({ element }).setLngLat([userLocation.lng, userLocation.lat]).addTo(map.current);
+    } else {
+      userMarker.current.setLngLat([userLocation.lng, userLocation.lat]);
+    }
+  }, [show3d, mapFailed, userLocation, targetPoint, points]);
 
   // Watch user location — Web Geolocation API
   useEffect(() => {

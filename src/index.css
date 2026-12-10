@@ -271,3 +271,8 @@
 .stop-action[aria-pressed=true] { background: #eee8e2; border-color: #9c8b7b; }
 .stop-action:disabled { opacity: .5; }
 .stop-explorer button:focus-visible, .stop-explorer input:focus-visible { outline: 2px solid #762f2a; outline-offset: -2px; }
+
+.trail-pin-active { z-index: 3; filter: drop-shadow(0 1px 2px #fff); }
+.trail-pin-other, .trail-pin-gps { border-radius: 50%; border: 2px solid white; }
+.trail-pin-other { width: 14px; height: 14px; background: #555b61; box-shadow: 0 1px 4px #0006; }
+.trail-pin-gps { width: 16px; height: 16px; background: #2563eb; box-shadow: 0 0 0 4px #2563eb33; z-index: 2; }
