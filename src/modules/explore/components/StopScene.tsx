@@ -7,14 +7,41 @@ import { institution, language, pointTitle, t } from '../../../services/guide/se
 import type { Point } from '../../../types';
 import { MiniMap } from './MiniMap';
 
-const scenes = {
-  home: ['tVTFWMP_Krzc-TqA-p8ucg', '132', '-2', '69', t('Brama pod ósemką · 2013', 'Doorway at number eight · 2013')],
-  bench: ['1b7Bsm_XRmsuvO78By6IoQ', '309.91', '-12', '60', t('Rynek przed ustawieniem pomnika · 2013', 'Square before the monument · 2013')],
-  square: ['csym8fSNxU77S4vU5iNe6w', '0', '0', '90', t('Widok z Rynku · czerwiec 2013', 'From the market square · June 2013')],
-  school: ['CIHM0ogKEICAgIDE-8KMiwE', '100', '0', '75', t('Wewnątrz liceum · październik 2016', 'Inside the school · October 2016')],
-  culture: ['CIHM0ogKEICAgIDE-4Lp4gE', '280', '0', '75', t('Sala wystawowa MDK · luty 2017', 'Exhibition room · February 2017')],
-  park: ['ZGo8StXwy1kul2jrZKBAog', '24.98', '0', '60', t('Widok od ulicy Planty · wrzesień 2026', 'View from Planty Street · September 2026')],
-  street: ['HJGBhgtDOFmI0IkjhjoVug', '0', '0', '90', t('Ulica Rafała Wojaczka · wrzesień 2026', 'Rafał Wojaczek Street · September 2026')],
+interface Panorama {
+  caption: string;
+  params?: Record<string, string>;
+  embed?: string;
+}
+
+const scenes: Record<NonNullable<Point['scene']>, Panorama> = {
+  home: {
+    caption: t('Brama pod ósemką · 2013', 'Doorway at number eight · 2013'),
+    params: { pano: 'tVTFWMP_Krzc-TqA-p8ucg', heading: '132', pitch: '-2', fov: '69' },
+  },
+  bench: {
+    caption: t('Rynek przed ustawieniem pomnika · 2013', 'Square before the monument · 2013'),
+    params: { pano: '1b7Bsm_XRmsuvO78By6IoQ', heading: '309.91', pitch: '-12', fov: '60' },
+  },
+  square: {
+    caption: t('Widok z Rynku · czerwiec 2013', 'From the market square · June 2013'),
+    params: { pano: 'csym8fSNxU77S4vU5iNe6w', heading: '0', pitch: '0', fov: '90' },
+  },
+  school: {
+    caption: t('Wewnątrz liceum · październik 2016', 'Inside the school · October 2016'),
+    embed: 'https://www.google.com/maps/embed?pb=!4v1796901663173!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJREUtOEtNaXdF!2m2!1d50.16772234627938!2d18.89387487762034!3f100!4f0!5f0.7820865974627469',
+  },
+  culture: {
+    caption: t('Sala wystawowa MDK · luty 2017', 'Exhibition room · February 2017'),
+    embed: 'https://www.google.com/maps/embed?pb=!4v1796901666426!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJREUtNExwNGdF!2m2!1d50.16959113560173!2d18.90434391103555!3f280!4f0!5f0.7820865974627469',
+  },
+  park: {
+    caption: t('Widok od ulicy Planty · wrzesień 2026', 'View from Planty Street · September 2026'),
+    params: { pano: 'ZGo8StXwy1kul2jrZKBAog', heading: '24.98', pitch: '0', fov: '60' },
+  },
+  street: {
+    caption: t('Ulica Rafała Wojaczka · wrzesień 2026', 'Rafał Wojaczek Street · September 2026'),
+    params: { pano: 'HJGBhgtDOFmI0IkjhjoVug', heading: '0', pitch: '0', fov: '90' },
+  },
 };
 
 type Mode = 'photo' | 'panorama' | 'map' | 'walk';
@@ -116,8 +143,10 @@ export function StopScene({ point, navigating = false }: { point: Point; navigat
     <div className="stop-content">
       {mode === 'photo' && (archive ? <ArchiveFigure item={archive} /> : bench ? <BenchPhoto /> : <img className="w-full" src={point.imageUrl} alt={title} />)}
       {mode === 'panorama' && frame && <>
-        <p className="stop-caption">{frame[4]}</p>
-        <EmbeddedMap mode="streetview" title={'Street View · ' + title} params={{ pano: frame[0], heading: frame[1], pitch: frame[2], fov: frame[3] }} />
+        <p className="stop-caption">{frame.caption}</p>
+        {frame.embed ? <iframe className="stop-frame" title={'Street View · ' + title} allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin" src={frame.embed} /> :
+          frame.params && <EmbeddedMap mode="streetview" title={'Street View · ' + title} params={frame.params} />}
         {bench && <p className="mt-2 text-sm">{t('Kamera stała około 8 m od miejsca, gdzie w 2022 roku ustawiono ławkę.', 'The camera was about 8 m from the site where the bench was installed in 2022.')}</p>}
       </>}
       {mode === 'map' && (google ? <>
