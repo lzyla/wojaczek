@@ -42,6 +42,12 @@ export default function App() {
   }, [screen, restored, reset]);
 
   const openPreview = useCallback((p: Point) => navigateTo('trail', { previewId: p.id }), [navigateTo]);
+  const lastMapStop = useRef<string | undefined>(undefined);
+  const openMapStop = useCallback((point: Point) => {
+    lastMapStop.current = point.id;
+    reset();
+    navigateTo('detail', { pointId: point.id, returnToMap: true });
+  }, [navigateTo, reset]);
   const handlePointSelect = (p: Point) => {
     reset();
     navigateTo('detail', { pointId: p.id });
@@ -53,6 +59,7 @@ export default function App() {
   }, [fromCms, reset, navigateTo]);
 
   const handleDetailClose = () => {
+    if (screen.returnToMap) { navigateTo('map'); return; }
     if (screen.returnToArchive) { navigateTo('archive'); return; }
     if (!screen.onTrail || !selectedPoint) { navigateTo('list'); return; }
     const next = points[points.findIndex(p => p.id === selectedPoint.id) + 1];
@@ -106,7 +113,7 @@ export default function App() {
               onPointReached={handlePointReached}
             />
           )}
-          {view === 'map' && <MapViewPage onSelectPoint={handlePointSelect} />}
+          {view === 'map' && <MapViewPage onSelectPoint={openMapStop} focusId={lastMapStop.current} />}
           {view === 'detail' && selectedPoint && (
             <DetailView
               point={selectedPoint}
@@ -117,13 +124,13 @@ export default function App() {
               onGenerate={() => generate(selectedPoint)}
               onSelectPoint={handlePointSelect}
               onWalkTo={handleStartTrail}
-              onOpenAr={() => navigateTo('ar', { pointId: screen.pointId, onTrail: screen.onTrail, returnToArchive: screen.returnToArchive })}
+              onOpenAr={() => navigateTo('ar', { pointId: screen.pointId, onTrail: screen.onTrail, returnToArchive: screen.returnToArchive, returnToMap: screen.returnToMap })}
             />
           )}
           {view === 'ar' && selectedPoint && (
             <ArView
               point={selectedPoint}
-              onBack={() => navigateTo('detail', { pointId: screen.pointId, onTrail: screen.onTrail, returnToArchive: screen.returnToArchive })}
+              onBack={() => navigateTo('detail', { pointId: screen.pointId, onTrail: screen.onTrail, returnToArchive: screen.returnToArchive, returnToMap: screen.returnToMap })}
             />
           )}
           {view === 'archive' && <ArchiveTable path={archivePath} setPath={update => navigateTo('archive', { archivePath: typeof update === 'function' ? update(archivePath) : update })} onPlace={point => {

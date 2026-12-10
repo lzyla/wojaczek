@@ -118,7 +118,7 @@ test('keyboard users can dismiss the menu and navigate to the archive', async ({
   await expect(page.getByRole('heading', { name: 'Stół archiwisty' })).toBeVisible();
 });
 
-test('keyboard opens the English map card and Escape returns to its marker', async ({ page }) => {
+test('map marker opens a stop directly and Back restores keyboard focus', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -127,13 +127,10 @@ test('keyboard opens the English map card and Escape returns to its marker', asy
   const marker = page.getByRole('button', { name: '1. Family home', exact: true });
   await marker.focus();
   await page.keyboard.press('Enter');
-  const card = page.getByRole('button', { name: 'Open place: Family home' });
-  await expect(card).toBeFocused();
-  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Family home', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Previous screen' }).click();
   await expect(marker).toBeFocused();
   await page.keyboard.press('Space');
-  await expect(card).toBeFocused();
-  await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Family home', exact: true })).toBeVisible();
   await expect(page.getByText('Rafał Mikołaj Wojaczek was born here', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Polski' }).click();
@@ -276,4 +273,18 @@ test('screen history restores the stop preview and drops forward history on a ne
   await preview.getByRole('button', { name: 'Nawiguj do tego miejsca' }).click();
   await expect(page.getByRole('heading', { name: 'Dom Rodzinny', exact: true })).toBeVisible();
   await expect(button('Dalej w historii')).toBeDisabled();
+});
+
+test('the MDK marker near the monument opens its own stop with one tap', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 700 }, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Otwórz menu' }).tap();
+    await page.getByRole('button', { name: 'Mapa', exact: true }).tap();
+    await page.getByRole('button', { name: '5. Miejski Dom Kultury', exact: true }).tap();
+    await expect(page.getByRole('heading', { name: 'Miejski Dom Kultury', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Zamknij', exact: true }).tap();
+    await expect(page.getByRole('button', { name: '5. Miejski Dom Kultury', exact: true })).toBeVisible();
+  } finally { await context.close(); }
 });

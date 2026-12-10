@@ -1,163 +1,83 @@
-/// <reference types="vite/client" />
-import { getTileLayer } from '../../services/map/mapService';
-import { enableMarkerKeyboard } from '../../services/map/keyboardMarker';
-import { pointTitle, pointDescription, t } from '../../services/guide/settings';
-import { useRef, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Clock, Layers, ChevronRight } from 'lucide-react';
+import { getTileLayer } from '../../services/map/mapService';
+import { enableMarkerKeyboard } from '../../services/map/keyboardMarker';
+import { pointTitle } from '../../services/guide/settings';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
 
-const createNumberedIcon = (index: number) =>
-  L.divIcon({
-    className: '',
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    html: `<div style="width:32px;height:32px;background:#c23030;border-radius:50%;border:2px solid white;box-shadow:0 2px 10px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;">${index}</div>`,
-  });
+const HIT_SIZE = 44;
+
+// Move overlapping badges in screen pixels. Each leader ends at the stop's real coordinates.
+function labelPosition(origin: L.Point, occupied: L.Point[]) {
+  for (let ring = 0; ; ring++) {
+    for (let y = -ring; y <= ring; y++) {
+      for (let x = -ring; x <= ring; x++) {
+        if (Math.max(Math.abs(x), Math.abs(y)) !== ring) continue;
+        const candidate = origin.add([x * HIT_SIZE, y * HIT_SIZE]);
+        if (occupied.every(p => Math.abs(p.x - candidate.x) >= HIT_SIZE || Math.abs(p.y - candidate.y) >= HIT_SIZE)) return candidate;
+      }
+    }
+  }
+}
 
 interface MapViewPageProps {
   onSelectPoint: (point: Point) => void;
+  focusId?: string;
 }
 
-export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
+export const MapViewPage = ({ onSelectPoint, focusId }: MapViewPageProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const cardAction = useRef<HTMLButtonElement>(null);
-  const selectedMarker = useRef<HTMLElement | null>(null);
   const { points } = useData();
-  const [activePoint, setActivePoint] = useState<Point | null>(null);
 
   useEffect(() => {
     if (!mapContainer.current) return;
-
-    const map = L.map(mapContainer.current, {
-      zoomControl: true,
-    });
-
-
+    const map = L.map(mapContainer.current);
     getTileLayer().addTo(map);
-
-    // Fit all points in view
-    const bounds = L.latLngBounds(points.map(p => [p.lat, p.lng] as [number, number]));
-    if (bounds.isValid()) map.fitBounds(bounds, { padding: [60, 60], maxZoom: 17 });
+    const coords = points.map(p => L.latLng(p.lat, p.lng));
+    const bounds = L.latLngBounds(coords);
+    if (bounds.isValid()) map.fitBounds(bounds, { padding: [64, 64], maxZoom: 17 });
     else map.setView([0, 0], 2);
 
-    // Trail polyline
-    const coords = points.map(p => [p.lat, p.lng] as [number, number]);
-    L.polyline(coords, {
-      color: '#ffffff',
-      weight: 2,
-      dashArray: '6, 6',
-      opacity: 0.6,
-    }).addTo(map);
-
-    // Add markers
-    points.forEach((p, i) => {
-      const marker = L.marker([p.lat, p.lng], {
-        icon: createNumberedIcon(i + 1),
-        title: pointTitle(p),
+    if (coords.length > 1) L.polyline(coords, { color: '#82352e', weight: 2, dashArray: '5, 6', interactive: false }).addTo(map);
+    const leaders = L.layerGroup().addTo(map);
+    const markers = points.map((point, index) => {
+      const marker = L.marker(coords[index], {
+        title: pointTitle(point),
+        autoPanOnFocus: false,
+        icon: L.divIcon({ className: 'overview-stop', iconSize: [HIT_SIZE, HIT_SIZE],
+          iconAnchor: [HIT_SIZE / 2, HIT_SIZE / 2], html: '<span>' + (index + 1) + '</span>' }),
       }).addTo(map);
+      enableMarkerKeyboard(marker, (index + 1) + '. ' + pointTitle(point));
+      marker.on('click', () => onSelectPoint(point));
+      return marker;
+    });
 
-      enableMarkerKeyboard(marker, `${i + 1}. ${pointTitle(p)}`);
-      marker.on('click', (e) => {
-        L.DomEvent.stopPropagation(e);
-        selectedMarker.current = marker.getElement() ?? null;
-        setActivePoint(p);
-        map.flyTo([p.lat, p.lng], 16, { duration: 0.8 });
+    function layout() {
+      leaders.clearLayers();
+      const occupied: L.Point[] = [];
+      markers.forEach((marker, index) => {
+        const origin = map.project(coords[index]);
+        const badge = labelPosition(origin, occupied);
+        occupied.push(badge);
+        const position = map.unproject(badge);
+        marker.setLatLng(position);
+        if (!badge.equals(origin)) L.polyline([coords[index], position], {
+          color: '#71352f', weight: 2, opacity: 0.9, interactive: false,
+        }).addTo(leaders);
       });
-    });
-
-    // Click on map background dismisses card
-    map.on('click', () => {
-      setActivePoint(null);
-    });
-
+    }
+    layout();
+    map.on('zoomend', layout);
+    const previous = points.findIndex(p => p.id === focusId);
+    if (previous >= 0) markers[previous].getElement()?.focus({ preventScroll: true });
     return () => { map.remove(); };
-  }, [points]);
+  }, [points, onSelectPoint, focusId]);
 
-  useEffect(() => {
-    if (activePoint) cardAction.current?.focus({ preventScroll: true });
-  }, [activePoint]);
-
-  return (
-    <motion.div
-      key="map"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="absolute inset-0 z-10"
-    >
-      <div ref={mapContainer} style={{ width: '100%', height: '100%' }} />
-
-      {/* Active point card - WHITE background */}
-      <AnimatePresence>
-        {activePoint && (
-          <motion.div
-            key={activePoint.id}
-            initial={{ y: 120, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 120, opacity: 0 }}
-            transition={{ type: 'spring', damping: 22, stiffness: 300 }}
-            className="absolute bottom-6 left-4 right-4 z-20"
-          >
-            <div
-              className="relative bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.15)] overflow-hidden cursor-pointer"
-            >
-              <div className="flex gap-4 p-4">
-                {/* Thumbnail */}
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.1 }}
-                  className="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm"
-                >
-                  <img
-                    src={activePoint.imageUrl}
-                    alt={pointTitle(activePoint)}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                </motion.div>
-
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <span className="label-ui text-seal text-[8px]">{activePoint.category}</span>
-                  <h3 className="text-base font-cormorant font-bold tracking-tight leading-tight mt-0.5 truncate"><button ref={cardAction} className="text-left after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset"
-                    aria-label={t('Otwórz miejsce: ', 'Open place: ') + pointTitle(activePoint)} onClick={() => onSelectPoint(activePoint)}
-                    onKeyDown={event => {
-                      if (event.key === 'Escape') {
-                        setActivePoint(null);
-                        selectedMarker.current?.focus();
-                      }
-                    }}>{pointTitle(activePoint)}</button></h3>
-                  <div className="flex items-center gap-4 mt-2">
-                    <div className="flex items-center gap-1.5">
-                      <Clock size={10} className="text-mist" />
-                      <span className="label-ui text-[8px]">{activePoint.duration}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Layers size={10} className="text-mist" />
-                      <span className="label-ui text-[8px]">{activePoint.media?.length || 0} {t('zasobów', 'items')}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Arrow */}
-                <div className="flex items-center shrink-0">
-                  <ChevronRight size={18} className="text-mist" />
-                </div>
-              </div>
-
-              {/* Description teaser */}
-              <div className="px-4 pb-4 -mt-1">
-                <p className="text-xs opacity-50 line-clamp-2 leading-relaxed">{pointDescription(activePoint)}</p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
-  );
+  return <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+    className="absolute inset-x-0 bottom-0 top-16 z-10">
+    <div ref={mapContainer} className="h-full w-full" />
+  </motion.div>;
 };

@@ -276,3 +276,11 @@
 .trail-pin-other, .trail-pin-gps { border-radius: 50%; border: 2px solid white; }
 .trail-pin-other { width: 14px; height: 14px; background: #555b61; box-shadow: 0 1px 4px #0006; }
 .trail-pin-gps { width: 16px; height: 16px; background: #2563eb; box-shadow: 0 0 0 4px #2563eb33; z-index: 2; }
+
+.overview-stop { display: grid; place-items: center; cursor: pointer; }
+.overview-stop span {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid white; background: #ad302a; color: white; font-size: 13px;
+  font-weight: 700; box-shadow: 0 2px 6px #0005;
+}
+.overview-stop:focus-visible span { outline: 3px solid #222; outline-offset: 2px; }
