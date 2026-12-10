@@ -1,6 +1,7 @@
+/// <reference types="vite/client" />
+import { getTileLayer } from '../../services/map/mapService';
 import { enableMarkerKeyboard } from '../../services/map/keyboardMarker';
 import { institution, guideTitle, t, pointTitle } from '../../services/guide/settings';
-/// <reference types="vite/client" />
 import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import L from 'leaflet';
@@ -9,15 +10,6 @@ import { useData } from '../../services/data/dataService';
 import { PlacePreview } from './components/PlacePreview';
 import type { Point } from '../../types';
 
-
-const getTileLayer = () => {
-  // Use CartoDB Positron — clean, light, grayscale-ish, no API key needed
-  return L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '',
-    subdomains: 'abcd',
-    maxZoom: 19,
-  });
-};
 
 const createNumberedIcon = (index: number) =>
   L.divIcon({
@@ -48,7 +40,6 @@ export const TrailView = ({ onStart }: TrailViewProps) => {
     if (!mapContainer.current) return;
 
     const map = L.map(mapContainer.current, {
-      attributionControl: false,
       zoomControl: true,
     });
     mapRef.current = map;

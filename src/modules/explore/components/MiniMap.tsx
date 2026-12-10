@@ -1,15 +1,8 @@
 /// <reference types="vite/client" />
+import { getTileLayer } from '../../../services/map/mapService';
 import { useRef, useEffect } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-
-const getTileLayer = () => {
-  return L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '',
-    subdomains: 'abcd',
-    maxZoom: 19,
-  });
-};
 
 const markerIcon = L.divIcon({
   className: '',
@@ -33,7 +26,6 @@ export const MiniMap = ({ lat, lng, zoom = 16, interactive = false }: MiniMapPro
     if (!mapContainer.current) return;
 
     const map = L.map(mapContainer.current, {
-      attributionControl: false,
       zoomControl: false,
       dragging: interactive,
       scrollWheelZoom: interactive,

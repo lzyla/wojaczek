@@ -1,19 +1,12 @@
-import { t } from '../../../services/guide/settings';
 /// <reference types="vite/client" />
+import { getTileLayer } from '../../../services/map/mapService';
+import { t } from '../../../services/guide/settings';
 import { useState, useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Play, Pause } from 'lucide-react';
 import type { MediaBlock } from '../../../types';
-
-const getTileLayer = () => {
-  return L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '',
-    subdomains: 'abcd',
-    maxZoom: 19,
-  });
-};
 
 const mapMarkerIcon = L.divIcon({
   className: '',
@@ -68,7 +61,6 @@ const MapBlock = ({ lat, lng, zoom }: { lat: number; lng: number; zoom?: number 
     if (!container.current) return;
 
     const map = L.map(container.current, {
-      attributionControl: false,
       zoomControl: false,
       dragging: false,
       scrollWheelZoom: false,

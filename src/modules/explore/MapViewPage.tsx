@@ -1,6 +1,7 @@
+/// <reference types="vite/client" />
+import { getTileLayer } from '../../services/map/mapService';
 import { enableMarkerKeyboard } from '../../services/map/keyboardMarker';
 import { pointTitle, pointDescription, t } from '../../services/guide/settings';
-/// <reference types="vite/client" />
 import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import L from 'leaflet';
@@ -8,14 +9,6 @@ import 'leaflet/dist/leaflet.css';
 import { Clock, Layers, ChevronRight } from 'lucide-react';
 import { useData } from '../../services/data/dataService';
 import type { Point } from '../../types';
-
-const getTileLayer = () => {
-  return L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '',
-    subdomains: 'abcd',
-    maxZoom: 19,
-  });
-};
 
 const createNumberedIcon = (index: number) =>
   L.divIcon({
@@ -40,7 +33,6 @@ export const MapViewPage = ({ onSelectPoint }: MapViewPageProps) => {
     if (!mapContainer.current) return;
 
     const map = L.map(mapContainer.current, {
-      attributionControl: false,
       zoomControl: true,
     });
 
